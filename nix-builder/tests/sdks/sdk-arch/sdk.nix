@@ -4,11 +4,6 @@
   python3,
 
   variant,
-
-  # Unique ID of the build variant.
-  sdkId,
-
-  backend,
 }:
 
 manylinux_2_28.stdenv.mkDerivation {
@@ -19,7 +14,7 @@ manylinux_2_28.stdenv.mkDerivation {
 
   dontFixup = true;
 
-  inherit variant sdkId backend;
+  inherit variant;
 
   buildPhase = ''
     runHook preBuild
@@ -39,18 +34,6 @@ manylinux_2_28.stdenv.mkDerivation {
     mkdir -p $out/$variant
     cp ${./python/__init__.py} $out/$variant/__init__.py
     cp _utils.abi3.so $out/$variant/
-
-    cat > $out/$variant/metadata.json <<EOF
-    {
-      "name": "sdk-arch",
-      "id": "$sdkId",
-      "version": 1,
-      "license": "Apache-2.0",
-      "python-depends": [],
-      "kernel-depends": [],
-      "backend": { "type": "$backend" }
-    }
-    EOF
 
     runHook postInstall
   '';

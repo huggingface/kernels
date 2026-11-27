@@ -12,6 +12,8 @@
 
       name = "sdk-arch-backend";
       repoId = "kernels-test/sdk-arch-backend";
+      version = 1;
+      license = "Apache-2.0";
 
       python = {
         version = "3.9";
@@ -23,15 +25,8 @@
         versions: builtins.filter (version: (version.cudaVersion or null) == "12.6") versions;
 
       mkVariant =
-        {
-          buildSet,
-          variant,
-          sdkId,
-        }:
-        buildSet.pkgs.callPackage ./sdk.nix {
-          inherit variant sdkId;
-          inherit (buildSet.buildConfig) backend;
-        };
+        { buildSet, variant, ... }:
+        buildSet.pkgs.callPackage ./sdk.nix { inherit variant; };
 
       mkTests = _: ./tests;
     };

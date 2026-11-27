@@ -110,6 +110,11 @@ let
       # the origin-rlative rpaths, but remove anyother.
       stripRPathKeepOrigin = true;
 
+      # SDKs can contain multiple libraries that depend on each other, using
+      # rpaths relative to the library origin. In such cases, we want to keep
+      # the origin-rlative rpaths, but remove anyother.
+      stripRPathKeepOrigin = true;
+
       nativeBuildInputs = [
         pkgs.strip-rpath-hook
         # Order matters: remove bytecode, then hash.

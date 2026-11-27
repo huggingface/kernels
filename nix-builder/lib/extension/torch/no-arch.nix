@@ -31,6 +31,9 @@
   # Whether to check the kernel after build.
   doKernelBuildCheck ? true,
 
+  # Build layout of the kernel: `files` or `zip`.
+  buildLayout ? "files",
+
   kernelName,
 
   # Revision to bake into the ops name.
@@ -87,7 +90,12 @@ in
 stdenv.mkDerivation (prevAttrs: {
   name = "${kernelName}-torch-ext";
 
-  inherit doKernelBuildCheck kernelDeps moduleName;
+  inherit
+    buildLayout
+    doKernelBuildCheck
+    kernelDeps
+    moduleName
+    ;
 
   provenance = pkgs.writeText "provenance.json" (builtins.toJSON provenance);
 

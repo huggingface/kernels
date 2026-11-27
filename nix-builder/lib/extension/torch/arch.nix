@@ -52,6 +52,9 @@
   # Whether to check the kernel after build.
   doKernelBuildCheck ? true,
 
+  # Build layout of the kernel: `files` or `zip`.
+  buildLayout ? "files",
+
   kernelName,
 
   # Extra dependencies (such as CUTLASS).
@@ -135,6 +138,7 @@ stdenv.mkDerivation (prevAttrs: {
   name = "${kernelName}-torch-ext";
 
   inherit
+    buildLayout
     doAbiCheck
     doKernelBuildCheck
     hipccThreads

@@ -1852,3 +1852,29 @@ fn kernelize_imports_dependency_recipe_does_not_take_a_version() {
     let err = run_recipe_err(&mut files(), &format!("{ok} version=1"));
     assert!(err.contains("cannot be combined with dependency"), "{err}");
 }
+
+#[test]
+fn signatures_ignore_statements_in_bodies() {
+    let text = "#define CHECK(c) do { if (!(c)) throw E(\"Assertion\", __FILE__, #c); } while (0)\n\
+                namespace ns {\n\
+                int entry(at::Tensor q);\n\
+                extern \"C\" { void c_entry(int x); }\n\
+                struct S { int get_n() const { return n; } };\n\
+                void h(T *self) {\n\
+                    // flattened\n\
+                    ASSERT(x % 2 == 0);\n\
+                #endif\n\
+                    __syncwarp();\n\
+                    const Gin gin(comm, w, 0, MODE);\n\
+                    c10::List<c10::IValue> contexts(c10::AnyType::get());\n\
+                    return self->buf->all_gather(a, b);\n\
+                }\n\
+                }\n";
+    let sigs = crate::rewrite::function_signatures(text);
+    let decls: Vec<_> = sigs
+        .iter()
+        .filter(|s| !s.definition)
+        .map(|s| s.name.as_str())
+        .collect();
+    assert_eq!(decls, ["entry", "c_entry"], "{decls:?}");
+}

@@ -734,6 +734,21 @@ pub(crate) fn function_signatures(text: &str) -> Vec<Signature> {
         }
         i
     };
+    // Blocks other than namespaces and `extern "C"`: a `name(...);` inside a
+    // function or class body is a call or a variable, not an entry point.
+    let local_blocks: Vec<(usize, usize)> = lx
+        .close_of
+        .iter()
+        .filter(|&(&open, _)| src[open] == b'{')
+        .filter(|&(&open, _)| {
+            let head = text[..open].trim_end();
+            let head = &head[head.rfind([';', '{', '}']).map_or(0, |i| i + 1)..];
+            !head
+                .split_whitespace()
+                .any(|w| w == "namespace" || w == "extern")
+        })
+        .map(|(&open, &close)| (open, close))
+        .collect();
     let mut out = Vec::new();
     let mut e = 0;
     while e < src.len() {
@@ -762,6 +777,13 @@ pub(crate) fn function_signatures(text: &str) -> Vec<Signature> {
             Some(b';') => false,
             _ => continue,
         };
+        if !definition
+            && local_blocks
+                .iter()
+                .any(|&(open, close)| open < s && s < close)
+        {
+            continue;
+        }
         // A type ends right before the name; a call follows an operator or keyword.
         let before = text[..s].trim_end();
         let typed = before

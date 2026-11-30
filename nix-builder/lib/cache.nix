@@ -30,8 +30,8 @@
           ++ allOutputs kernel-builder
           ++ allOutputs kernel-port
           ++ allOutputs (overrideTorch python3.pkgs.einops)
-          ++ allOutputs python3.pkgs.jax
-          ++ allOutputs python3.pkgs.jax-tvm-ffi
+          ++ allOutputs buildSet.python3.pkgs.jax
+          ++ allOutputs buildSet.python3.pkgs.jax-tvm-ffi
           ++ allOutputs (overrideTorch python3.pkgs.kernels)
           ++ allOutputs python3.pkgs.tvm-ffi
           ++ allOutputs ruff

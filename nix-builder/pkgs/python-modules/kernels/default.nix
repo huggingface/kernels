@@ -6,6 +6,7 @@
   mkKernelsRustSrc,
 
   huggingface-hub,
+  pkgs,
   pyyaml,
   sigstore,
   tomlkit,
@@ -38,6 +39,12 @@ buildPythonPackage {
   cargoDeps = kernelsCargoDeps;
 
   maturinBuildFlags = cargoFlags;
+
+  nativeBuildInputs = [ pkgs.pkg-config ];
+
+  buildInputs = with pkgs; [
+    aws-lc
+  ];
 
   build-system = [
     rustPlatform.cargoSetupHook

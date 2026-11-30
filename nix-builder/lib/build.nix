@@ -458,8 +458,10 @@ rec {
                 ]
                 ++ pythonCheckInputs ps
                 ++ lib.optionals kernelConfig.isTvmFfi [
-                  jax
-                  jax-tvm-ffi
+                  # Take JAX from the build set-specific Python set, so that it
+                  # uses the NCCL that Torch is pinned to.
+                  ps.jax
+                  ps.jax-tvm-ffi
                   numpy
                   tvm-ffi
                 ]
@@ -608,8 +610,10 @@ rec {
                 pytest
               ]
               ++ lib.optionals kernelConfig.isTvmFfi [
-                jax
-                jax-tvm-ffi
+                # Take JAX from the build set-specific Python set, so that it
+                # uses the NCCL that Torch is pinned to.
+                ps.jax
+                ps.jax-tvm-ffi
                 numpy
                 tvm-ffi
               ]

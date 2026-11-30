@@ -12,6 +12,12 @@
   pmix,
   rdma-core,
   ucx,
+
+  # Only the MPI bootstrap plugin (nvshmem_bootstrap_mpi.so) links against
+  # MPI. This plugin is only used when the user explicitly requests MPI
+  # support. To avoid long from-source NCCL/ucc builds, we disable MPI
+  # linkage by default.
+  withMPI ? false,
 }:
 
 let
@@ -31,11 +37,11 @@ buildRedist {
     cuda_cudart
     hwloc
     libfabric
-    mpi
     pmix
     rdma-core
     ucx
   ]
+  ++ lib.optionals withMPI [ mpi ]
   ++ lib.optionals (cudaAtLeast "13.0") [
     libpciaccess
     libxml2_13
@@ -48,7 +54,13 @@ buildRedist {
     "${lib.getLib gdrcopy}/lib"
   ];
 
-  autoPatchelfIgnoreMissingDeps = [ "libcuda.so.1" ];
+  autoPatchelfIgnoreMissingDeps = [
+    "libcuda.so.1"
+  ]
+  ++ lib.optionals (!withMPI) [
+    "libmpi.so.40"
+    "liboshmem.so.40"
+  ];
 
   allowFHSReferences = true;
 

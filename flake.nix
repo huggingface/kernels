@@ -180,7 +180,7 @@
           backend: buildSet:
           with (builtins.head buildSet).pkgs;
           let
-            inherit (builtins.head buildSet) torch;
+            inherit (builtins.head buildSet) torch python3;
             rust = rust-bin.stable.latest.default.override {
               extensions = [
                 "rust-analyzer"

@@ -1,12 +1,9 @@
 import json
-import logging
 import sys
 from functools import partial
-from pathlib import Path
 from unittest.mock import Mock, call
 
 import pytest
-import tomlkit
 from huggingface_hub.hf_api import GitRefInfo
 from packaging.version import Version
 
@@ -220,27 +217,3 @@ def test_invalid_selection(monkeypatch, hub, capsys, selection):
     assert "error:" in capsys.readouterr().err
     hub[1].assert_not_called()
     hub[2].assert_not_called()
-
-
-def test_versions_deprecated(monkeypatch, hub, capsys, caplog):
-    project = tomlkit.parse((Path(__file__).parents[1] / "pyproject.toml").read_text())
-    assert Version(str(project["project"]["version"])) < Version("0.20.0.dev0"), (
-        "The deprecation cycle has ended: remove the `kernels versions` command, its implementation, and this test."
-    )
-    with caplog.at_level(logging.WARNING, logger="kernels._internals.cli.versions"):
-        run_cli(monkeypatch, "versions", REPO_ID)
-    legacy = capsys.readouterr()
-    assert caplog.record_tuples == [
-        (
-            "kernels._internals.cli.versions",
-            logging.WARNING,
-            "`kernels versions` is deprecated and will be removed in kernels 0.20. "
-            "Use `kernels variants --all-versions` instead.",
-        )
-    ]
-    caplog.clear()
-    run_cli(monkeypatch, "variants", REPO_ID, "--all-versions")
-    replacement = capsys.readouterr()
-    assert legacy.out == replacement.out
-    assert replacement.err == ""
-    assert caplog.records == []

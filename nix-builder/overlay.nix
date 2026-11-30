@@ -46,11 +46,6 @@ final: prev:
 
   nvtx = final.callPackage ./pkgs/nvtx { };
 
-  # pandoc is used by a lot of packages to convert docs. However, evaluating
-  # pandoc evaluates a lot of pacakges in the Haskell package set. Avoid this
-  # by grabbing a binary for pandoc instead.
-  pandoc = final.callPackage ./pkgs/pandoc-bin { };
-
   metal-cpp = final.callPackage ./pkgs/metal-cpp { };
 
   rewrite-nix-paths-macho = final.callPackage ./pkgs/rewrite-nix-paths-macho { };
@@ -65,6 +60,13 @@ final: prev:
 
   torch-stable-abi-shim = final.callPackage ./pkgs/torch-stable-abi-shim { };
 
+  # nixpkgs overrides
+
+  # pandoc is used by a lot of packages to convert docs. However, evaluating
+  # pandoc evaluates a lot of pacakges in the Haskell package set. Avoid this
+  # by grabbing a binary for pandoc instead.
+  pandoc = final.callPackage ./pkgs/pandoc-bin { };
+
   # Temporary: revert patchelf 0.15.2 -> 0.19.2 (NixOS/nixpkgs#569010), which
   # causes segfaults (e.g. cc1plus) in binaries patched by autoPatchelfHook.
   # Remove once nixpkgs ships a fixed patchelf. Can possibly be removed once
@@ -78,6 +80,17 @@ final: prev:
         version = "0.15.2";
         __intentionallyOverridingVersion = true;
       };
+
+  libfabric = prev.libfabric.overrideAttrs (
+    _: prevAttrs: {
+      # Before CUDA 13, cuda_runtime.h needs CRT headers from cuda_nvcc.
+      buildInputs =
+        prevAttrs.buildInputs
+        ++ final.lib.optionals (final.cudaPackages.cudaOlder "13.0") [
+          (final.lib.getOutput "include" final.cudaPackages.cuda_nvcc)
+        ];
+    }
+  );
 
   ruff = prev.ruff.overrideAttrs (
     finalAttrs: prevAttrs: {
@@ -96,7 +109,6 @@ final: prev:
     }
   );
 
-  # nixpkgs overrides
   ucc = prev.ucc.overrideAttrs (
     _: prevAttrs: {
       # Concurrent build flags do not seem to get passed through? So instead, let's

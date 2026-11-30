@@ -444,6 +444,7 @@ buildPythonPackage.override { stdenv = effectiveStdenv; } {
     inherit
       cudaSupport
       cudaPackages
+      nccl
       rocmSupport
       rocmPackages
       xpuSupport

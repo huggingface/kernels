@@ -67,20 +67,6 @@ final: prev:
   # by grabbing a binary for pandoc instead.
   pandoc = final.callPackage ./pkgs/pandoc-bin { };
 
-  # Temporary: revert patchelf 0.15.2 -> 0.19.2 (NixOS/nixpkgs#569010), which
-  # causes segfaults (e.g. cc1plus) in binaries patched by autoPatchelfHook.
-  # Remove once nixpkgs ships a fixed patchelf. Can possibly be removed once
-  # https://github.com/NixOS/patchelf/pull/672 propagates to the channels.
-  patchelf-old =
-    (prev.patchelf.override (old: {
-      fetchurl =
-        args: old.fetchurl (args // { hash = "sha256-F3RfVkFZyOIo/EEtplogSLhGxLa0Igt3y/IkFuAvLXw="; });
-    })).overrideAttrs
-      {
-        version = "0.15.2";
-        __intentionallyOverridingVersion = true;
-      };
-
   libfabric = prev.libfabric.overrideAttrs (
     _: prevAttrs: {
       # Before CUDA 13, cuda_runtime.h needs CRT headers from cuda_nvcc.

@@ -103,7 +103,7 @@ jobs:
       - name: Run command-line tools without Torch
         working-directory: ./kernels
         run: |
-          uv run kernels versions kernels-community/activation
+          uv run kernels variants kernels-community/activation
 
       # This is done to securely run the coverage test and to post comments even
       # on fork PRs.

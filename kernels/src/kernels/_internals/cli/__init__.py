@@ -10,7 +10,6 @@ from kernels._internals.cli.info import print_kernel_info
 from kernels._internals.cli.lock import lock_kernels
 from kernels._internals.cli.variants import print_kernel_variants
 from kernels._internals.cli.verify_signature import verify_signature
-from kernels._internals.cli.versions import print_kernel_versions
 
 
 def main():
@@ -105,10 +104,6 @@ def main():
         "--json", action="store_true", help="Print build variants and compatibility decisions as JSON"
     )
     variants_parser.set_defaults(func=kernel_variants)
-
-    versions_parser = subparsers.add_parser("versions", help="Deprecated: use `kernels variants --all-versions`")
-    versions_parser.add_argument("repo_id", type=str, help="The kernel repo ID")
-    versions_parser.set_defaults(func=kernel_versions)
 
     lock_parser = subparsers.add_parser("lock", help="Lock kernel revisions")
     lock_parser.add_argument(
@@ -224,10 +219,6 @@ def kernel_api(args):
         json_output=args.json,
         trust_remote_code=args.trust_remote_code,
     )
-
-
-def kernel_versions(args):
-    print_kernel_versions(args.repo_id)
 
 
 def kernel_variants(args):

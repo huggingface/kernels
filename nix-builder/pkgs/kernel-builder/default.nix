@@ -5,6 +5,7 @@
   pkg-config,
   libgit2,
   openssl,
+  aws-lc,
   kernelsCargoDeps,
   mkKernelsRustSrc,
 }:
@@ -39,6 +40,7 @@ rustPlatform.buildRustPackage {
   ];
 
   buildInputs = [
+    aws-lc
     libgit2
     openssl.dev
   ];

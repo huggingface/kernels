@@ -243,6 +243,7 @@ rec {
           backendPythonDeps
           provenance
           ;
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         variant = variants.kernelVariant kernelConfig;
       }
@@ -260,6 +261,7 @@ rec {
           backendPythonDeps
           provenance
           ;
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         variant = variants.kernelVariant kernelConfig;
       }
@@ -287,6 +289,7 @@ rec {
             builtins.fromJSON (builtins.readFile (src + "/rust-git-hashes.json"))
           else
             { };
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         doAbiCheck = true;
         variant = variants.kernelVariant kernelConfig;
@@ -317,6 +320,7 @@ rec {
 
         inherit torchStableAbiVersion;
 
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         doAbiCheck = true;
         variant = variants.kernelVariant kernelConfig;

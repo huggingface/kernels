@@ -27,6 +27,26 @@
   # Whether the SDK has backend variants.
   useBackend ? true,
 
+  # API version of the SDK (must be a integer >= 0).
+  version,
+
+  # Hugging Face Hub license identifier.
+  license,
+
+  # Original upstream repository of the SDK source.
+  upstream ? null,
+
+  # Repository with the source of the SDK.
+  source ? null,
+
+  # Architectures that the SDK supports for each backend, e.g.
+  # `{ rocm = [ "gfx942" "gfx950" ]; }`. Only used for backends that have
+  # architectures (CUDA and ROCm).
+  archs ? { },
+
+  # Build layout of the SDK: `files` or `zip`.
+  buildLayout ? "files",
+
   # Make the tests for one variant of the SDK. This is a function to allow
   # the SDK flake to pull the tests from the source, while also e.g. replacing
   # imports by `get_kernel` calls.
@@ -38,6 +58,8 @@
 }:
 
 let
+  sdkMetadata = import ../sdk-metadata.nix { inherit lib; };
+
   sanitize = lib.replaceStrings [ "-" "." ] [ "_" "_" ];
 
   rev = sanitize (self.shortRev or self.dirtyShortRev or self.lastModifiedDate);
@@ -82,6 +104,7 @@ let
     {
       buildSet,
       variant,
+      sdkId,
       sdk,
     }:
     let
@@ -96,10 +119,32 @@ let
       # load check, which provides the backend libraries (e.g. ROCm).
       loadCheckPython = python3.withPackages (_: [ torch ]);
       kernels = overrideTorch python3.pkgs.kernels;
+
+      # Backend of the variant, `null` for variants without a backend.
+      backend = if useBackend then buildSet.buildConfig.backend else null;
+
+      metadata = pkgs.writeText "metadata.json" (
+        builtins.toJSON (sdkMetadata {
+          inherit
+            name
+            version
+            license
+            upstream
+            source
+            backend
+            ;
+          id = sdkId;
+          archs = if backend == null then null else archs.${backend} or null;
+        })
+      );
     in
     assert lib.assertMsg (
       noarch || python.abi == "abi3"
     ) "Only abi3 SDKs are supported, got ABI `${python.abi}` for `${name}`";
+    assert lib.assertMsg (lib.elem buildLayout [
+      "files"
+      "zip"
+    ]) "The build layout of an SDK must be `files` or `zip`, got `${buildLayout}` for `${name}`";
     pkgs.stdenv.mkDerivation {
       name = "${name}-${variant}";
 
@@ -110,8 +155,12 @@ let
       # the origin-rlative rpaths, but remove anyother.
       stripRPathKeepOrigin = true;
 
+      # Zips the build variants when the build layout is `zip`.
+      inherit buildLayout;
+
       nativeBuildInputs = [
         pkgs.strip-rpath-hook
+        pkgs.zip-build-hook
         # Order matters: remove bytecode, then hash.
         pkgs.remove-bytecode-hook
         pkgs.hash-kernel-hook
@@ -131,6 +180,7 @@ let
       inherit variant;
 
       doInstallCheck = true;
+      doKernelBuildCheck = true;
       doAbiCheck = !noarch;
       pythonAbiVersion = if noarch then "" else python.version;
 
@@ -144,6 +194,13 @@ let
         cp -r ${sdk}/. $out/
         chmod -R u+w $out
 
+        if [ ! -d "$out/$variant" ]; then
+          echo "The SDK does not provide the variant directory '$variant'" >&2
+          exit 1
+        fi
+
+        install -m 644 ${metadata} "$out/$variant/metadata.json"
+
         runHook postInstall
       '';
     };
@@ -153,15 +210,13 @@ let
       buildSet:
       let
         variant = variantOf buildSet;
+        sdkId = sdkIdOf variant;
       in
       {
         name = variant;
         value = checkVariant {
-          inherit buildSet variant;
-          sdk = mkVariant {
-            inherit buildSet variant;
-            sdkId = sdkIdOf variant;
-          };
+          inherit buildSet variant sdkId;
+          sdk = mkVariant { inherit buildSet variant sdkId; };
         };
       }
     ) applicableBuildSets

@@ -12,6 +12,8 @@
 
       name = "sdk-arch";
       repoId = "kernels-test/sdk-arch";
+      version = 1;
+      license = "Apache-2.0";
 
       python = {
         version = "3.9";
@@ -20,15 +22,8 @@
       useBackend = false;
 
       mkVariant =
-        {
-          buildSet,
-          variant,
-          sdkId,
-        }:
-        buildSet.pkgs.callPackage ./sdk.nix {
-          inherit variant sdkId;
-          backend = "cpu";
-        };
+        { buildSet, variant, ... }:
+        buildSet.pkgs.callPackage ./sdk.nix { inherit variant; };
 
       mkTests = _: ./tests;
     };

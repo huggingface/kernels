@@ -80,6 +80,30 @@ Implement `resolve(api=..., backend=..., kernel=...)` to return a
 
 [[autodoc]] kernels.resolve.KernelPathsResolver
 
+### HubResolver
+
+[[autodoc]] kernels.resolve.HubResolver
+
+### HubCacheResolver
+
+[[autodoc]] kernels.resolve.HubCacheResolver
+
+### LockedHubResolver
+
+[[autodoc]] kernels.resolve.LockedHubResolver
+
+### LockedHubCacheResolver
+
+[[autodoc]] kernels.resolve.LockedHubCacheResolver
+
+### KernelLock
+
+[[autodoc]] kernels.resolve.KernelLock
+
+### KernelLocks
+
+[[autodoc]] kernels.resolve.KernelLocks
+
 ### KernelPaths
 
 [[autodoc]] kernels.resolve.KernelPaths
@@ -115,6 +139,30 @@ Implement `validate_kernel(kernel=...)` to check each installed
 ### AllKernelValidator
 
 [[autodoc]] kernels.validate.AllKernelValidator
+
+### ArchValidator
+
+[[autodoc]] kernels.validate.ArchValidator
+
+### DependencyValidator
+
+[[autodoc]] kernels.validate.DependencyValidator
+
+### DirtyValidator
+
+[[autodoc]] kernels.validate.DirtyValidator
+
+### MinverValidator
+
+[[autodoc]] kernels.validate.MinverValidator
+
+### SignatureValidator
+
+[[autodoc]] kernels.validate.SignatureValidator
+
+### DigestValidator
+
+[[autodoc]] kernels.validate.DigestValidator
 
 ### default_metadata_validators
 

@@ -21,22 +21,52 @@
 
   # Python version and ABI that the SDK is built for, e.g.
   # `{ version = "3.12"; abi = "abi3"; }`. Only `abi3` is currently
-  # supported.
-  python,
+  # supported. Set to `null` for a noarch SDK.
+  python ? null,
 
-  # Directory with tests, run with pytest. Tests marked with `kernels_ci`
-  # are run by `ci-test`.
-  tests ? null,
+  # Whether the SDK has backend variants.
+  useBackend ? true,
 
-  # Build one variant of the SDK, called with `{ buildSet, variant, rev,
-  # buildSets }` where `buildSets`. Returns a derivation.
+  # API version of the SDK (must be a integer >= 0).
+  version,
+
+  # Hugging Face Hub license identifier.
+  license,
+
+  # Original upstream repository of the SDK source.
+  upstream ? null,
+
+  # Repository with the source of the SDK.
+  source ? null,
+
+  # Architectures that the SDK supports for each backend, e.g.
+  # `{ rocm = [ "gfx942" "gfx950" ]; }`. Only used for backends that have
+  # architectures (CUDA and ROCm).
+  archs ? { },
+
+  # Build layout of the SDK: `files` or `zip`.
+  buildLayout ? "files",
+
+  # Make the tests for one variant of the SDK. This is a function to allow
+  # the SDK flake to pull the tests from the source, while also e.g. replacing
+  # imports by `get_kernel` calls.
+  mkTests ? null,
+
+  # Build one variant of the SDK, called with `{ buildSet, variant, sdkId }`.
+  # Returns a derivation.
   mkVariant,
 }:
 
 let
-  rev = lib.replaceStrings [ "-" ] [ "_" ] (
-    self.shortRev or self.dirtyShortRev or self.lastModifiedDate
-  );
+  sdkMetadata = import ../sdk-metadata.nix { inherit lib; };
+
+  sanitize = lib.replaceStrings [ "-" "." ] [ "_" "_" ];
+
+  rev = sanitize (self.shortRev or self.dirtyShortRev or self.lastModifiedDate);
+
+  sdkIdOf = variant: "_${sanitize name}_${sanitize variant}_${rev}";
+
+  noarch = python == null;
 
   # Ensure that the Python of the build sets can build/load SDKs for the
   # Python version of the SDK.
@@ -46,9 +76,21 @@ let
       (!(lib.hasPrefix "abi3" python.abi) || lib.versionAtLeast buildSet.python3.version python.version)
       "Build set Python ${buildSet.python3.version} cannot load an SDK for Python ${python.version} (${python.abi})";
 
-  applicableBuildSets = lib.filter checkPython buildSets;
+  variantOf =
+    buildSet:
+    if !noarch then
+      if useBackend then
+        buildSet.variants.sdkVariant python
+      else
+        buildSet.variants.sdkVariantNoBackend python
+    else if !useBackend then
+      buildSet.variants.sdkNoarchVariantNoBackend
+    else
+      buildSet.variants.sdkNoarchVariant;
 
-  variantOf = buildSet: buildSet.variants.sdkVariant python;
+  # Filter buildsets that can build for the given Python ABI version for
+  # arch SDKs. For noarch SDKs, all build sets are applicable.
+  applicableBuildSets = if noarch then buildSets else lib.filter checkPython buildSets;
 
   # SDK source provenance that is added to the metadata.
   provenance = {
@@ -62,6 +104,7 @@ let
     {
       buildSet,
       variant,
+      sdkId,
       sdk,
     }:
     let
@@ -76,19 +119,48 @@ let
       # load check, which provides the backend libraries (e.g. ROCm).
       loadCheckPython = python3.withPackages (_: [ torch ]);
       kernels = overrideTorch python3.pkgs.kernels;
+
+      # Backend of the variant, `null` for variants without a backend.
+      backend = if useBackend then buildSet.buildConfig.backend else null;
+
+      metadata = pkgs.writeText "metadata.json" (
+        builtins.toJSON (sdkMetadata {
+          inherit
+            name
+            version
+            license
+            upstream
+            source
+            backend
+            ;
+          id = sdkId;
+          archs = if backend == null then null else archs.${backend} or null;
+        })
+      );
     in
     assert lib.assertMsg (
-      python.abi == "abi3"
+      noarch || python.abi == "abi3"
     ) "Only abi3 SDKs are supported, got ABI `${python.abi}` for `${name}`";
+    assert lib.assertMsg (lib.elem buildLayout [
+      "files"
+      "zip"
+    ]) "The build layout of an SDK must be `files` or `zip`, got `${buildLayout}` for `${name}`";
     pkgs.stdenv.mkDerivation {
       name = "${name}-${variant}";
 
       dontUnpack = true;
 
-      # Keep the binaries as the SDK built them.
-      dontFixup = true;
+      # SDKs can contain multiple libraries that depend on each other, using
+      # rpaths relative to the library origin. In such cases, we want to keep
+      # the origin-rlative rpaths, but remove anyother.
+      stripRPathKeepOrigin = true;
+
+      # Zips the build variants when the build layout is `zip`.
+      inherit buildLayout;
 
       nativeBuildInputs = [
+        pkgs.strip-rpath-hook
+        pkgs.zip-build-hook
         # Order matters: remove bytecode, then hash.
         pkgs.remove-bytecode-hook
         pkgs.hash-kernel-hook
@@ -108,8 +180,9 @@ let
       inherit variant;
 
       doInstallCheck = true;
-      doAbiCheck = true;
-      pythonAbiVersion = python.version;
+      doKernelBuildCheck = true;
+      doAbiCheck = !noarch;
+      pythonAbiVersion = if noarch then "" else python.version;
 
       # Provenance is added by the builder, replacing any that the SDK wrote.
       provenance = pkgs.writeText "provenance.json" (builtins.toJSON provenance);
@@ -121,6 +194,13 @@ let
         cp -r ${sdk}/. $out/
         chmod -R u+w $out
 
+        if [ ! -d "$out/$variant" ]; then
+          echo "The SDK does not provide the variant directory '$variant'" >&2
+          exit 1
+        fi
+
+        install -m 644 ${metadata} "$out/$variant/metadata.json"
+
         runHook postInstall
       '';
     };
@@ -130,15 +210,13 @@ let
       buildSet:
       let
         variant = variantOf buildSet;
+        sdkId = sdkIdOf variant;
       in
       {
         name = variant;
         value = checkVariant {
-          inherit buildSet variant;
-          sdk = mkVariant {
-            inherit buildSet variant rev;
-            buildSets = applicableBuildSets;
-          };
+          inherit buildSet variant sdkId;
+          sdk = mkVariant { inherit buildSet variant sdkId; };
         };
       }
     ) applicableBuildSets
@@ -200,19 +278,26 @@ import ./gen-flake-outputs.nix {
     );
 
   mkCiTests =
-    if tests == null then
+    if mkTests == null then
       null
     else
       sets:
       lib.listToAttrs (
-        map (buildSet: {
-          name = variantOf buildSet;
-          value = writeShellScriptBin "ci-test" ''
-            unset LD_LIBRARY_PATH
-            export LOCAL_KERNELS="${localKernels (variantOf buildSet)}"
-            # Accept exit code 5: no tests are selected
-            ${testPython buildSet}/bin/python3 -m pytest ${tests} -m kernels_ci -p no:cacheprovider || test $? -eq 5
-          '';
-        }) sets
+        map (
+          buildSet:
+          let
+            variant = variantOf buildSet;
+            tests = mkTests { inherit buildSet; };
+          in
+          {
+            name = variant;
+            value = writeShellScriptBin "ci-test" ''
+              unset LD_LIBRARY_PATH
+              export LOCAL_KERNELS="${localKernels variant}"
+              # Accept exit code 5: no tests are selected
+              ${testPython buildSet}/bin/python3 -m pytest ${tests} -m kernels_ci -p no:cacheprovider || test $? -eq 5
+            '';
+          }
+        ) sets
       );
 }

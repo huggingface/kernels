@@ -180,7 +180,7 @@
           backend: buildSet:
           with (builtins.head buildSet).pkgs;
           let
-            inherit (builtins.head buildSet) torch;
+            inherit (builtins.head buildSet) torch python3;
             rust = rust-bin.stable.latest.default.override {
               extensions = [
                 "rust-analyzer"
@@ -194,6 +194,7 @@
               nodejs # For hf-doc-builder.
               pinact
               pkg-config
+              prettier
               rust
               uv # For `make bump-dev` / `make pre-release` to refresh kernels/uv.lock.
             ];
@@ -211,7 +212,6 @@
               huggingface-hub
               jax
               jax-tvm-ffi
-              matplotlib
               maturin
               mktestdocs
               openssl.dev

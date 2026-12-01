@@ -6,7 +6,7 @@ use std::{
 
 use eyre::{bail, ensure, Context, Result};
 use itertools::Itertools;
-use kernels_common::config::{Build, BuildLayout};
+use kernels_common::config::BuildLayout;
 use kernels_common::metadata::Metadata;
 use walkdir::WalkDir;
 use zip::{write::SimpleFileOptions, CompressionMethod, DateTime, ZipWriter};
@@ -22,16 +22,9 @@ const FILE_PERMISSIONS: u32 = 0o644;
 /// Extensions of native libraries that cannot be loaded from a ZIP file.
 const NATIVE_EXTENSIONS: [&str; 5] = ["so", "dylib", "dll", "pyd", "metallib"];
 
-/// Zip build variants that have "zip" as the build variant.
-pub fn zip_build(source_dir: PathBuf, variants_dir: Option<PathBuf>) -> Result<()> {
-    let source_dir = check_or_infer_kernel_dir(Some(source_dir))?;
-    let variants_dir =
-        check_or_infer_kernel_dir(Some(variants_dir.unwrap_or_else(|| source_dir.clone())))?;
-
-    let build = Build::open(&source_dir)?;
-    if build.general.build_layout != BuildLayout::Zip {
-        return Ok(());
-    }
+/// Zip all build variants in `variants_dir`.
+pub fn zip_build(variants_dir: PathBuf) -> Result<()> {
+    let variants_dir = check_or_infer_kernel_dir(Some(variants_dir))?;
 
     let (_, variants) = discover_variants(&variants_dir)?;
 
@@ -208,25 +201,7 @@ mod tests {
 
     use super::*;
 
-    fn write_kernel(kernel: &Path, layout: &str) -> PathBuf {
-        fs::write(
-            kernel.join("build.toml"),
-            format!(
-                r#"
-[general]
-name = "test-kernel"
-version = 1
-edition = 6
-license = "Apache-2.0"
-build-layout = "{layout}"
-backends = ["cuda"]
-
-[torch-noarch]
-"#
-            ),
-        )
-        .unwrap();
-
+    fn write_kernel(kernel: &Path) -> PathBuf {
         let dir = kernel.join("build/torch-cuda");
         fs::create_dir_all(dir.join("pkg/layers")).unwrap();
         fs::create_dir_all(dir.join("pkg/__pycache__")).unwrap();
@@ -258,23 +233,11 @@ backends = ["cuda"]
     }
 
     #[test]
-    fn files_layout_is_untouched() {
+    fn zips_everything_but_native_files() {
         let kernel = TempDir::new().unwrap();
-        let variant = write_kernel(kernel.path(), "files");
+        let variant = write_kernel(kernel.path());
 
-        zip_build(kernel.path().to_path_buf(), None).unwrap();
-
-        assert!(!variant.join("test-id.zip").exists());
-        assert!(variant.join("pkg/_ops.py").exists());
-        assert_eq!(read_metadata(&variant).build_layout, BuildLayout::Files);
-    }
-
-    #[test]
-    fn zip_layout_zips_everything_but_native_files() {
-        let kernel = TempDir::new().unwrap();
-        let variant = write_kernel(kernel.path(), "zip");
-
-        zip_build(kernel.path().to_path_buf(), None).unwrap();
+        zip_build(kernel.path().to_path_buf()).unwrap();
 
         assert_eq!(
             archive_names(&variant.join("test-id.zip")),
@@ -309,10 +272,10 @@ backends = ["cuda"]
     #[test]
     fn zip_updates_metadata() {
         let kernel = TempDir::new().unwrap();
-        let variant = write_kernel(kernel.path(), "zip");
+        let variant = write_kernel(kernel.path());
         assert_eq!(read_metadata(&variant).build_layout, BuildLayout::Files);
 
-        zip_build(kernel.path().to_path_buf(), None).unwrap();
+        zip_build(kernel.path().to_path_buf()).unwrap();
 
         let metadata = read_metadata(&variant);
         assert_eq!(metadata.build_layout, BuildLayout::Zip);
@@ -320,19 +283,15 @@ backends = ["cuda"]
     }
 
     #[test]
-    fn variants_can_be_in_a_different_directory() {
+    fn variants_can_be_directly_in_the_directory() {
         let source = TempDir::new().unwrap();
         let output = TempDir::new().unwrap();
-        write_kernel(source.path(), "zip");
-        // Move the variant to the output directory, which has no `build.toml`.
+        write_kernel(source.path());
+        // Move the variant to a directory without a `build` subdirectory.
         let variant = output.path().join("torch-cuda");
         fs::rename(source.path().join("build/torch-cuda"), &variant).unwrap();
 
-        zip_build(
-            source.path().to_path_buf(),
-            Some(output.path().to_path_buf()),
-        )
-        .unwrap();
+        zip_build(output.path().to_path_buf()).unwrap();
 
         assert!(variant.join("test-id.zip").exists());
         assert_eq!(read_metadata(&variant).build_layout, BuildLayout::Zip);
@@ -341,14 +300,14 @@ backends = ["cuda"]
     #[test]
     fn zip_build_is_idempotent() {
         let kernel = TempDir::new().unwrap();
-        let variant = write_kernel(kernel.path(), "zip");
+        let variant = write_kernel(kernel.path());
 
-        zip_build(kernel.path().to_path_buf(), None).unwrap();
+        zip_build(kernel.path().to_path_buf()).unwrap();
         let archive = fs::read(variant.join("test-id.zip")).unwrap();
         let metadata = fs::read(variant.join("metadata.json")).unwrap();
 
         // Variants that were already zipped are skipped.
-        zip_build(kernel.path().to_path_buf(), None).unwrap();
+        zip_build(kernel.path().to_path_buf()).unwrap();
         assert_eq!(fs::read(variant.join("test-id.zip")).unwrap(), archive);
         assert_eq!(fs::read(variant.join("metadata.json")).unwrap(), metadata);
     }
@@ -356,10 +315,10 @@ backends = ["cuda"]
     #[test]
     fn existing_archive_for_unzipped_variant_is_an_error() {
         let kernel = TempDir::new().unwrap();
-        let variant = write_kernel(kernel.path(), "zip");
+        let variant = write_kernel(kernel.path());
         fs::write(variant.join("test-id.zip"), b"not an archive").unwrap();
 
-        assert!(zip_build(kernel.path().to_path_buf(), None).is_err());
+        assert!(zip_build(kernel.path().to_path_buf()).is_err());
         assert_eq!(read_metadata(&variant).build_layout, BuildLayout::Files);
         assert!(variant.join("pkg/_ops.py").exists());
     }
@@ -368,13 +327,13 @@ backends = ["cuda"]
     fn zip_is_reproducible() {
         let kernel1 = TempDir::new().unwrap();
         let kernel2 = TempDir::new().unwrap();
-        let variant1 = write_kernel(kernel1.path(), "zip");
-        let variant2 = write_kernel(kernel2.path(), "zip");
+        let variant1 = write_kernel(kernel1.path());
+        let variant2 = write_kernel(kernel2.path());
 
-        zip_build(kernel1.path().to_path_buf(), None).unwrap();
+        zip_build(kernel1.path().to_path_buf()).unwrap();
         // Different modification time must not change the archive.
         std::thread::sleep(std::time::Duration::from_millis(1100));
-        zip_build(kernel2.path().to_path_buf(), None).unwrap();
+        zip_build(kernel2.path().to_path_buf()).unwrap();
 
         assert_eq!(
             fs::read(variant1.join("test-id.zip")).unwrap(),
@@ -390,14 +349,14 @@ backends = ["cuda"]
         use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
 
         let kernel = TempDir::new().unwrap();
-        let variant = write_kernel(kernel.path(), "zip");
+        let variant = write_kernel(kernel.path());
         fs::write(
             variant.join("pkg").join(OsStr::from_bytes(b"lib\xff.so")),
             b"elf",
         )
         .unwrap();
 
-        assert!(zip_build(kernel.path().to_path_buf(), None).is_err());
+        assert!(zip_build(kernel.path().to_path_buf()).is_err());
         assert!(!variant.join("test-id.zip").exists());
         assert!(variant.join("pkg/_ops.py").exists());
         assert_eq!(read_metadata(&variant).build_layout, BuildLayout::Files);

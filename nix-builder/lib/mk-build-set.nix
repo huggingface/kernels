@@ -189,9 +189,25 @@ in
       # `overrideTorch`.
       python3 = pkgs.python3.override {
         self = python3;
-        packageOverrides = python-self: python-super: {
-          inherit torch;
-        };
+        packageOverrides =
+          python-self: python-super:
+          {
+            inherit torch;
+          }
+          // lib.optionalAttrs torch.cudaSupport (
+            let
+              # Some packages that use NCCL, where we need NCCL to come from
+              # the CUDA set. Since NCCL is bound to the Torch version, we
+              # cannot override this in the overlay.
+              cudaPackages = torch.cudaPackages.overrideScope (_: _: { inherit (torch) nccl; });
+            in
+            lib.genAttrs [
+              "jax-cuda12-pjrt"
+              "jax-cuda12-plugin"
+              "jax-cuda13-pjrt"
+              "jax-cuda13-plugin"
+            ] (name: python-super.${name}.override { inherit cudaPackages; })
+          );
       };
 
       extension = pkgs.callPackage ./extension { inherit torch overrideTorch; };

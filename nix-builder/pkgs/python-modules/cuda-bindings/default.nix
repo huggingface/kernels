@@ -14,35 +14,27 @@
   cudaPackages,
 }:
 let
-  versionHashes =
-    let
-      cuda_12 = {
-        version = "12.9.5";
-        hash = {
-          x86_64-linux = "sha256-QNx5yMv2Y+JNJgeyqXl4fg1oQLYkpNpIzVMDrLhIKtI=";
-          aarch64-linux = "sha256-OzqJ/M1swexTWpQLQyQ3YVN65XPZd8PNGOOPhB4fioY=";
-        };
+  cudaMajor = lib.versions.major cudaPackages.cudaMajorMinorVersion;
+
+  versionHashes = {
+    "12" = {
+      version = "12.9.5";
+      hash = {
+        x86_64-linux = "sha256-QNx5yMv2Y+JNJgeyqXl4fg1oQLYkpNpIzVMDrLhIKtI=";
+        aarch64-linux = "sha256-OzqJ/M1swexTWpQLQyQ3YVN65XPZd8PNGOOPhB4fioY=";
       };
-      cuda_13 = {
-        version = "13.2.0";
-        hash = {
-          x86_64-linux = "sha256-9K+fPhvmA/oS1a1s/KeETJ0jC++peStavffdeZecNiY=";
-          aarch64-linux = "sha256-pkZLMPRmktbH9l1KDgRQ2B3SneOvwbtRVlOXPQHCzW4=";
-        };
-      };
-    in
-    {
-      "12.6" = cuda_12;
-      "12.8" = cuda_12;
-      "12.9" = cuda_12;
-      "13.0" = cuda_13;
-      "13.1" = cuda_13;
-      "13.2" = cuda_13;
-      "13.4" = cuda_13;
     };
+    "13" = {
+      version = "13.2.0";
+      hash = {
+        x86_64-linux = "sha256-9K+fPhvmA/oS1a1s/KeETJ0jC++peStavffdeZecNiY=";
+        aarch64-linux = "sha256-pkZLMPRmktbH9l1KDgRQ2B3SneOvwbtRVlOXPQHCzW4=";
+      };
+    };
+  };
 
   versionHash =
-    versionHashes.${cudaPackages.cudaMajorMinorVersion}
+    versionHashes.${cudaMajor}
       or (throw "Unsupported CUDA version: ${cudaPackages.cudaMajorMinorVersion}");
   inherit (versionHash) version;
   hash =
@@ -51,8 +43,6 @@ let
 
   format = "wheel";
   pyShortVersion = "cp" + builtins.replaceStrings [ "." ] [ "" ] python.pythonVersion;
-
-  cudaMajor = lib.versions.major cudaPackages.cudaMajorMinorVersion;
 
   # The extension modules load CUDA libraries at runtime through
   # cuda-pathfinder, add dependencies so that they can be loaded

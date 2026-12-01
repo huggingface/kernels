@@ -8,7 +8,7 @@ use eyre::{Context, Result};
 use kernels_common::digest::{Digest, DigestAlgorithm};
 use kernels_common::metadata::Metadata;
 
-use crate::util::{check_or_infer_kernel_dir, discover_variants};
+use kernels_common::util::{check_or_infer_kernel_dir, discover_variants};
 
 pub fn hash_kernel(kernel_dir: Option<PathBuf>) -> Result<()> {
     let kernel_dir = check_or_infer_kernel_dir(kernel_dir)?;

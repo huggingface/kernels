@@ -1,8 +1,8 @@
-{ makeSetupHook, kernel-builder }:
+{ makeSetupHook, kernels-tool }:
 
 makeSetupHook {
   name = "hash-kernel-hook";
   substitutions = {
-    kernel_builder = kernel-builder;
+    kernels_tool = kernels-tool;
   };
 } ./hash-kernel-hook.sh

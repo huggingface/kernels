@@ -20,7 +20,7 @@ _checkAbiHook() {
       args+=("--torch-stable-abi=${torchStableAbiVersion}")
     fi
 
-    kernel-builder check-abi ${args[@]+"${args[@]}"} "$out/"
+    kernels-tool check-abi ${args[@]+"${args[@]}"} "$out/"
   fi
 }
 

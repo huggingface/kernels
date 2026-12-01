@@ -1,8 +1,8 @@
-{ makeSetupHook, kernel-builder }:
+{ makeSetupHook, kernels-tool }:
 
 makeSetupHook {
   name = "zip-build-hook";
   substitutions = {
-    kernel_builder = kernel-builder;
+    kernels_tool = kernels-tool;
   };
 } ./zip-build-hook.sh

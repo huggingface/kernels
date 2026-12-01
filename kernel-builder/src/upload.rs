@@ -15,14 +15,12 @@ use hf_hub::{
 use indicatif::{ProgressBar, ProgressStyle};
 use kernels_common::config::Build;
 use kernels_common::metadata::Metadata;
+use kernels_common::util::{check_or_infer_kernel_dir, discover_variants};
 use serde::{Deserialize, Serialize};
 use url::Url;
 use walkdir::WalkDir;
 
-use crate::{
-    hf::{self, repo_handle},
-    util::{check_or_infer_kernel_dir, discover_variants},
-};
+use crate::hf::{self, repo_handle};
 
 /// Bridges `ProgressHandler` events to an `indicatif::ProgressBar`.
 struct IndicatifProgress(ProgressBar);

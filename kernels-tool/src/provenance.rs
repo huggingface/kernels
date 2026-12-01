@@ -9,7 +9,7 @@ use kernels_common::git::GitStatus;
 use kernels_common::metadata::{KernelBuilderVersion, Metadata, Provenance};
 use serde::Deserialize;
 
-use crate::util::{check_or_infer_kernel_dir, discover_variants};
+use kernels_common::util::{check_or_infer_kernel_dir, discover_variants};
 
 /// The git state of the sources that a build was made from.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq)]

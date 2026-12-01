@@ -5,7 +5,7 @@ use std::{fs::File, io::BufReader};
 use eyre::{Context, Result};
 use kernels_common::metadata::Metadata;
 
-use crate::util::{check_or_infer_kernel_dir, discover_variants};
+use kernels_common::util::{check_or_infer_kernel_dir, discover_variants};
 
 pub fn check_builds(kernel_dir: Option<PathBuf>) -> Result<()> {
     let kernel_dir = check_or_infer_kernel_dir(kernel_dir)?;

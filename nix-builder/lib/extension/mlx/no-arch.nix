@@ -6,7 +6,7 @@
   generate-symbols-hook,
   get-kernel-check,
   hash-kernel-hook,
-  kernel-builder,
+  kernels-tool,
   kernel-layout-check,
   python3,
   remove-bytecode-hook,
@@ -110,7 +110,7 @@ stdenv.mkDerivation (prevAttrs: {
     buildPython
     zip-build-hook
     hash-kernel-hook
-    kernel-builder
+    kernels-tool
     kernel-layout-check
     remove-bytecode-hook
   ]

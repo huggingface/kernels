@@ -11,7 +11,14 @@ use crate::PyKernelDependency;
 use crate::git::{PyOid, parse_oid};
 
 /// A locked kernel revision.
-#[pyclass(name = "KernelLock", module = "kernels.lock", frozen, eq, hash, from_py_object)]
+#[pyclass(
+    name = "KernelLock",
+    module = "kernels.lock",
+    frozen,
+    eq,
+    hash,
+    from_py_object
+)]
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub(crate) struct PyKernelLock {
     commit: Oid,

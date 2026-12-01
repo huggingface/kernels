@@ -4,7 +4,7 @@ echo "Sourcing hash-kernel-hook.sh"
 
 hashKernelHook() {
   echo "Writing kernel hashes to metadata"
-  @kernel_builder@/bin/kernel-builder hash $out/
+  @kernels_tool@/bin/kernels-tool hash $out/
 }
 
 if [ -z "${dontHashKernel-}" ]; then

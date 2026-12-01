@@ -6,12 +6,10 @@ use std::{
 
 use eyre::{bail, Result};
 use kernels_common::config::{Build, Framework};
+use kernels_common::util::check_or_infer_kernel_dir;
 use minijinja::Environment;
 
-use crate::{
-    pyproject::ops_identifier::KernelIdentifier,
-    util::{check_or_infer_kernel_dir, check_or_infer_target_dir},
-};
+use crate::{pyproject::ops_identifier::KernelIdentifier, util::check_or_infer_target_dir};
 
 mod common;
 pub mod deps;

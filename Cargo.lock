@@ -1059,15 +1059,12 @@ dependencies = [
  "hf-hub",
  "indicatif",
  "itertools 0.13.0",
- "kernel-abi-check",
  "kernels-common",
  "minijinja",
  "minijinja-embed",
- "object",
  "rand 0.8.6",
  "regex",
  "reqwest",
- "rustpython-parser",
  "serde",
  "serde-value",
  "serde_json",
@@ -1076,7 +1073,6 @@ dependencies = [
  "toml",
  "url",
  "walkdir",
- "zip",
 ]
 
 [[package]]
@@ -1590,6 +1586,25 @@ dependencies = [
  "kernels-common",
  "pyo3",
  "serde_json",
+]
+
+[[package]]
+name = "kernels-tool"
+version = "0.20.0-dev0"
+dependencies = [
+ "clap",
+ "eyre",
+ "itertools 0.13.0",
+ "kernel-abi-check",
+ "kernels-common",
+ "minijinja",
+ "object",
+ "rustpython-parser",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "walkdir",
+ "zip",
 ]
 
 [[package]]

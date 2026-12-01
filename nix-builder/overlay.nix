@@ -3,6 +3,8 @@ final: prev:
   # Local packages/hooks.
   kernel-builder = final.callPackage ./pkgs/kernel-builder { };
 
+  kernels-tool = final.callPackage ./pkgs/kernels-tool { };
+
   kernel-port = final.callPackage ./pkgs/kernel-port { };
 
   cmakeNvccThreadsHook = final.callPackage ./pkgs/cmake-nvcc-threads-hook { };

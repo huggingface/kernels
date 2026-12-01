@@ -230,7 +230,7 @@ fn unresolved_relative_imports(ws: &Workspace) -> Result<Vec<String>> {
     // Submodules of an extension (`ext.sub`) are defined inside the native
     // library, and so are the names that are imported from it. Stubs next to
     // the extension do not make it a package.
-    let in_extension = |m: &str| {
+    let within_extension = |m: &str| {
         m.match_indices('/')
             .map(|(i, _)| &m[..i])
             .chain(std::iter::once(m))
@@ -238,7 +238,7 @@ fn unresolved_relative_imports(ws: &Workspace) -> Result<Vec<String>> {
     };
     let is_module = |m: &str| {
         paths.contains(&format!("{m}.py"))
-            || in_extension(m)
+            || within_extension(m)
             || is_package(m)
             || m.strip_prefix("torch-ext/")
                 .and_then(|r| r.strip_suffix("/_ops"))
@@ -281,7 +281,7 @@ fn unresolved_relative_imports(ws: &Workspace) -> Result<Vec<String>> {
             // `from pkg import name`: a name that is no submodule must be an
             // attribute set by the package's __init__, which is not checked.
             if is_package(&module)
-                && !in_extension(&module)
+                && !within_extension(&module)
                 && !paths.contains(&format!("{module}/__init__.py"))
             {
                 let missing: Vec<&String> = import

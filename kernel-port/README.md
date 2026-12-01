@@ -101,7 +101,7 @@ On top of whatever the recipe says:
 - Every op is built before the first one runs, so an argument typo or a bad glob anywhere fails the recipe before anything is mutated.
 - After the last op, every added or modified Python file must still parse.
 - No absolute in-package import may remain under `torch-ext`. The Hub loads a kernel under a build-variant directory name, so only relative intra-package imports resolve at run time.
-- Every relative import must name a module in the output (`torch-ext/<package>/_ops` excepted; the build generates it). Upstream starting to import a module the recipe prunes otherwise only fails when the kernel is imported.
+- Every relative import must name a module in the output (`torch-ext/<package>/_ops` excepted; the build generates it). Compiled extension modules (`name.so`, `name.<tag>.so`, `name.pyd`) count as modules. Upstream starting to import a module the recipe prunes otherwise only fails when the kernel is imported.
 - Every function declared in a C, C++ or CUDA file under `torch-ext` must have a definition in the output with the same parameter types; names and default arguments may differ. A binding written locally against upstream entry points then fails the port when upstream changes a signature, instead of failing at link time. The error shows both parameter lists and the first parameter that differs.
 - `--out` runs write a `port-provenance.json`: recipe hash, runner version, pinned sources, output tree hash. All deterministic, so the file reproduces byte-for-byte.
 

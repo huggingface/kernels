@@ -98,11 +98,11 @@ Implement `resolve(api=..., backend=..., kernel=...)` to return a
 
 ### KernelLock
 
-[[autodoc]] kernels.resolve.KernelLock
+[[autodoc]] kernels.lock.KernelLock
 
 ### KernelLocks
 
-[[autodoc]] kernels.resolve.KernelLocks
+[[autodoc]] kernels.lock.KernelLocks
 
 ### KernelPaths
 

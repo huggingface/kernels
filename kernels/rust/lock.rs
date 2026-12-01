@@ -11,7 +11,7 @@ use crate::PyKernelDependency;
 use crate::git::{PyOid, parse_oid};
 
 /// A locked kernel revision.
-#[pyclass(name = "KernelLock", frozen, eq, hash, from_py_object)]
+#[pyclass(name = "KernelLock", module = "kernels.lock", frozen, eq, hash, from_py_object)]
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub(crate) struct PyKernelLock {
     commit: Oid,
@@ -69,7 +69,7 @@ impl PyKernelLock {
 }
 
 /// Multiple kernel locks keyed by the dependency they resolve.
-#[pyclass(name = "KernelLocks", frozen, eq, hash)]
+#[pyclass(name = "KernelLocks", module = "kernels.lock", frozen, eq, hash)]
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub(crate) struct PyKernelLocks {
     locks: BTreeMap<PyKernelDependency, PyKernelLock>,

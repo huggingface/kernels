@@ -17,11 +17,8 @@
   # Upload branch.
   branch ? null,
 
-  # Variant naming (build set -> variant name).
-  variantOf,
-
-  # Arch variant naming (build set -> variant name).
-  archVariantOf,
+  # Variant naming of a build set.
+  variantNamesOf,
 
   # Bundle builder.
   mkBundle,
@@ -93,7 +90,7 @@ let
       throw "No build variant is compatible with this system"
     else
       builtins.head buildSetsSorted;
-  bestVariant = archVariantOf bestBuildSet;
+  bestVariant = (variantNamesOf bestBuildSet).archAttrName;
   # We need a package set for some outputs (e.g. kernels and build-and-upload),
   # even when there is no applicable build set.
   fallbackBuildSet =
@@ -204,9 +201,9 @@ in
       # We do not really have a great place to put these. We need them to be
       # keyed by system, so we cannot put thin in the `lib` output.
 
-      variants = lib.unique (map variantOf applicableBuildSets);
+      variants = lib.unique (map (set: (variantNamesOf set).attrName) applicableBuildSets);
 
-      archVariants = lib.unique (map archVariantOf applicableBuildSets);
+      archVariants = lib.unique (map (set: (variantNamesOf set).archAttrName) applicableBuildSets);
     }
     // lib.optionalAttrs (mkCiTests != null) {
       inherit ciTests;

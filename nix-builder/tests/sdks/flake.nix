@@ -63,9 +63,9 @@
           variant: lib.hasPrefix "sdk-" variant && !(lib.hasInfix "cpython" variant)
         ) noarchBackendVariants
       ) "Noarch SDK variants should be `sdk-<backend>`, got: ${toString noarchBackendVariants}";
-      assert lib.assertMsg (archVariants == [ "sdk-cpython-3.9-abi3-${system}" ])
+      assert lib.assertMsg (archVariants == [ "sdk-cpython-3_9-abi3-${system}" ])
         "An arch SDK without a backend should only have the `sdk-cpython-<version>-<abi>-<system>` variant, got: ${toString archVariants}";
-      assert lib.assertMsg (archBackendVariants == [ "sdk-cuda-12.6-cpython-3.9-abi3-${system}" ])
+      assert lib.assertMsg (archBackendVariants == [ "sdk-cuda-12_6-cpython-3_9-abi3-${system}" ])
         "An arch SDK with a backend should only have the `sdk-<backend>-<version>-cpython-<version>-<abi>-<system>` variants, got: ${toString archBackendVariants}";
       {
         packages.ci-build = pkgs.linkFarm "ci-test-sdks" {
@@ -85,13 +85,13 @@
             name = "sdk-arch-backend";
             repoId = "kernels-test/sdk-arch-backend";
             drv =
-              sdk-arch-backend.packages.${system}.redistributable."sdk-cuda-12.6-cpython-3.9-abi3-${system}";
+              sdk-arch-backend.packages.${system}.redistributable."sdk-cuda-12_6-cpython-3_9-abi3-${system}";
             tests = ./sdk-arch-backend/tests;
           };
           sdk-arch = mkTest {
             name = "sdk-arch";
             repoId = "kernels-test/sdk-arch";
-            drv = sdk-arch.packages.${system}.redistributable."sdk-cpython-3.9-abi3-${system}";
+            drv = sdk-arch.packages.${system}.redistributable."sdk-cpython-3_9-abi3-${system}";
             tests = ./sdk-arch/tests;
           };
         };

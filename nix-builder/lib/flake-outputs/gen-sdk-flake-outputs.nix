@@ -88,9 +88,19 @@ let
     else
       buildSet.variants.sdkNoarchVariant;
 
+  # The SDK does not depend on the Torch version, so pick one Torch version
+  # from the build set per variant.
+  uniqueByVariant =
+    sets:
+    lib.attrValues (
+      lib.listToAttrs (map (buildSet: lib.nameValuePair (variantOf buildSet) buildSet) sets)
+    );
+
   # Filter buildsets that can build for the given Python ABI version for
   # arch SDKs. For noarch SDKs, all build sets are applicable.
-  applicableBuildSets = if noarch then buildSets else lib.filter checkPython buildSets;
+  applicableBuildSets = uniqueByVariant (
+    if noarch then buildSets else lib.filter checkPython buildSets
+  );
 
   # SDK source provenance that is added to the metadata.
   provenance = {

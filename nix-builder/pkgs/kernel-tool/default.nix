@@ -9,18 +9,18 @@
 }:
 
 let
-  version = (builtins.fromTOML (builtins.readFile ../../../kernels-tool/Cargo.toml)).package.version;
+  version = (builtins.fromTOML (builtins.readFile ../../../kernel-tool/Cargo.toml)).package.version;
   cargoFlags = [
     "-p"
-    "kernels-tool"
+    "kernel-tool"
   ];
 in
 rustPlatform.buildRustPackage {
   inherit version;
-  pname = "kernels-tool";
+  pname = "kernel-tool";
 
   src = mkKernelsRustSrc {
-    crates = [ "kernels-tool" ];
+    crates = [ "kernel-tool" ];
   };
 
   cargoDeps = kernelsCargoDeps;

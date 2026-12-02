@@ -191,7 +191,7 @@
           mkShell {
             nativeBuildInputs = [
               kernel-builder
-              kernels-tool
+              kernel-tool
               nodejs # For hf-doc-builder.
               pinact
               pkg-config
@@ -265,7 +265,7 @@
         formatter = pkgs.nixfmt-tree;
 
         packages = rec {
-          inherit (buildSet.pkgs) kernel-builder kernels-tool kernel-port;
+          inherit (buildSet.pkgs) kernel-builder kernel-tool kernel-port;
           kernels = buildSet.overrideTorch buildSet.pkgs.python3.pkgs.kernels;
 
           update-build = pkgs.writeShellScriptBin "update-build" ''

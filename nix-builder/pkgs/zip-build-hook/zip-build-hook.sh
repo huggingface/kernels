@@ -6,7 +6,7 @@ zipBuildHook() {
   # `buildLayout` is `files` (the default) or `zip`.
   if [ "${buildLayout-files}" = "zip" ]; then
     echo "Zipping builds with the ZIP build layout"
-    @kernels_tool@/bin/kernels-tool zip-build $out/
+    @kernel_tool@/bin/kernel-tool zip-build $out/
   fi
 }
 

@@ -361,10 +361,10 @@ The ABI3 requirement can be checked with the ABI checker (see below).
 ### ABI checker
 
 The manylinux_2_28 and Python ABI 3.9 version requirements can be checked with
-`kernels-tool check-abi`:
+`kernel-tool check-abi`:
 
 ```bash
-$ kernels-tool check-abi examples/kernels/relu
+$ kernel-tool check-abi examples/kernels/relu
 🐍 Checking for compatibility with manylinux_2_28 and Python ABI version 3.9: /home/daniel/git/kernels/examples/kernels/relu/result/torch211-cpu-x86_64-linux/_relu_cpu_30dc0ae_dirty.abi3.so
 ✅ No compatibility issues found
 🐍 Checking for compatibility with manylinux_2_28 and Python ABI version 3.9: /home/daniel/git/kernels/examples/kernels/relu/result/torch211-cu126-x86_64-linux/_relu_cuda_30dc0ae_dirty.abi3.so

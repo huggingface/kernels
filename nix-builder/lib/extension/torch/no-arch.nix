@@ -7,7 +7,7 @@
   pkgs,
   stdenv,
 
-  kernels-tool,
+  kernel-tool,
   generate-symbols-hook,
   get-kernel-check,
   hash-kernel-hook,
@@ -119,7 +119,7 @@ stdenv.mkDerivation (prevAttrs: {
   nativeBuildInputs = [
     zip-build-hook
     hash-kernel-hook
-    kernels-tool
+    kernel-tool
     kernel-layout-check
     remove-bytecode-hook
     torch-ops-check

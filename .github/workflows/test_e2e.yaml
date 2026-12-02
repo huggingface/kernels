@@ -11,7 +11,7 @@ on:
       - "kernels/rust/**"
       - "nix-builder/**"
       - "kernels-common/**"
-      - "kernels-tool/**"
+      - "kernel-tool/**"
       - ".github/workflows/test_e2e.yaml"
   workflow_dispatch:
     inputs:

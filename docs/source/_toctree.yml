@@ -13,6 +13,8 @@
       title: Use layers
     - local: locking
       title: Lock kernel versions
+    - local: cache
+      title: Kernels cache
     - local: env
       title: Environment variables
     - local: integrating-kernels

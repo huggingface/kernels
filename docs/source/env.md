@@ -3,7 +3,8 @@
 ## `KERNELS_CACHE`
 
 The directory to use as the local kernel cache. If not set, the cache of the
-`huggingface_hub` package is used.
+`huggingface_hub` package is used. See [Kernels cache](cache.md) for cache
+precedence, on-disk layout, and offline usage.
 
 ## `UNSTABLE_KERNELS_ALL_LATEST`
 

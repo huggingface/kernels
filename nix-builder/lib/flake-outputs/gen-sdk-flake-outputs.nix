@@ -171,7 +171,7 @@ let
         # Order matters: remove bytecode, then hash.
         pkgs.remove-bytecode-hook
         pkgs.hash-kernel-hook
-        pkgs.kernels-tool
+        pkgs.kernel-tool
         (pkgs.get-kernel-check.override {
           python3 = loadCheckPython;
           inherit kernels;

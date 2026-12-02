@@ -10,7 +10,7 @@ echo "Sourcing add-provenance-hook.sh"
 addProvenanceHook() {
   echo "Writing provenance to metadata"
 
-  kernels-tool add-provenance "${provenance}" "$out/"
+  kernel-tool add-provenance "${provenance}" "$out/"
 }
 
 if [ -n "${provenance:-}" ]; then

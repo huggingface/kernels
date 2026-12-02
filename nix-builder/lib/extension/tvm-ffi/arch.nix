@@ -9,7 +9,7 @@
   writeText,
 
   # Native build inputs
-  kernels-tool,
+  kernel-tool,
   cargo,
   cmake,
   cmakeNvccThreadsHook,
@@ -247,7 +247,7 @@ stdenv.mkDerivation (
       zip-build-hook
       hash-kernel-hook
       ninja
-      kernels-tool
+      kernel-tool
       kernel-layout-check
       remove-bytecode-hook
       torch-ops-check

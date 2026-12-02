@@ -10,7 +10,7 @@ on:
       - "docs/**"
       - "*.md"
       - "kernel-builder/**"
-      - "kernels-tool/**"
+      - "kernel-tool/**"
       - "nix-builder/**"
   workflow_dispatch:
 

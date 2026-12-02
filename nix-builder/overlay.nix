@@ -3,7 +3,7 @@ final: prev:
   # Local packages/hooks.
   kernel-builder = final.callPackage ./pkgs/kernel-builder { };
 
-  kernels-tool = final.callPackage ./pkgs/kernels-tool { };
+  kernel-tool = final.callPackage ./pkgs/kernel-tool { };
 
   kernel-port = final.callPackage ./pkgs/kernel-port { };
 

@@ -395,7 +395,7 @@ rec {
       # Fill card iff we build any variants.
       postInstall = lib.optionalString (buildSets != [ ]) ''
         if [ -f "${path}/CARD.md" ]; then
-          ${(builtins.head buildSets).pkgs.kernels-tool}/bin/kernels-tool fill-card ${path} $out/CARD.md
+          ${(builtins.head buildSets).pkgs.kernel-tool}/bin/kernel-tool fill-card ${path} $out/CARD.md
         fi
       '';
     };
@@ -627,7 +627,7 @@ rec {
               with pkgs;
               [
                 kernel-builder
-                kernels-tool
+                kernel-tool
               ]
               ++ (pythonNativeCheckInputs buildSet.python3.pkgs);
             buildInputs = [ python ];

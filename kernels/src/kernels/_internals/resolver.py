@@ -81,19 +81,30 @@ class RemoteKernel:
     def install(self, *, api: HfApi) -> LocalKernel:
         allow_patterns = [f"build/{self.variant.variant_str}/*"]
 
-        repo_path = Path(
-            str(
-                api.snapshot_download(
-                    self.repo_id,
-                    repo_type="kernel",
-                    allow_patterns=allow_patterns,
-                    ignore_patterns=_BYTECODE_IGNORE_PATTERNS,
-                    cache_dir=_get_cache_dir(),
-                    revision=str(self.revision),
-                    local_files_only=False,
+        def download(local_files_only: bool) -> Path:
+            return Path(
+                str(
+                    api.snapshot_download(
+                        self.repo_id,
+                        repo_type="kernel",
+                        allow_patterns=allow_patterns,
+                        ignore_patterns=_BYTECODE_IGNORE_PATTERNS,
+                        cache_dir=_get_cache_dir(),
+                        revision=str(self.revision),
+                        local_files_only=local_files_only,
+                    )
                 )
             )
-        )
+
+        # Use the cache when possible to avoid network calls and progress bars. The
+        # tree listing is needed for the hub to verify the snapshot is complete.
+        try:
+            repo_path = download(local_files_only=True)
+            tree_cache = repo_path.parent.parent / "trees" / f"{self.revision}.json"
+            if not tree_cache.exists():
+                raise LocalEntryNotFoundError(f"No cached tree listing for {self.repo_id}@{self.revision}")
+        except (IncompleteSnapshotError, LocalEntryNotFoundError):
+            repo_path = download(local_files_only=False)
 
         return LocalKernel(
             variant_path=repo_path / "build" / self.variant.variant_str,

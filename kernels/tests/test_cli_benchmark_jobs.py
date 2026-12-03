@@ -50,6 +50,7 @@ def test_submit_benchmark_jobs(monkeypatch, jobs, target, worker_args, capsys):
 
     assert [call.kwargs["flavor"] for call in jobs.call_args_list] == ["l4x1", "h200"]
     for call in jobs.call_args_list:
+        assert call.kwargs["timeout"] is None
         command = call.kwargs["command"]
         assert command[command.index(target[0]) :] == [
             *worker_args,
@@ -67,6 +68,19 @@ def test_submit_benchmark_jobs(monkeypatch, jobs, target, worker_args, capsys):
     ]
 
 
+@pytest.mark.parametrize(("duration", "seconds"), [("300", 300), ("45m", 2700), ("2h", 7200)])
+def test_timeout_applies_to_each_job(monkeypatch, jobs, duration, seconds):
+    run_cli(monkeypatch, "org/kernel@main", "--flavor", "l4x1", "--flavor", "h200", "--timeout", duration)
+    assert [call.kwargs["timeout"] for call in jobs.call_args_list] == [seconds, seconds]
+    for call in jobs.call_args_list:
+        assert "--timeout" not in call.kwargs["command"]
+
+
+def test_timeout_requires_remote_job(monkeypatch):
+    with pytest.raises(SystemExit, match="--timeout requires --flavor"):
+        run_cli(monkeypatch, "org/kernel@main", "--timeout", "5m")
+
+
 @pytest.mark.parametrize(
     "args",
     [
@@ -76,6 +90,9 @@ def test_submit_benchmark_jobs(monkeypatch, jobs, target, worker_args, capsys):
         ["org/kernel@v2", "--output", "result.jsonl"],
         ["org/kernel@v2", "--baseline", "base.jsonl"],
         ["org/kernel@v2", "--iterations", "0"],
+        ["org/kernel@v2", "--timeout", "0"],
+        ["org/kernel@v2", "--timeout", "-1"],
+        ["org/kernel@v2", "--timeout", "soon"],
     ],
 )
 def test_invalid_submission_creates_no_job(monkeypatch, jobs, args):

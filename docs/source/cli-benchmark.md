@@ -127,11 +127,15 @@ See the [HF Jobs guide](https://huggingface.co/docs/huggingface_hub/guides/jobs)
 for hardware and billing details.
 
 ```bash
-kernels benchmark kernels-community/activation@v1 --flavor l4x1
+kernels benchmark kernels-community/activation@v1 --flavor l4x1 --timeout 45m
 ```
 
-Repeat `--flavor` to run the same workloads on several hardware flavors.
-Include `--json` to make the workload records available in each job's logs.
+Use `--timeout` to set the maximum runtime of each job. A plain integer is in
+seconds, and a suffix such as `m` or `h` specifies minutes or hours. Omit the
+flag to use the HF Jobs default.
+
+Repeat `--flavor` to run the same workloads on several hardware flavors. Include
+`--json` to make the workload records available in each job's logs.
 
 ```bash
 kernels benchmark --flavor l4x1 --flavor a10g-small --flavor h200 \

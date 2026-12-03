@@ -66,7 +66,9 @@ def submit_benchmark_jobs(args: argparse.Namespace) -> None:
     api = _get_hf_api()
     for flavor in dict.fromkeys(args.flavor):
         try:
-            job = api.run_job(image="ghcr.io/astral-sh/uv:python3.12-bookworm", command=command, flavor=flavor)
+            job = api.run_job(
+                image="ghcr.io/astral-sh/uv:python3.12-bookworm", command=command, flavor=flavor, timeout=args.timeout
+            )
         except (HfHubHTTPError, LocalTokenNotFoundError) as error:
             raise SystemExit(f"Could not submit benchmark on {flavor}: {error}") from None
         print(f"{flavor}: {job.url}", flush=True)

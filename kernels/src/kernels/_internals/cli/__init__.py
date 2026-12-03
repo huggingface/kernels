@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 from typing import Literal
 
+from huggingface_hub.utils._parsing import parse_duration
+
 from kernels._internals.cli.cache import print_cached_kernels
 from kernels._internals.cli.describe_api import print_kernel_api
 from kernels._internals.cli.download import download_kernels
@@ -130,6 +132,12 @@ def main():
         help="Submit a Hugging Face Job on this hardware flavor. Repeat --flavor to select multiple flavors.",
     )
     benchmark_parser.add_argument(
+        "--timeout",
+        type=_job_timeout,
+        metavar="DURATION",
+        help="Maximum runtime for each Hugging Face Job, e.g. 300 (seconds), 5m, or 1h. Requires --flavor.",
+    )
+    benchmark_parser.add_argument(
         "--output",
         type=str,
         default=None,
@@ -186,6 +194,16 @@ def main():
 
     args = parser.parse_args()
     args.func(args)
+
+
+def _job_timeout(value: str) -> int:
+    try:
+        seconds = parse_duration(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("use a duration such as 300, 5m, or 1h") from None
+    if seconds <= 0:
+        raise argparse.ArgumentTypeError("the job timeout must be positive")
+    return seconds
 
 
 def _variant_version(value: str) -> int | Literal["latest"]:
@@ -276,6 +294,9 @@ def run_benchmark(args):
 
         submit_benchmark_jobs(args)
         return
+
+    if args.timeout is not None:
+        raise SystemExit("--timeout requires --flavor to submit a Hugging Face Job.")
 
     from kernels._internals.cli import benchmark
 

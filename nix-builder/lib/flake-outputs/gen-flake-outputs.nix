@@ -119,6 +119,12 @@ in
       test = testShells.${bestVariant};
       inherit testShells;
     };
+
+  # Filter build sets using a function useBuildSet :: buildConfig -> bool
+  # that gets the build set configuration.
+  lib.filterBundle =
+    useBuildSet: mkBundle (lib.filter (buildSet: useBuildSet buildSet.buildConfig) applicableBuildSets);
+
   packages =
     let
       bundle = mkBundle applicableBuildSets;

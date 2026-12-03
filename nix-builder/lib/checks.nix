@@ -23,6 +23,15 @@ let
   expectedTorchVersion = "2.13.0";
   kernelBuildSetTorchVersions = lib.unique (map (buildSet: buildSet.torch.version) kernelBuildSets);
 
+  # `filterBundle` tests.
+  reluBoundsOutputs = genKernelFlakeOutputs {
+    inherit self;
+    path = ../tests/kernels/relu-torch-bounds;
+  };
+  inherit (reluBoundsOutputs.lib.${stdenv.hostPlatform.system}) filterBundle;
+  fullBundleDrv = reluBoundsOutputs.packages.${stdenv.hostPlatform.system}.bundle.drvPath;
+  expectedTorchMajorMinor = lib.versions.majorMinor expectedTorchVersion;
+
   badRegistrationCheck = testers.testBuildFailure' {
     drv =
       (genKernelFlakeOutputs {
@@ -186,6 +195,28 @@ assert lib.assertMsg
   (builtins.all (buildSet: buildSet.torch.version == expectedTorchVersion) kernelBuildSets)
   ''
     Torch minver/maxver filtering does not work: expected only build sets with Torch ${expectedTorchVersion}, got: ${lib.concatStringsSep ", " kernelBuildSetTorchVersions}
+  '';
+assert lib.assertMsg ((filterBundle (_: true)).drvPath == fullBundleDrv) ''
+  filterBundle does not work: a filter that accepts everything should give the full bundle.
+'';
+assert lib.assertMsg ((filterBundle (_: false)).drvPath != fullBundleDrv) ''
+  filterBundle does not work: a filter that rejects everything should not give the full bundle.
+'';
+assert lib.assertMsg
+  (
+    (filterBundle (buildConfig: buildConfig.torchVersion == expectedTorchMajorMinor)).drvPath
+    == fullBundleDrv
+  )
+  ''
+    filterBundle does not work: filtering on Torch ${expectedTorchMajorMinor} should give the full bundle for relu-torch-bounds.
+  '';
+assert lib.assertMsg
+  (
+    (filterBundle (buildConfig: buildConfig.torchVersion != expectedTorchMajorMinor)).drvPath
+    != fullBundleDrv
+  )
+  ''
+    filterBundle does not work: filtering out Torch ${expectedTorchMajorMinor} should not give the full bundle for relu-torch-bounds.
   '';
 assert lib.assertMsg (torchVersionUtilsTestFailures == [ ]) ''
   torch-version-utils tests failed: ${builtins.toJSON torchVersionUtilsTestFailures}

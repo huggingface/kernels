@@ -381,4 +381,72 @@
     bundleBuild = true;
     tvmFfiVersion = "0.1";
   }
+
+  {
+    torchVersion = "2.16";
+    cpu = true;
+    systems = [
+      "aarch64-darwin"
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
+    bundleBuild = true;
+  }
+
+  {
+    torchVersion = "2.16";
+    cudaVersion = "13.2";
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
+    bundleBuild = true;
+  }
+  {
+    torchVersion = "2.16";
+    cudaVersion = "13.4";
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
+    bundleBuild = true;
+  }
+  {
+    torchVersion = "2.16";
+    cudaVersion = "13.5";
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
+    bundleBuild = true;
+    tvmFfiVersion = "0.1";
+  }
+  {
+    torchVersion = "2.16";
+    metal = true;
+    systems = [ "aarch64-darwin" ];
+    bundleBuild = true;
+    mlxVersion = "0.32";
+  }
+  {
+    torchVersion = "2.16";
+    rocmVersion = "10.1";
+    systems = [ "x86_64-linux" ];
+    bundleBuild = true;
+    tvmFfiVersion = "0.1";
+  }
+  {
+    torchVersion = "2.16";
+    rocmVersion = "10.2";
+    systems = [ "x86_64-linux" ];
+    bundleBuild = true;
+    tvmFfiVersion = "0.1";
+  }
+  {
+    torchVersion = "2.16";
+    xpuVersion = "2026.2.0";
+    systems = [ "x86_64-linux" ];
+    bundleBuild = true;
+    tvmFfiVersion = "0.1";
+  }
 ]

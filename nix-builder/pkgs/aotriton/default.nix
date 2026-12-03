@@ -208,4 +208,54 @@ in
     ];
   };
 
+  aotriton_0_15 = generic rec {
+    version = "0.15b";
+
+    # Upstream names the ROCm 10.x packages after their HIP version.
+    hipVersions = {
+      "10.1" = "7.16";
+      "10.2" = "7.17";
+    };
+
+    hashes = {
+      "10.1" = "sha256-3OQZgSIEzBG6TUcMc2OV79INvdf1Ce6JMzxw0xYTHW4=";
+      "10.2" = "sha256-X7aGnFzql57FEtKZSbelE+lUTTdwgjYPFR7AfKSm6a8=";
+    };
+
+    images = mkImages version [
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx90a.tar.gz";
+        hash = "sha256-QhiZl+P0S7zenSzm6+2+rzc8KAKZ0D7HkzvnPgxiQ9M=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx942.tar.gz";
+        hash = "sha256-EfXA+oxLE+/NRmJhrfH9a1vb4AwDrTW889U+B13RiEY=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx950.tar.gz";
+        hash = "sha256-UDAHfwOIu79NaIQadGXZHPp7ZSoxNKc+c/VjnEW235M=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx110x.tar.gz";
+        hash = "sha256-mxuw87/vCIRdK5VaAGiQ8ofEa1N8B9pJfl4ITZDXvjU=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx115x.tar.gz";
+        hash = "sha256-NS6eW5nCMNfahU+GusbRSTCrioESddOYmergMMbRYas=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx117x.tar.gz";
+        hash = "sha256-vQDSgsdDqX0elLFZO9mu+BKTo4HMDQwPTnuyOCxS8oM=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx120x.tar.gz";
+        hash = "sha256-RgViGyQi5KOyizNX1w5gxVylfeYXnfCpeI7wtIftpks=";
+      })
+      (fetchurl {
+        url = "https://github.com/ROCm/aotriton/releases/download/0.15b/aotriton-0.15b-images-amd-gfx1250.tar.gz";
+        hash = "sha256-Iw0Q/BOu5JqutyJ77YebrkGggkV/q+z8ClyX8EeHUSI=";
+      })
+    ];
+  };
+
 }

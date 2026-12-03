@@ -24,6 +24,10 @@ let
       version = "3.12.3";
       hash = "sha256-cxlwxlVYoh8ByZJzS+e7rJ8geSoTqC/1AzEYFncq/sA=";
     };
+    "2026.2" = {
+      version = "3.14.1";
+      hash = "sha256-WVme3aAin5jMWwQ01VKccynkD7EwOrAWcehu3HbUErI=";
+    };
   };
   oneDnnVersion =
     oneDnnVersions.${lib.versions.majorMinor dpcppVersion}

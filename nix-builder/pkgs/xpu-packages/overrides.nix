@@ -1,23 +1,34 @@
 let
   applyOverrides =
     overrides: final: prev:
-    prev.lib.mapAttrs (name: value: prev.${name}.overrideAttrs (final.callPackage value { })) overrides;
+    prev.lib.mapAttrs (name: value: prev.${name}.overrideAttrs (final.callPackage value { })) (
+      # Only use overrides for packages that are in this package set.
+      prev.lib.filterAttrs (name: _: prev ? ${name}) overrides
+    );
 in
 applyOverrides {
   intel-oneapi-ccl =
     {
+      lib,
       intel-oneapi-compiler-dpcpp-cpp-runtime,
       intel-oneapi-compiler-shared-runtime,
-      intel-oneapi-mpi,
       intel-oneapi-openmp,
+
+      # mpi is replaced by libfabric in oneAPI 2026.2, use the package
+      # that is available in the set.
+      intel-oneapi-libfabric ? null,
+      intel-oneapi-mpi ? null,
     }:
     prevAttrs: {
-      buildInputs = prevAttrs.buildInputs ++ [
-        intel-oneapi-compiler-dpcpp-cpp-runtime
-        intel-oneapi-compiler-shared-runtime
-        intel-oneapi-mpi
-        intel-oneapi-openmp
-      ];
+      buildInputs =
+        prevAttrs.buildInputs
+        ++ [
+          intel-oneapi-compiler-dpcpp-cpp-runtime
+          intel-oneapi-compiler-shared-runtime
+          intel-oneapi-openmp
+        ]
+        ++ lib.optional (intel-oneapi-libfabric != null) intel-oneapi-libfabric
+        ++ lib.optional (intel-oneapi-mpi != null) intel-oneapi-mpi;
     };
 
   intel-oneapi-compiler-dpcpp-cpp-runtime =
@@ -45,18 +56,47 @@ applyOverrides {
       ];
     };
 
-  intel-oneapi-mkl-core =
+  intel-oneapi-libfabric =
     {
-      intel-oneapi-openmp,
-      intel-oneapi-compiler-shared-runtime,
-      intel-oneapi-mpi,
+      numactl,
+      rdma-core,
+      stdenv,
+      ucx,
+      util-linux,
     }:
     prevAttrs: {
       buildInputs = prevAttrs.buildInputs ++ [
-        intel-oneapi-openmp
-        intel-oneapi-compiler-shared-runtime
-        intel-oneapi-mpi
+        numactl
+        rdma-core
+        stdenv.cc.cc.lib
+        ucx
+        util-linux
       ];
+    };
+
+  intel-oneapi-mkl-core =
+    {
+      lib,
+      intel-oneapi-openmp,
+      intel-oneapi-compiler-shared-runtime,
+      intel-oneapi-mpi ? null,
+    }:
+    prevAttrs:
+    {
+      buildInputs =
+        prevAttrs.buildInputs
+        ++ [
+          intel-oneapi-openmp
+          intel-oneapi-compiler-shared-runtime
+        ]
+        ++ lib.optional (intel-oneapi-mpi != null) intel-oneapi-mpi;
+    }
+    // lib.optionalAttrs (intel-oneapi-mpi == null) {
+      # Remove benchmark tools that we do not need and would otherwise require
+      # linking against MPI.
+      preFixup = (prevAttrs.preFixup or "") + ''
+        rm -rf "$out/share/mkl/benchmarks"
+      '';
     };
 
   intel-oneapi-mkl-sycl-blas =
@@ -123,6 +163,7 @@ applyOverrides {
       elfutils,
       intel-oneapi-compiler-dpcpp-cpp-runtime,
       intel-oneapi-compiler-shared-runtime,
+      intel-oneapi-umf,
       libffi,
     }:
     prevAttrs: {
@@ -130,6 +171,7 @@ applyOverrides {
         elfutils
         intel-oneapi-compiler-dpcpp-cpp-runtime
         intel-oneapi-compiler-shared-runtime
+        intel-oneapi-umf
         libffi
       ];
     };

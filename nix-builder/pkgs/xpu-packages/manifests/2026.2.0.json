@@ -1,0 +1,787 @@
+{
+  "intel-deep-learning-essentials": {
+    "deps": [
+      "intel-deep-learning-essentials-env",
+      "intel-deep-learning-essentials-getting-started",
+      "intel-oneapi-ccl",
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp",
+      "intel-oneapi-dev-utilities",
+      "intel-oneapi-libdpstd-devel",
+      "intel-oneapi-mkl-devel",
+      "intel-oneapi-tlt",
+      "intel-pti-dev"
+    ],
+    "components": [
+      {
+        "name": "intel-deep-learning-essentials-2026.2",
+        "sha256": "4f5b76bc6fa267d81d637ca80278838e6c1ed19114e074f04e6cae354bbbf30e",
+        "url": "https://yum.repos.intel.com/oneapi/intel-deep-learning-essentials-2026.2-2026.2.0-631.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-deep-learning-essentials-env": {
+    "deps": [
+      "intel-oneapi-tlt"
+    ],
+    "components": [
+      {
+        "name": "intel-deep-learning-essentials-env-2026.2",
+        "sha256": "ae34dbc22b6bb169543dc2122bcd6ee5d7e111cf1a8871944b7acdd9bbdca2d5",
+        "url": "https://yum.repos.intel.com/oneapi/intel-deep-learning-essentials-env-2026.2-2026.2.0-631.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-deep-learning-essentials-getting-started": {
+    "deps": [],
+    "components": [
+      {
+        "name": "intel-deep-learning-essentials-getting-started-2026.2",
+        "sha256": "e7a8962f3b66b1010796ac2803f0a875369626423c4910233daeb0c643cedc2a",
+        "url": "https://yum.repos.intel.com/oneapi/intel-deep-learning-essentials-getting-started-2026.2-2026.2.0-631.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-ccl": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-libfabric"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-ccl-2022.2",
+        "sha256": "54a0720cf9e9c57d997da6f638a6a9aeedff71b5d37018b61ed2ca261c409ecd",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-ccl-2022.2-2022.2.3-3.x86_64.rpm",
+        "version": "2022.2.3"
+      },
+      {
+        "name": "intel-oneapi-ccl-devel-2022.2",
+        "sha256": "b94650c0c6cfe7c854309590085beae8e8431f6460b0eeb9ac938cc1696290f9",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-ccl-devel-2022.2-2022.2.3-3.x86_64.rpm",
+        "version": "2022.2.3"
+      }
+    ],
+    "version": "2022.2.3"
+  },
+  "intel-oneapi-common-licensing": {
+    "deps": [],
+    "components": [
+      {
+        "name": "intel-oneapi-common-licensing-2026.2",
+        "sha256": "f7e4b1cb1ba7e4ed504e5cbabc995163c477707ce1483ddb2784568ae3e1bf79",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-common-licensing-2026.2-2026.2.0-35.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-common-oneapi-vars": {
+    "deps": [],
+    "components": [
+      {
+        "name": "intel-oneapi-common-oneapi-vars-2026.2",
+        "sha256": "dcb0734391d1a087d7d070cbe92c78c18cdb14d1a8e06979ef22b41e7eac8e7b",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-common-oneapi-vars-2026.2-2026.2.0-35.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-common-vars": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-common-vars",
+        "sha256": "3c5647e68abf2f6f5463da9f3bba3816e8fc6943fbaab7c9187021c858f59bca",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-common-vars-2026.2.0-35.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-cpp-eclipse-cfg": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-cpp-eclipse-cfg-2026.2",
+        "sha256": "f3c5a8a35abd365a7acfab2c93db56aaf4f88b22372b3dea291cd262e016193f",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-cpp-eclipse-cfg-2026.2-2026.2.0-863.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-dpcpp-cpp": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-dpcpp-cpp",
+      "intel-oneapi-libdpstd-devel"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-dpcpp-cpp-2026.2",
+        "sha256": "700c494b6799f794079784ccef337aff43e989f4477f57482e5bbcf0bb69cfaf",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-dpcpp-cpp-2026.2-2026.2.0-863.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-dpcpp-cpp-common": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-cpp-eclipse-cfg",
+      "intel-oneapi-compiler-dpcpp-eclipse-cfg",
+      "intel-oneapi-compiler-shared-common",
+      "intel-oneapi-icc-eclipse-plugin-cpp"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-dpcpp-cpp-common-2026.2",
+        "sha256": "da488cf4972aa54ffea3404e1dd3291bb4de0998ed372aa450566cf4999889e4",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-dpcpp-cpp-common-2026.2-2026.2.0-863.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-dpcpp-cpp-runtime": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-shared-runtime",
+      "intel-oneapi-tbb",
+      "intel-oneapi-umf"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-dpcpp-cpp-runtime-2026.2",
+        "sha256": "09bb30169d0820c964bbb3385c16f1e23e281f9f8ad37b4a16fda82b58ff1ed3",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-dpcpp-cpp-runtime-2026.2-2026.2.0-863.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-dpcpp-eclipse-cfg": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-dpcpp-eclipse-cfg-2026.2",
+        "sha256": "34d40645ee562a0542e643b3b73c500adea107e67990039ee9fa1c5e7c03b68d",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-dpcpp-eclipse-cfg-2026.2-2026.2.0-863.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-shared": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-shared-common",
+      "intel-oneapi-compiler-shared-runtime",
+      "intel-oneapi-dpcpp-debugger"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-shared-2026.2",
+        "sha256": "15519cb513a38f947a15f9f9c0cf6ace610f98e6e2ed22ed256c9ea055942e19",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-shared-2026.2-2026.2.0-863.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-shared-common": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-shared-common-2026.2",
+        "sha256": "70186a394ad82c5145dfb158a368acf82d23f4e7a989991190b2455a6d8728a3",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-shared-common-2026.2-2026.2.0-863.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-compiler-shared-runtime": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-openmp"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-compiler-shared-runtime-2026.2",
+        "sha256": "e91c6a8e294c8e1e38d18003b06456b3e0955f0eec83098304b35a72a95c6d53",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-compiler-shared-runtime-2026.2-2026.2.0-863.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-dev-utilities": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-dev-utilities-eclipse-cfg"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-dev-utilities-2026.2",
+        "sha256": "b26dbd5ff3ba045f1c2f0de320af8193ef640b719d383723f447504b6295dcc4",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-dev-utilities-2026.2-2026.2.0-51.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-dev-utilities-eclipse-cfg": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-dev-utilities-eclipse-cfg-2026.2",
+        "sha256": "e1528df35e12362b1bee01ff9814889c14cd7e1bb4528c2eea6d20e9be36fa31",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-dev-utilities-eclipse-cfg-2026.2-2026.2.0-51.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-dpcpp-cpp": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-common",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-compiler-shared",
+      "intel-oneapi-dev-utilities",
+      "intel-oneapi-tbb"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-dpcpp-cpp-2026.2",
+        "sha256": "5fbe1b29d3d070f2de71c0113daed2a4531f73af4067894e95d860a87d4c1d79",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-dpcpp-cpp-2026.2-2026.2.0-863.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-icc-eclipse-plugin-cpp": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-icc-eclipse-plugin-cpp-2026.2",
+        "sha256": "bf64bfa8343ab57abe76dcd52c4675626b30ed06d83e4778292ebea002f4ea67",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-icc-eclipse-plugin-cpp-2026.2-2026.2.0-863.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-libdpstd-devel": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-libdpstd-devel-2022.14",
+        "sha256": "4e41a58595f4939cb35bd7ad0e97f8814e567f0f59503ae88de8dbd0654e333d",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-libdpstd-devel-2022.14-2022.14.0-154.x86_64.rpm",
+        "version": "2022.14.0"
+      }
+    ],
+    "version": "2022.14.0"
+  },
+  "intel-oneapi-libfabric": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-libfabric-2.6",
+        "sha256": "00d68ce1f83a6faf529374f2548e2e4a39971772b7c2d50190ae99c0220dbd0a",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-libfabric-2.6-2.6.14-27.x86_64.rpm",
+        "version": "2.6.14"
+      }
+    ],
+    "version": "2.6.14"
+  },
+  "intel-oneapi-mkl-classic-devel": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-mkl-classic-include",
+      "intel-oneapi-mkl-cluster",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-classic-devel-2026.2",
+        "sha256": "5410c4bb7b98b4694fa1962e42eb25529709a1f562d08d72a527a1a8418c8e9b",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-classic-devel-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-classic-include": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-classic-include-2026.2",
+        "sha256": "8837a990b5e9f3e953b6de3afaa752c222292582eaafc9cce0ed09a94399726a",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-classic-include-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-cluster": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-cluster-2026.2",
+        "sha256": "e56d9e3277474fd1fea6ef452ecae0a8da20b301dd61512e698f2f7befff7758",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-cluster-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      },
+      {
+        "name": "intel-oneapi-mkl-cluster-devel-2026.2",
+        "sha256": "5bbd10a3b2da68d9af066800480e7852d0c3639bfc7b8ac2550c99bdba3cb482",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-cluster-devel-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-core": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-mkl-classic-include",
+      "intel-oneapi-openmp",
+      "intel-oneapi-tbb"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-core-2026.2",
+        "sha256": "bbb645a2dece09f2dec769aefb6bef09b8cb8f5dbbbc6eec99d836105ea172ff",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-core-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      },
+      {
+        "name": "intel-oneapi-mkl-core-devel-2026.2",
+        "sha256": "c5e65cf29ea37bbb5ebe10625dd40f5a46909ae965659df0976400d3990d8731",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-core-devel-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-devel": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-mkl-classic-devel",
+      "intel-oneapi-mkl-sycl"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-devel-2026.2",
+        "sha256": "b0c9bcc92a07e0cc7af68f6dfa3003b8d7f312f3bec00a756df34a9b0f783a5f",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-devel-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-mkl-core",
+      "intel-oneapi-mkl-sycl-blas",
+      "intel-oneapi-mkl-sycl-data-fitting",
+      "intel-oneapi-mkl-sycl-dft",
+      "intel-oneapi-mkl-sycl-include",
+      "intel-oneapi-mkl-sycl-lapack",
+      "intel-oneapi-mkl-sycl-rng",
+      "intel-oneapi-mkl-sycl-sparse",
+      "intel-oneapi-mkl-sycl-stats",
+      "intel-oneapi-mkl-sycl-vm"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-2026.2",
+        "sha256": "eb731ead7aea2f7d5032ac12640ea97c4ac6d76369e28d4c11aa5d4b840620bb",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      },
+      {
+        "name": "intel-oneapi-mkl-sycl-devel-2026.2",
+        "sha256": "ca1d8e8e78c8ec47550cbb56b0a4cbf5ba497fc2d4af190c6e0dc09390311ef0",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-devel-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-blas": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-blas-2026.2",
+        "sha256": "6cdd7b31651789f4c65ceee60ea8c0f36687cfd6a08453729f27078915bb6f1a",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-blas-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-data-fitting": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-data-fitting-2026.2",
+        "sha256": "4b12916bef23b9cfa5e34c9878add89c4e8f3ad8d35c3ab5abcd616ef059c585",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-data-fitting-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-dft": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-dft-2026.2",
+        "sha256": "e338018bc423152889a14868e91c958d8ad7cd9ee3d1a6d2242747eafa112675",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-dft-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-include": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-mkl-classic-include"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-include-2026.2",
+        "sha256": "ef586d49660237d1fdbd76762eb414c597655c0af8a20663253a7beda1a93de9",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-include-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-lapack": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core",
+      "intel-oneapi-mkl-sycl-blas"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-lapack-2026.2",
+        "sha256": "0d20d5df2a6edbdea82482a744e40b361ca21c562c4c173209262eac8d6c7855",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-lapack-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-rng": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-rng-2026.2",
+        "sha256": "07347ff1242c141368c63700551c5037af02cfdd44863e4d09c65b0ccf4e35cd",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-rng-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-sparse": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core",
+      "intel-oneapi-mkl-sycl-blas"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-sparse-2026.2",
+        "sha256": "07ba6361c68b705a326bf23ded672204e37110a1a29b15d8f0b8a459d3bb4ba1",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-sparse-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-stats": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-stats-2026.2",
+        "sha256": "9cdcf48ccedf46b9b5a9cb00cc2b5d63bf8ba0f0199dd8d892f78d2a185f7cae",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-stats-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-mkl-sycl-vm": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime",
+      "intel-oneapi-mkl-core"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-mkl-sycl-vm-2026.2",
+        "sha256": "e68aa33b655356bc66ff4121e90e1354263efca2a6266f7b6bd08ae0b09be7d5",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-mkl-sycl-vm-2026.2-2026.2.0-881.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-openmp": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-openmp-common",
+      "intel-oneapi-umf"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-openmp-2026.2",
+        "sha256": "4b95c7a94553ebb4263316adace7f6ba52083ec2ad4bc4c133806c584e575943",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-openmp-2026.2-2026.2.0-863.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-openmp-common": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-openmp-common-2026.2",
+        "sha256": "c1fa73657fef8c076fc991ac14884bb2010d3db3b8f8ad4bc4ece2830dbb6f4c",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-openmp-common-2026.2-2026.2.0-863.noarch.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-tbb": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-tcm"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-tbb-2023.2",
+        "sha256": "55cd7075b0d3fb7c249d959af46290d7f52eef6affe2a3db094f5931373193eb",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-tbb-2023.2-2023.2.0-492.x86_64.rpm",
+        "version": "2023.2.0"
+      },
+      {
+        "name": "intel-oneapi-tbb-devel-2023.2",
+        "sha256": "f9d236ef0083fd99836bef315830943f2efc876df203d9f8e05065ed90507830",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-tbb-devel-2023.2-2023.2.0-492.x86_64.rpm",
+        "version": "2023.2.0"
+      }
+    ],
+    "version": "2023.2.0"
+  },
+  "intel-oneapi-tcm": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-tcm-1.6",
+        "sha256": "edb03dae1a77c07b48ff829c2667e04f04f2dbfe8b2d08b3605f86618660b1c6",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-tcm-1.6-1.6.0-178.x86_64.rpm",
+        "version": "1.6.0"
+      }
+    ],
+    "version": "1.6.0"
+  },
+  "intel-oneapi-tlt": {
+    "deps": [],
+    "components": [
+      {
+        "name": "intel-oneapi-tlt-2026.2",
+        "sha256": "15ae3214c23663e560eaafe9da6c593c5b668f4fee259d190a00246fa0409554",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-tlt-2026.2-2026.2.0-30.x86_64.rpm",
+        "version": "2026.2.0"
+      }
+    ],
+    "version": "2026.2.0"
+  },
+  "intel-oneapi-umf": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-tcm"
+    ],
+    "components": [
+      {
+        "name": "intel-oneapi-umf-1.2",
+        "sha256": "1ef5a9f305018231ddcae03b3c9848d5ea4e617594c9142e70d9ed1345ea7f27",
+        "url": "https://yum.repos.intel.com/oneapi/intel-oneapi-umf-1.2-1.2.0-116.x86_64.rpm",
+        "version": "1.2.0"
+      }
+    ],
+    "version": "1.2.0"
+  },
+  "intel-pti": {
+    "deps": [
+      "intel-oneapi-common-licensing",
+      "intel-oneapi-common-oneapi-vars",
+      "intel-oneapi-common-vars",
+      "intel-oneapi-compiler-dpcpp-cpp-runtime"
+    ],
+    "components": [
+      {
+        "name": "intel-pti-1.2",
+        "sha256": "e8f40a571af5704533a9155692fadb5fbadc2fd20cb16c51466839ed817be1e6",
+        "url": "https://yum.repos.intel.com/oneapi/intel-pti-1.2-1.2.1-9.x86_64.rpm",
+        "version": "1.2.1"
+      }
+    ],
+    "version": "1.2.1"
+  },
+  "intel-pti-dev": {
+    "deps": [
+      "intel-pti"
+    ],
+    "components": [
+      {
+        "name": "intel-pti-dev-1.2",
+        "sha256": "60470cab013d4566bf5fc2d874a6b295043e376167c921808530136b7c4bf355",
+        "url": "https://yum.repos.intel.com/oneapi/intel-pti-dev-1.2-1.2.1-9.x86_64.rpm",
+        "version": "1.2.1"
+      }
+    ],
+    "version": "1.2.1"
+  }
+}

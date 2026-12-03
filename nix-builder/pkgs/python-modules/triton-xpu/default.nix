@@ -41,4 +41,10 @@ in
     url = "https://download.pytorch.org/whl/triton_xpu-3.9.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl";
     hash = "sha256-CoL7VLDomd45COY1Ib1L65+CN6eOVBc54KqVXX5LmqY=";
   };
+
+  triton-xpu_3_9_1 = generic {
+    version = "3.9.1";
+    url = "https://download.pytorch.org/whl/test/triton_xpu-3.9.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl";
+    hash = "sha256-oWuTk3w/62uPEJPl7L+ZYukBGZsXvfy9DLlBEVNHWUg=";
+  };
 }

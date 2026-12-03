@@ -1,0 +1,2127 @@
+{
+  "amdrocm": {
+    "deps": [
+      "amdrocm-amdsmi",
+      "amdrocm-blas",
+      "amdrocm-ccl-devel",
+      "amdrocm-ck",
+      "amdrocm-decode",
+      "amdrocm-dnn",
+      "amdrocm-fft",
+      "amdrocm-hipblas-common-devel",
+      "amdrocm-hipfile",
+      "amdrocm-hipify",
+      "amdrocm-jpeg",
+      "amdrocm-math-common",
+      "amdrocm-opencl",
+      "amdrocm-rand",
+      "amdrocm-rccl",
+      "amdrocm-rocshmem",
+      "amdrocm-rpp",
+      "amdrocm-runtime",
+      "amdrocm-sysdeps",
+      "amdrocm-threads"
+    ],
+    "components": [
+      {
+        "name": "amdrocm10.1",
+        "sha256": "b5eb877bc84a0a43089e9bc3b89764cb9c8a3128420efd42bfab400b40c68afd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1010",
+        "sha256": "57857ae0a024618d7fecf597f49e46850e78cd2a99ed82d538eaa90adbcac90b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1011",
+        "sha256": "b0e3ae28fb42dc6dafb13b637cabab7fe24e40ca95171b262ce95f0dd51ecbeb",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1012",
+        "sha256": "b9d3245b994e817320994e3134c0d6ee314329a7942362e93ff7976a257cf815",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1030",
+        "sha256": "325a09e7d7ae7d7f96704bb4ef5b9e2761799dcad884526edc7725117f99a96c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1031",
+        "sha256": "b2e31249d37cbfdf801de7561903092578d8f1e2fd49d5a35b898571f9071d7e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1032",
+        "sha256": "5561132b11f236236561c1e1576d3f103c4dbeb8802df6eb5e4d73b8db00a9c5",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1033",
+        "sha256": "7de55aafd6352b933ce8211a4b4c1b473e9740c81d774a70a88384fe8b4d0b09",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1034",
+        "sha256": "a767f1d77de7663e130b0a2cfa89ce4129614cba4291167bbe60159810472be1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1035",
+        "sha256": "97e6097069ae7d5a558c2e14291dfcd5933e59f79836d2b375b112e1893a162f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1036",
+        "sha256": "7548b8daf7205d85321b57e4b47862342b7471e5bc6bb10a66fa7abbd4556207",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1100",
+        "sha256": "37bde20921b03598596cc0ac77b8051d1c3ed819bc57fc580885e96eb7e69cff",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1101",
+        "sha256": "c869dadeed940e7d7eac81d388732ceddcfdef9191f528115a4d8c5a204b4da5",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1102",
+        "sha256": "fd964d3b662bfe688f2ad6d0fafa4eac6819bba61621d744aeb802d87bb5c163",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1103",
+        "sha256": "3f19b51ff28fe781d52986a846bea4926b2c2efdb05899f8a7f2c06f53446576",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1150",
+        "sha256": "d0b0fa7cb3afdcd9553b9487051ed84e6c0a4f15eac2b853e80a46e3f9f80ec2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1151",
+        "sha256": "0e0a0f6cb5ce4097d7bd9272ec510068b76241fe1bdaa7a9c0b67de053489185",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1152",
+        "sha256": "df22c1d7a6eee5b718ab2430c6c55a8d3c465bc36fceaf174594ae322f58ccc2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1153",
+        "sha256": "0800c73b177a18e8ad609e13fdce8a8de9cd1f22f62dda49d8805e58910f8ad8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1200",
+        "sha256": "5e776139f4f762deceee4c01d75c13e4c01be5aa612f4b35ce4e60675cff4bde",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1201",
+        "sha256": "1684102cc7428c0455f5ee909edcec76e0ecbfc310e7f8c3d1dda15e309a5be6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx1250",
+        "sha256": "98796699d40f09c2aa80e14cf9f00be38a7fa3f76f01b6740d147755afbb368f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx908",
+        "sha256": "aaa366609c6c924b232244a36bf4c66e30c0844c3eb4e4dba88bb1634271f93f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx90a",
+        "sha256": "b7e5b07a1196cbaf8d39aefaeca915db780a6a11da11d9ada13e3e1c4f79f4d4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx942",
+        "sha256": "36ed2164efcb60619964f4816986154844636b2995784ad53ccd67e04f760fc6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm10.1-gfx950",
+        "sha256": "a9bbdb42ad5abf20ae708ddfb09daf233c60fc281200d1f5dd3dc3959daa426e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-amdsmi": {
+    "deps": [
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-amdsmi10.1",
+        "sha256": "6d0e0f229c8a2b193d703eda2d359a2a19af0c539a7fdf051fbe2bef4d514299",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-amdsmi10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-blas": {
+    "deps": [
+      "amdrocm-hipblas-common-devel",
+      "amdrocm-math-common",
+      "amdrocm-profiler-base",
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-blas-devel10.1",
+        "sha256": "cea27aa18d71ad26f9113365fe69d7c71fb796890a0e9b9a459545fd6eb1b1aa",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas-host10.1",
+        "sha256": "d29552f2740b33579f77f7dfecbdefd56ee272ed7819e1e1ac69dfa927514029",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1",
+        "sha256": "9e0d3347b2152b0477f1cf9f1d55906b492f542f30d43a199558bdfd28fcb6a6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1010",
+        "sha256": "84184c8a62126b03fdc100f59d63af82553545c2710926cb77fe3b1dc0e9622b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1011",
+        "sha256": "8892e2f6eb7ca314a75918f93122911d711b4c79d1305f44b04eafb3fc24cf62",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1012",
+        "sha256": "b5fb6da09004a0a0ec87323f4e871e695c90445b6ea62a275b32060dd152b09d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1030",
+        "sha256": "d1438bb2e46db0cf51f1f90d479b2df706e0ef590929b6588b11a6e788688bb1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1031",
+        "sha256": "93c96a59a5fc179a887cf5ce15360d5f97cb083a8533605f2f16544293e8bfe1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1032",
+        "sha256": "85516b781c10a1829e845012610865b4191cecb2a6c4e101f00b16cfdda428ab",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1033",
+        "sha256": "30aa5f5f5b70d6e285acaefce870c4f57f9e54cd83abe8e12de736219bff0409",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1034",
+        "sha256": "9b5abaf02ba313cb225c8df80b3287792911756e776de5c909bdf96617efde76",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1035",
+        "sha256": "163045055b2cee1c3058052f351427b26348fdcd90dfcab4ba750f335cf42ac8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1036",
+        "sha256": "b0c3d315b5aa09622874d70702235066102f4c5d25b68c2f91e6a9e3f8ba4fd2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1100",
+        "sha256": "6e991e7c606f550937fd82ae19ef08f0512a6b841defa1ab539ce0c492e21f66",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1101",
+        "sha256": "c847031d0ddf2a309194e4eea66c16b4621ef387900876b83e23039c4318a280",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1102",
+        "sha256": "a86deacde89de1d43a09732f0f76c42250ade674d8db7ae9e08d2bf5f1159120",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1103",
+        "sha256": "80f8999d0faa732e755c8fcca0668e1c9f8a47adaf625663012905bdb5f92255",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1150",
+        "sha256": "942e054bda19fccebafbfb26a20cb5e1209ae597ef7c51c4364045b5aabbcd63",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1151",
+        "sha256": "fb7715ad0028e4c83a4728d011157401b44c7a67853aa6f15fc32bcaca6f436f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1152",
+        "sha256": "0d194c27980c9a748a2020014f0a7c542c06143d960e4e7f40086dd4c4828827",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1153",
+        "sha256": "007eba8a1f9faf8862fb72ac5a3b55c343dd8644506071661e8f85adff89f2fd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1200",
+        "sha256": "416c3703129dc9a3a1c0abec7b2f93e9a0fd93d84b7810bff16bbdcefb57626a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1201",
+        "sha256": "c0fe0b7a417f54f16229009ea69b47f6cfd3ce07797aefda2d0af834471ec94f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx1250",
+        "sha256": "e5c4d989361b126ccc526eb0d0a2d3c635fc636cc85de2fef0a262b14b174a0f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx908",
+        "sha256": "76ad3262cd709c51bd33011f1c407c4d2bc623bf96818410e1bc9c8b3ab9e2ed",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx90a",
+        "sha256": "8b583efec540495bba7d8ac9bfecf88e82a5b61ba74212988b439bb96c55fc2b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx942",
+        "sha256": "9c6891b2e61677bb169f14cf955cd3d26573b252a884ab8f404dc5bb6b2f0516",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-blas10.1-gfx950",
+        "sha256": "650db8ec05a13895b55ad5473f397a4556c849059e897d2da7084125a878a0c3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-blas10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver-devel10.1",
+        "sha256": "20db3f0e8c0202e3bca7cdf4555dfb5a624a4671f92998f80d01fac8ec274525",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver-host10.1",
+        "sha256": "6be3419379f344e8e0e71e20e13b2328c0a00b7ec2689309343e46c96bdf4e3c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1",
+        "sha256": "df0a65bdfecf6a2967a3b3622251dda8a95c3b9d503883fac088ea6b6262e219",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1010",
+        "sha256": "52ad7655cd1b91907fcb5d19daacfb5ed2079446c1ca185e50e3c0ce620146ef",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1011",
+        "sha256": "ff50b71cc818c4e103fb52b1ae77b597d89cfac694c6ce646bef9f5da993abb1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1012",
+        "sha256": "f2ec2f75222568e86f3d26866ee1dc3315198d4ea7a66d0cdecbaedeb85e9193",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1030",
+        "sha256": "f210876691080b5af6e78173650cff8fdf31be1fa3b5875b004a1e1f0e4ffbb6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1031",
+        "sha256": "6bd68e0a209cacd6005bd170de0a288d31d8362570604ad3f0eeb4f5846cd59e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1032",
+        "sha256": "a2d62770180553d226b5b1bd3bed073cc51e6989afcf459f264556dc5f322951",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1033",
+        "sha256": "402e55e195f65103e67bed9af77ba4f5534efb863704fec147aea7a156c01028",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1034",
+        "sha256": "1a0c0883e4dbe0f954a2e40c677e7e8a60da73b1bb8db8b193ce9d09603d831e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1035",
+        "sha256": "a0504a01496efccdac179d63d7e5378044d4a8713a59a377586224ab880dec5d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1036",
+        "sha256": "d5a65f99e60b580179ff0d418a2f93ee1d8593e15b4da124404bd9b51140dc68",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1100",
+        "sha256": "c264dafb9c619f7e5a9af368b3c162588ddc335f8cdcd78c361435d26b04c487",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1101",
+        "sha256": "3ee6cc4d9ccbabd43e1a23b1f0b00b67477ac24952d97f3f0c4015379b980c47",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1102",
+        "sha256": "9ca3217d22c5941b24a9ece7e06895bd7ccf1c04284d71303fce35b393ebec25",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1103",
+        "sha256": "323928b211b327f61f6f5344f31184ee4ad9b792b134f0e3b82744e194c25400",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1150",
+        "sha256": "8f716382c96e0b38f5814883f88a32302f499d7e254a6d0ba7a08f4ca8085fad",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1151",
+        "sha256": "03cb4a866b43351fbef895b2f27bfa53ecb20834ef07edf3d2d3438d82e061a3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1152",
+        "sha256": "de447ac2c4be683c6d8b83c53b727d619c20163f922b04f68b22b0748f9ef632",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1153",
+        "sha256": "29c5e8364c4a2606052997b953eb39bd2c91c7e4ff6fb91622f92bdfe74bcd93",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1200",
+        "sha256": "096fb880563d61eb46c421dc5f78a8a843565a0f6d2c26b5f10e3c1ea81034ae",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1201",
+        "sha256": "cabbdf37c5c6cb59574580b5c0239bffa578a03717b0f0601e30af63bf5de14c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx1250",
+        "sha256": "bb29b7f537ca9d79a984904b57f5e5195c140645b43dcc0d2c18d7b27034e9dc",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx908",
+        "sha256": "0b9e41620e1edb72be2ecec341e17c994d5163a0c72ee8e4d14f62bcb0491d1f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx90a",
+        "sha256": "87599d90021d451758aec89dd6a4e59044154e88a6f735adab35ad70a27ae0f2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx942",
+        "sha256": "87bbe4d2d83d7de6dd633699a8bb3e9f0bc250bed00c631d377c918d5b7cde74",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-solver10.1-gfx950",
+        "sha256": "47569201e064e996d5ff65e64424715948b3362e6daf043b53861ae6bb8147cc",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-solver10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse-devel10.1",
+        "sha256": "f7bb568be7601ae678ed498fef579a353d96ae37efba2099225c6ae1867b960a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse-host10.1",
+        "sha256": "191cac1d17102d7393a46c8661b25ac9abb60897ca78fea1b828f51baad555df",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1",
+        "sha256": "4cc0caa936c27d2c7a17a2b3a51a2555ddd4ace5c1b3d1f66ff14b89d0137c9d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1010",
+        "sha256": "c883914c8b9c5ea91fc58363289026d4404acaed47e7f64888f0169badfa334c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1011",
+        "sha256": "80c5c4a839bea8104cf003e36a5545d8bca092c17a9998f686b5bb8e1b58801a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1012",
+        "sha256": "7c4902ceb65fc0beb89f82956924fce6811d585e45c61e9fa84bd1660d6b7a74",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1030",
+        "sha256": "8df7b0fee9f0df95cb4a7333662d9bd18f0276e000fd983f631e2d990c39e74f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1031",
+        "sha256": "30b3e477fb419442f4b1aeb88ff038db5c5d6a02d119d0031c62de82dd285b58",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1032",
+        "sha256": "d660416667275e6cd54f101f3568d0cf6b08014a6eed15476c8fcb0ac0c21102",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1033",
+        "sha256": "2c7d3fef4ca463ad9c948c4979927e8c04474d08725d573e32ac518be3cbd01a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1034",
+        "sha256": "82bf57109a50b12587fc62b577c142ab3bee62f64dfc61c41664098b65f5d708",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1035",
+        "sha256": "172773d84ec571cb165550c93e7e8c514167f7b2e56d2ed9c38f6483a5c78777",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1036",
+        "sha256": "8566c6a5bb6ba3ec0a233f7610a38137daaee085e4cd87c5cf25e8fbd2442397",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1100",
+        "sha256": "62a5a1ca68b656de03001e7eb472bc3c108df32d7ba8b8c72ea17e31fa195586",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1101",
+        "sha256": "1395e557fe0106c1354db225d7b6135bc59f934b689b2a20316b467c479fec9b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1102",
+        "sha256": "652b48315ac2ca333a194baf7e980986c557a5de3680809fb57a5d9e76623652",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1103",
+        "sha256": "4262d62cd1ee8970fa3c0ddacb80bae93ca2300275df5374cc1152b3b6267405",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1150",
+        "sha256": "6c04ea0e1cfd7adf86236573ef64859688eda242c82aa1b7a022024dfe7ed219",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1151",
+        "sha256": "09225141e0af1eba9161318f293c8d80755ec910a058feb2bbf8047e90deed45",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1152",
+        "sha256": "2477e743f9c35f567c27f54fcee6ffaa220b6651e5d016f3b10ac516b80ec17e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1153",
+        "sha256": "fbf949217a8c213dce5abd1e692ae5d628ebe1d2ba9b5f21ed7f450030fa22f3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1200",
+        "sha256": "3921b1ab6ed46e6e0f3391b7595c02452d6f9e9228c17a4ba228bd880a1a2888",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1201",
+        "sha256": "4d06a1d33497db9f81c9d5885aca33f652d1ccf148e08a79b04ce3b4219378cb",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx1250",
+        "sha256": "33ae470385a9a452429f18876f267170f7d362b429cf1f3d4f438c1efd08e51e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx908",
+        "sha256": "c6bcaffd739cd51f6c2d72e6777b9e7571acbe774e2ca9230c402ec3eacff30e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx90a",
+        "sha256": "0728f97c1cd8127894b71a6f993d3cee4cc495e838fdfa1f9057757e0ac1e36e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx942",
+        "sha256": "bf78512f34d603664f8cc36d7ade90c4f4e6c67a2bc56c04c54b6972dfb2b133",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-sparse10.1-gfx950",
+        "sha256": "418b6b09b0b0fdc2b2ddbaa3fcb964f1bd25dddc02c21ba9341553cc3e4e7d8a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sparse10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-ccl-devel": {
+    "deps": [
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-ccl-devel10.1",
+        "sha256": "d406ecb904778d3e59f4aecc2e374dd023a8cb8ab197a44f7fd07e3fbedfdf02",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-ccl-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-ck": {
+    "deps": [],
+    "components": [
+      {
+        "name": "amdrocm-ck10.1",
+        "sha256": "b6523cb4d021968ba172e47b7e139ad8b04eceea3e24b7e0c897b0ff2b375b75",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-ck10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-debugger": {
+    "deps": [
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-debugger10.1",
+        "sha256": "b46a49959d036ee1cb88dae73de7c6ed24151cfce5d67f3b3a6851503a53e738",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-debugger10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-decode": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-decode-devel10.1",
+        "sha256": "d10a2895dd6a7c0482dc5c1bb2ceca0628d653d8e2c7482736164c14bd63a6a2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-decode-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-decode10.1",
+        "sha256": "44bba846e0b7e17dd4146e7ef3b1e08e968ae78815951be558fda09567ef20f5",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-decode10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-developer-tools": {
+    "deps": [
+      "amdrocm-amdsmi",
+      "amdrocm-debugger",
+      "amdrocm-emulation",
+      "amdrocm-profiler",
+      "amdrocm-profiler-base",
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-developer-tools10.1",
+        "sha256": "08d07d632ec241b3f9e0e864d8b35824f760dbeb3894bba87a4c819648f61df4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-developer-tools10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-dnn": {
+    "deps": [
+      "amdrocm-blas",
+      "amdrocm-profiler-base",
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-dnn-devel10.1",
+        "sha256": "d4779875e7a8018708b2eb23311620dd2b6401c96adef6578e884e6bc3253cd0",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn-host10.1",
+        "sha256": "00dcfc53da52da653d6ca5345aa525860da5df456259961cb11c583b0d6a1cf6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1",
+        "sha256": "d1cf9561b2c582fa9a6880d3897007b76799d0168cba9b8db4da80526ee92cf1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1010",
+        "sha256": "aac860dcc21a2b127900683a02848feea0e321b2ba3a284006c7b44dca6bc0c4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1011",
+        "sha256": "a24c30b71d43ab42e9a457f0348d340afa54e4309807f727e72f73e008391238",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1012",
+        "sha256": "bfa81b973799fee960f4c1c032a702b59a111cf3bdb7d0dbb150c060b088c46d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1030",
+        "sha256": "76a7c38b1da86221f901769de73e90755bfeaf948c6b14fcd641f1db874f6bc2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1031",
+        "sha256": "aec5fbf212c2386b219203ac5e715aadba9fafae29d0c74492daaa50c59e0f01",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1032",
+        "sha256": "245bc6a5d6b49e9409ef93aee8706614ef8ed07c2b96f19f406c5435a43b1282",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1033",
+        "sha256": "fd46517e5ca35a16f63bcba864ec47692b5f4bee7c74236d3cadcc578c484fc0",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1034",
+        "sha256": "9052b72fc46fbf8345efa337c19c9643eae3679232e2a73155624757d5a75909",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1035",
+        "sha256": "155d016f79c6c6aaa56e340802f87cf2f37b5d7f065624ccd648c94a26fa99c6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1036",
+        "sha256": "039acc177711cc69a8d0fcf555c3f71ef8274f90a58678aed02666a1f9f7c571",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1100",
+        "sha256": "a67c4122182e7d4efa88d83e798ac25f0787a47f92b4f99a2b57317d2b9f249f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1101",
+        "sha256": "ff45e36b96f79bc24d93f4b192a59de1eb1a698d11a21fcf46a55c8eb8a23b6d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1102",
+        "sha256": "74a133090d195b164b79deb061bf94616eb24224c1a573771fe3db8212820ae5",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1103",
+        "sha256": "7e116efe91bdcae35165bc95fb694c279537f5b9a3726af838b76546eb6967fe",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1150",
+        "sha256": "a08713db2db854604e2d3aed12baa0c4daba694a98ae80a4529e795b0ce8c0b9",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1151",
+        "sha256": "8c9224223f7c7f83d03e4e3c681f4c5dbed1a03aa0adcd76ebd3340a750f30ca",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1152",
+        "sha256": "289f819b280c45581feaba8c0a7642b521ce77653516b58ee49306738189650c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1153",
+        "sha256": "57bc0bbbdf3a620c4fd77adefd9fcfda6fa5e7bc785f2c58d3fd1cb558dc8f09",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1200",
+        "sha256": "4a7194947525f04aa95aac80045860ad4ae9c2af41ebfaa6ee5c06d3494e26f7",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1201",
+        "sha256": "8315b4cb156f724fe28fef8f17edba6428153b6f270865ff1db4231bae6d910a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx1250",
+        "sha256": "93cab8932e183967541af13262f29c8b3da2e480f60e6e4738007a40e3a52f0d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx908",
+        "sha256": "fe8f44ad21b41a94cb14d86b0c62400291b1284c75fe44e804ed90113bda6ee8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx90a",
+        "sha256": "1f6cd036d56ec3bb65b89eb6b268354da0970a04d2cfb4bef190864a80d85460",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx942",
+        "sha256": "7aa1437a94e8cb4890d85ebb5aab3cd0cfa3d34f28126f3aa36c6ac4eb9e164f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-dnn10.1-gfx950",
+        "sha256": "b86f6236e40ef2143a24c58307ff73fe3e49a990f00ae2794f8a07222c736735",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-dnn10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-emulation": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-emulation10.1",
+        "sha256": "b10ec7306a733ffe0908759d3bc4b7c94d2802c8d6df82a5af13373811dec841",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-emulation10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-fft": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-fft-devel10.1",
+        "sha256": "22a1b1eed41b5442707ed39e0c506c055a13f3f6632135e5824602cf6d3a9ae4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft-host10.1",
+        "sha256": "178031a19430efc1d57396be88519b22571a06a7f8cfa0b8389b513b3d23f93e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1",
+        "sha256": "2129af549f1ee86e39811143d5426b3824a448b6172f11b323bb2aded52a2dd1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1010",
+        "sha256": "549fef31f8915a23c8e3796d1419dcdb2150e7733b15dedc92416260f8a61f4b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1011",
+        "sha256": "93493284c4485b910644b6d07f69655d00dfe9692e9b97d1494a1573d97f02b4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1012",
+        "sha256": "facd44be9c411b70bcf37ea8ecba6155e42459f6bc208465850ebba97a03ff47",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1030",
+        "sha256": "88f1a27ea9c7891f26c42918c1beae037d0631851eb25ad44338dcd20b8f3cab",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1031",
+        "sha256": "666ccdb46458345dcaf762f2f0fe1d7b39e7520adae8637962794ed11ad705df",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1032",
+        "sha256": "c7a27eb4873b5157dfb85ee9022aad277fc3b4846b4e8098bc3173a116aa8b4c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1033",
+        "sha256": "d33f7d702fb1203815f019c2a944807949902f847757da360a7195b6130fb558",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1034",
+        "sha256": "70aeb139de66631ccf121dee2ea41bfe70208d78086ebc4261e24ac09b2d9846",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1035",
+        "sha256": "36d471188eddb3dee8c7d0b4d44da1f7d770d29adb43dce4dd4649b9a1d50fdd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1036",
+        "sha256": "44d0a8e1e31758e668fb3caf5f9f68b9b050edd8c8414852bddd636263944ab6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1100",
+        "sha256": "b7b094c5649bc9891c9aa073b5edd97cf1a5b8e3aa8070f884186ac345d129cb",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1101",
+        "sha256": "f09d173d00be452f71a4d922b91c2b4437be3f693c379b30340332f96f9caf0d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1102",
+        "sha256": "5d7e0de9b543deb5e65e0d6e63f542d638dad2f50446acc972f519d9683f1db8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1103",
+        "sha256": "94136033ced4f248f85e4ebda5707876d6afdd13abec64e81222abbfcbd3f83e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1150",
+        "sha256": "0f5c288297e71c587a65b67f9093b7ebf485996aeaf6c723765091ce27a21894",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1151",
+        "sha256": "9b90f306727a3c95e4e5f11aee54469654f6e26eb06e20af643ed00b0a949d92",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1152",
+        "sha256": "9cbb5a091f525c3d562509c0fca37a060477a0bf9a6829f1367fbb23965daa35",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1153",
+        "sha256": "e6167db6c21e21e7f3288d777b7c7c0d141f1ca3df77529cec02473717d511ab",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1200",
+        "sha256": "d5005e5e710c03958489cce6679cbb76c4d4f74987356c6e44ce7bf08c41b634",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1201",
+        "sha256": "2405c2581ed24e5281922483bfef31a5af65c702479447209d46b13abe2d96c2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx1250",
+        "sha256": "414975872b78e7ca15cc6f52afb3b21c0d428eab60e6a0a68a36ab7bb1e33fd0",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx908",
+        "sha256": "19e1106ae546fa34bc9ae9f5d45c3161e49105c36cb05dbd4c3f427995d1367f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx90a",
+        "sha256": "f994b8dafad525193644f333644708c6b7e14b81289ce3a77673cbdb1703e945",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx942",
+        "sha256": "40dab13ca662d9ad82bf28c2594cd76f87f57867ff70389eac681ea31049e93c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-fft10.1-gfx950",
+        "sha256": "822bafa4711a01d0cf62d258107058c0ec3f49da6ffebb54b9d8005c8dd2f88b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-fft10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-hipblas-common-devel": {
+    "deps": [],
+    "components": [
+      {
+        "name": "amdrocm-hipblas-common-devel10.1",
+        "sha256": "4eef6cc2d7aa269764660507ec722b17fd624fb240bc1d6c9b07597a75cd9afe",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hipblas-common-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-hipfile": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-hipfile-devel10.1",
+        "sha256": "25dad3d36ceca7311c544bfce0758a5b56f51c836d253a1766285278e1c22df3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hipfile-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hipfile10.1",
+        "sha256": "609b10d62b2bdf89095cd04a467077a16537bc6906545b53b056e46357b94b0a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hipfile10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-hipify": {
+    "deps": [],
+    "components": [
+      {
+        "name": "amdrocm-hipify10.1",
+        "sha256": "7aa86882ff3c80468004b1a0eae2f0d5994f83876c99d031614d6da43dc3d4be",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hipify10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-hiptensor": {
+    "deps": [
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-hiptensor-devel10.1",
+        "sha256": "dd24858ab62e0d49633b5e53c0c8bba79b3601ec1f452d3d1c9f5a7e4be5681b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor-host10.1",
+        "sha256": "dbde00c26ad5fe8e94eaa88933d2d12d84a0b802cd9d16a6b3547fa557f46d47",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1",
+        "sha256": "ee3be79a32d3a341305fc80869d006ed0922803bc2a70e1aa28f618f8efbcf90",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1010",
+        "sha256": "c80122c9729a863dbaa5511622e3db994005bfb497af47f23f40d7506e15586e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1011",
+        "sha256": "aacb243b355f41d602b4146427e30ab7f20a95a7f9ffbd369f850c02cebac5a6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1012",
+        "sha256": "87abca39bd33e280bede1dda2649f5332702d907c914037462f49ba8b26b13ff",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1030",
+        "sha256": "dd063267146b05991c9d3cb04bcd6af122b370fbc8649fd5af5ddb0ab090478d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1031",
+        "sha256": "fcbde7d716a7d15ada07b9c0f47f3b9a710825b85e4caa5fd273ade9e78c9dd9",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1032",
+        "sha256": "788c7a5c897720843a404cea5cc0eb9aa7413c934ebe2193248e1e457f333d7a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1033",
+        "sha256": "7cc201ad9e581e1a0e5f3dad9e12fd263dc6d5104fbd4193fcef0ce9caec9dea",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1034",
+        "sha256": "d2f969f9dd1c0fa20eb91823afa5d24cfd2c14285bea02a6b1705f0a58b7dae1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1035",
+        "sha256": "666a99e197e6bf4f99e5d1186ef500384b2ff130e448a74d876a415bbc101afd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1036",
+        "sha256": "41368eabdf80fb6a579789372e9e06e1a44229f21369ea616a0d52615024fe9f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1100",
+        "sha256": "f1d9472176f60cfac6381cbf7995f70906c0946a831969313d8b19542ede22a0",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1101",
+        "sha256": "75da205477072150947e4d041d770adb33cfff0880f2ef1b7438812c9135410d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1102",
+        "sha256": "4259a32712837b436d6ac27d685551518370880110f0a734f777d2037e63ce54",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1103",
+        "sha256": "109ebd58a87ac67643dc1270d6b4d592c54a0e21c2cc9a5adcbef3fd31d68300",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1150",
+        "sha256": "366bd4bbc6d205618bc3cd42b95ba9601ee427e7022394c701548a14229e2fe4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1151",
+        "sha256": "e0380d6e11742356a186743026e716a6f1adc4c30b0a180aadf3709e11d2a8fc",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1152",
+        "sha256": "b7216cb2472e9cab1e37f7c1744197ed71a71fb8ed546cb9c00e0601f79b09fb",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1153",
+        "sha256": "4324060c6e3680bee4f281dc1cce01fd674193412e6b09545e853f5f96958564",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1200",
+        "sha256": "c71a32cbdaa1002871cf7ef33412fe6abba53e11e37af6797fe4a6970fdb17f5",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1201",
+        "sha256": "0c725fd27ee225f6a57cc5c39e27924c219e77eeac0ec70bf351c3bd27a0e82e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx1250",
+        "sha256": "a45b9a4ff6c547c19d85a9e9519519180225aa104f244ee97c0bbc92afdb6ec2",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx908",
+        "sha256": "0737fe9bac1cd6412d3c5e9f52883d33327e412ecbc7f1a6bc63d5ec69b74da3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx90a",
+        "sha256": "78e740553615eff9ffb09664730986ab6e44e3cef404c09ca5c1e7aa59e012fd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx942",
+        "sha256": "2c397b64bb102812eb0fd85945b6291d7251e55ff2fdd385f2853ac31d365fc4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-hiptensor10.1-gfx950",
+        "sha256": "f9f57cec6bcd20df89501f869040b01bf9ad3e1ff22ed110a36f1139bef6ac29",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-hiptensor10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-jpeg": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-jpeg-devel10.1",
+        "sha256": "252bf7e772c2aa8db6e5a7114007e3d9ee0f29ceb3dca98e38448f8daa834c9d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-jpeg-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-jpeg10.1",
+        "sha256": "143edf4ebe51430a27b1c23ab470ad64140ff27a615d47d6d53fafb85f67d763",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-jpeg10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-math-common": {
+    "deps": [],
+    "components": [
+      {
+        "name": "amdrocm-math-common10.1",
+        "sha256": "c8de19ec9d9c5d4013598a3d5a48f32f1f9fd078271214708b5a7b743efc2f03",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-math-common10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-opencl": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-opencl-devel10.1",
+        "sha256": "765c274a0cff390b996577cc51e1386f56704bf74bbccf246746bca9ef5f9da6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-opencl-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-opencl10.1",
+        "sha256": "e7163f6828f53c0b549665ae74b3b617bce0ba63548112da26b72ad148118f79",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-opencl10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-profiler": {
+    "deps": [
+      "amdrocm-amdsmi",
+      "amdrocm-profiler-base",
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-profiler10.1",
+        "sha256": "1c0853a124b7cc3cdf2befd60e785b30e5a32a31f3e54df8787cda02a5f42d42",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-profiler10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-profiler-base": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-profiler-base10.1",
+        "sha256": "0707cdc223dfa0a20d19ce12683f1f94bfa353bf82b138b346bcfd13d3ba01f8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-profiler-base10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-rand": {
+    "deps": [
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-rand-devel10.1",
+        "sha256": "ff62bc0e91eff611c2d411287ff67204b409fffdaea02d08e727d6becea8b3d6",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand-host10.1",
+        "sha256": "67c2093a64307d4e2a2d1b674eb7fe389f5b5189a47692148e17dcac4cc5b9c9",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1",
+        "sha256": "24a9ce1cb19f221804e30df1f3fc5177949793af9da3153aefddc479ba600aa4",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1010",
+        "sha256": "ca2128a7db1ed11442f0171f738f303a81fc381dab34944f425e270a1b42987a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1011",
+        "sha256": "b258dafe3f789cb6e60511172e4423e1bfb68d786824e37fcb82a31e60b1e735",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1012",
+        "sha256": "241768410b54712ec288835710e2f210d5ea5973c416e12eb734384d8a05b72c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1030",
+        "sha256": "781c8ed734648f9c43b55bc6b17023a41b2816d3c198373cbe5afb331d3c38f3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1031",
+        "sha256": "a913c2c192d4e6c736b0705566016d6c4227db703536789be8378cdd53e4971e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1032",
+        "sha256": "5103bd8ec54b8d74ad0e6cdb7987806b82a5cc734ac039d9dbd186c9d8cba2a1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1033",
+        "sha256": "d00da93d15398f2065f8a62e4241c4611196c7c3ff0a410b5f6168c01b36fdbc",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1034",
+        "sha256": "7984a4389dd448d34d29b7e389de562d71d415f1803e72a5c8a0f5e997b588a7",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1035",
+        "sha256": "298629146f501e18adfbde9885034b17b3e94f94fd38809efe555f6a4dc3cd68",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1036",
+        "sha256": "7664dbfd46f42a8c122562dccecaafafc6b17a4a05426ee3b6b03bc29798bd2a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1100",
+        "sha256": "ecaeaff9783af3fd4577f2e0d7c3ce06729b8d7214a47b1ca9f3360fe84b5173",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1101",
+        "sha256": "1fd6d5f57ab4a0d9d2afaf69427f6ee79e9aa327ff20298913decd3f47d14900",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1102",
+        "sha256": "0a3d55738b484ed4838df91d9c53da19643de6350275a5fb141f3ecc2c946b21",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1103",
+        "sha256": "954425693d668742b63b22ec5472250ef0965968c97d22ad82fde7964bce46d7",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1150",
+        "sha256": "5e37123056971749f9b96494dc5c3a462eb0228add9f1e2ec50263c8d99e9a00",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1151",
+        "sha256": "594fd427bc26546a0f6d1d43ccf6cfe9e9e5a0439b13b94683d564e3ac115932",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1152",
+        "sha256": "d1036ae0bf8cdd7a1549c669f3645f427da53464c8d15599f8685dceb1bc67bf",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1153",
+        "sha256": "2846b1e17899386d6d0c345fe078aee2da5c842f583c78d46e6cef988fa6e419",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1200",
+        "sha256": "0c27fa2e03d58e3d165fde271f59855d6dbebb54498d885edc77be8a330cf097",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1201",
+        "sha256": "fee2b269ff39dc0821284c70771ad761adc49f9642fc441740992ec5841c2cb1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx1250",
+        "sha256": "ef70bbe9c8d96b70a443fa7ef5632bd0f9bcb3e1a4b5fa0e428d4266d8fa5344",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx908",
+        "sha256": "957485e36d7984c553844768ea4a76b581d982145bbad3c7ec5fe360c7579f5a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx90a",
+        "sha256": "93f8229e27d33b9dd11d2661f123f065155689d67f5a1489817b377413b1792a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx942",
+        "sha256": "9be67f3f664b3a7ebb5e7f891f3ddccb7086bc1aa3b1c7dba0a9ecee54131daf",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rand10.1-gfx950",
+        "sha256": "6cbad3a1eb1b482ebb8e36cc6a1fede57c5ad8658ed381be19c925a58bc9ac63",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rand10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-rccl": {
+    "deps": [
+      "amdrocm-amdsmi",
+      "amdrocm-profiler-base",
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-rccl-devel10.1",
+        "sha256": "ed86b8ec3eff6e8bd95bdf1a6c0f68ae3ac57f88c6a5bc544196e0f0a719d7f3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl-host10.1",
+        "sha256": "75111cdabb0c5af2b9de92df568333e61b869d2b44e97ffdace6044950dd483d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1",
+        "sha256": "927d1ab8bfea3f9f01bc8afabeea1b8ae5f35db41495086ef397fa940090fc36",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1010",
+        "sha256": "e1d7be1dd6313169798c0b3d79da0bb06a68e3a98dd0ff30c33af3dc1af94e3c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1011",
+        "sha256": "de034ce3938b5792992a8a096b69ff08647a944dfc667e7d8cf6b4ae2490350b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1012",
+        "sha256": "2cd7bebac7d367b1e82e1bed9949aa13e1323c0433309e3f503521ea60851c23",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1030",
+        "sha256": "1d794d091de364d1e24750fb4e9c349fac72218a8d87d74e438d2c5ad40c7e13",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1031",
+        "sha256": "2d56ccb80f49daef5103a18f9b2dc3705cf18f290fc471148b8fe4cd7ca37f83",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1032",
+        "sha256": "6a4cdf6ef8ac28661265ca2dcac322a271552ffe497b6e763189e82b34cbe308",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1033",
+        "sha256": "c563247a70660680db478f6e9967d056d26ddba1e9dd1dd37ee54954ba34d8c8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1034",
+        "sha256": "20e5d66169d9bdc225f6e3cf829a9e9ead55649d4cafeb47521ea996bba3274b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1035",
+        "sha256": "353af9683e5b8157cf44276b76d690e98edaabc29c5574d8dca5d52923d5e25a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1036",
+        "sha256": "577dfe1bcc5dbb6f75fd2bdf9394fb84d9696782428750d4a1bbffa59acb7f46",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1100",
+        "sha256": "f8e7457f4d3292d19170440a6a3c63cd17d7709be063ac853e847a7844cbaba1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1101",
+        "sha256": "14ce345c5c41ae5b8941927984195d07a08ae081c2053779c36ab62f445f059a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1102",
+        "sha256": "48ef76b34f80d722db8bb2736d73575e5f456fa295f908b849b1f1d2c9cfadfa",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1103",
+        "sha256": "79ee449f38139a435c9600fbe5e82d5f9b134edea7393574d28c1f7d04e29c1a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1150",
+        "sha256": "7a0c1190af2208ecdb65444210d8f5d18e0b222cfcbcc0dd3c7889d02d5a647d",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1151",
+        "sha256": "23739c3353fe6ff2a29856158ef9c48df586382463549b5cfd782d2928cde5fa",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1152",
+        "sha256": "ea4246e212c83d9fb00851e1d3475c7888f2d2a20e57a7cc4df7f90fe847e6b9",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1153",
+        "sha256": "2065f3492e9348eb08475c7fdb2cc7956a550980c208f5f40114dcfcec76c922",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1200",
+        "sha256": "448ef5195d8768c3f3c2f1766b9881e0c3847b052f9ed7feae8bd0f564cdb0fe",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1201",
+        "sha256": "a3b107d4afbce68632bbc1de9f1455d011d04387041b2aced6453983d513ede5",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx1250",
+        "sha256": "4c85ecbccde44de1046d8ce4a218c16bf8fe3b652930bd4d1a82e1bdd7e7c3cd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx908",
+        "sha256": "4a52fae7de2e132c1dbfa0b60605fd6bf21680db3233ab3b97bdba4fb3307577",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx90a",
+        "sha256": "dbdb13e5709aaafeb73c0385e4f9d60381dcdf09876d5b1cb0c8247cebccec65",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx942",
+        "sha256": "424bd827be542eb05896248356a7c4e98994b73e8340e3f31bc7b407e176e139",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rccl10.1-gfx950",
+        "sha256": "b282b86319db48e5084e8757e2937ccc90622a95e3f27d55d6d78d3880ec5c28",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rccl10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-rdc": {
+    "deps": [
+      "amdrocm-amdsmi",
+      "amdrocm-profiler-base",
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-rdc10.1",
+        "sha256": "70da3ca3a08d08598b115cc7ce3def4e0ffaa01b2341c1e9c90e903156f1df24",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rdc10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-rocalution": {
+    "deps": [
+      "amdrocm-blas",
+      "amdrocm-rand",
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-rocalution-devel10.1",
+        "sha256": "6c53b5080463cbccaef8ba38e5cc4ce5a17e960dc10536ce64c2b6e6ede1fdbd",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution-host10.1",
+        "sha256": "db71a97ce2b14686aa981344541751be7dee123e1df2b11b6038e534fbbf747c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution-host10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1",
+        "sha256": "eeea59f6fe53c185ce30d4e7d516d77ce2cbc0ea895209f5a06f6b5473b20c3b",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1010",
+        "sha256": "6b72a491fa499a5dbd08b558775239e8822f6b032c3a50823f0ce0f47b499464",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1010-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1011",
+        "sha256": "023a798899fa256ba38d4618fd84f4550d5fa52612ec4c8cd550faef7c26534e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1011-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1012",
+        "sha256": "5fbd288b5981c3ea4dd744502b02ea8f5946423cc05bd0580d52b374e9033eb1",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1012-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1030",
+        "sha256": "55f18af0ec39cffef05044fcbecdbb27b4e43c45cb0fd920e09950dcc862ef46",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1030-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1031",
+        "sha256": "ace56949f2510c8faefd67c1d4e22e7ac5e9a0b48316edc66765abda6941ce0f",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1031-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1032",
+        "sha256": "69bfc4365338681c5bff420f0dffc132b65c2447e63b5aea3f0b8dd659ff2595",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1032-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1033",
+        "sha256": "ea25a9421ced6ba2413f21959d81fda4a8f2d34f1f0d473b0f24eb6d6823710e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1033-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1034",
+        "sha256": "46b204264908b66034611484b385391955c21119b2770a8b6355f10034747cd3",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1034-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1035",
+        "sha256": "0673f1f530a819f7b47c33e5e99dc2f657a3266e79407db22ff36f19016d7d16",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1035-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1036",
+        "sha256": "5543c2ff8057f7f64cffcc4d57a16787d1a9f328bb4880392218616db4521e30",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1036-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1100",
+        "sha256": "690af7468d1a4154734df626259d684c99fdb971114018908b682f562bbf66ca",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1100-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1101",
+        "sha256": "a54e8a496782b2da542f1da428355dd4e33ed001aa3738f70f7345404dd93ed7",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1101-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1102",
+        "sha256": "978a54f913417dade53b3119ad94ea689235aec6fa58044365c84dedaeee37af",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1102-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1103",
+        "sha256": "89a7250f38bedfd27a608ac939aa3ec5897e7803e06160dbe6efe5a7fcef91fa",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1103-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1150",
+        "sha256": "db620a38ecbbb24fa49068fa21647b589e1541e319d39cca581c885d27ed41ba",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1150-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1151",
+        "sha256": "900f065c2501776464ddd4c70679831fdb66bede147ae5e4af604ad6c884c902",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1151-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1152",
+        "sha256": "4b25773276ee1dacad0a7a09eecde540664577d5afa517c61933e22f601d3f8c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1152-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1153",
+        "sha256": "7c4310481e265a00bfd51005fd4884b572a098c7c08611a7353b3ff5c71f01fc",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1153-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1200",
+        "sha256": "a93d618532690325c2f89cd00a7acc9edb8b4ed1f8df3860416cea1b0d7d8fdc",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1200-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1201",
+        "sha256": "de62041ce31270983a8637b9eac37febe075ff0e76806a51df498fe8d1bc4a7a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1201-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx1250",
+        "sha256": "5ae919ad9791836ce89e9037f23f71a479720c7e252d0bd2a582dfd214c4c2ed",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx1250-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx908",
+        "sha256": "bf52bafc4df8eecbc86e06ffed783363d131f82597c6de3d6e731695214b5345",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx908-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx90a",
+        "sha256": "f86a5ca2a7b8873c1295106375e10202b46c1d6de8996dc05d9ccd947ca1e58e",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx90a-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx942",
+        "sha256": "061b6e803be695c76389dd7e050cfd744ace695973cf3a0f0c1b1b6abc491c72",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx942-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocalution10.1-gfx950",
+        "sha256": "9009848538692fcadeda174a5ca80b1cce252535eecf7068e1e70e0d9319f4d9",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocalution10.1-gfx950-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-rocshmem": {
+    "deps": [
+      "amdrocm-runtime"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-rocshmem-devel10.1",
+        "sha256": "1b5f663bee9c0e2b8ac744a0dcc6ea7fd0e710781466d75ff1f0e8ec849b2ded",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocshmem-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rocshmem10.1",
+        "sha256": "69e9f9621f70e8fe9809e293c4362f0a3b697b90b9e6f0cee446d5ab5df1bc53",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rocshmem10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-rpp": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-rpp-devel10.1",
+        "sha256": "7d56c20d58baa73da7c552ecab6016abcba2d55d35a0a1decb72f54dbea08cc8",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rpp-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-rpp10.1",
+        "sha256": "fdb0078a3434187ab402b3d8257ce009617bcd29abe28283937cd86597f0601a",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-rpp10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-runtime": {
+    "deps": [
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-base10.1",
+        "sha256": "ecc2aacc513ad5ddc7c967da9047c4a8ed08e4d5ecf261d4544f859877071311",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-base10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-llvm-devel10.1",
+        "sha256": "b1b8c4128ff330487b4bbebb26744e7ef0168bd18e35e37e1e778a5b85d2a0b0",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-llvm-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-llvm10.1",
+        "sha256": "d74767a26caa0b3bc3bd0914190dfee2f6b58837d1456355ccef5fd79bd02245",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-llvm10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-runtime-devel10.1",
+        "sha256": "f477ed6d3c4efcde7a1e9eb6d2b9feffc681ba6ce76e1a94e421720f10e3cb4c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-runtime-devel10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      },
+      {
+        "name": "amdrocm-runtime10.1",
+        "sha256": "ab832d7dffc42486df7e624ccaad846c09347f4ea0111d50adeda1ec50cabdeb",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-runtime10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-sysdeps": {
+    "deps": [],
+    "components": [
+      {
+        "name": "amdrocm-sysdeps10.1",
+        "sha256": "33c9429aca5f5c382d63b13496f385d3217106fcb2e290c02f2ee778274afe57",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-sysdeps10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  },
+  "amdrocm-threads": {
+    "deps": [
+      "amdrocm-runtime",
+      "amdrocm-sysdeps"
+    ],
+    "components": [
+      {
+        "name": "amdrocm-threads10.1",
+        "sha256": "efbc3305da5f01bc5337338c5e3dd99af8c7a1335974ad036ffe2366252af56c",
+        "url": "https://stable.repo.amd.com/rocm/core/packages/rhel8/x86_64/amdrocm-threads10.1-10.1.0-3.x86_64.rpm",
+        "version": "10.1.0"
+      }
+    ],
+    "version": "10.1.0"
+  }
+}

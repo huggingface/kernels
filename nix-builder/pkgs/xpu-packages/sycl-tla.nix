@@ -13,22 +13,20 @@
 let
   effective-oneapi-torch-dev = oneapi-torch-dev.override { inherit stdenv; };
   dpcppVersion = effective-oneapi-torch-dev.version;
+  syclTla_0_9_3 = {
+    version = "0.9.3";
+    # v0.9.3 tag was deleted upstream; pin to the commit it pointed at.
+    rev = "7b56b936b87f799f80dde60c2fd8d11c1128cebb";
+    hash = "sha256-HOUvysPiTdsJaP2gxfq0MTVOyJF4wmZ7wHDUrIfzlSE=";
+  };
   syclTlaVersions = {
     "2025.3" = {
       version = "0.8";
       hash = "sha256-xXAxIDBesjDDOIa6/YsGznyW+5+NpaO1L96lBuqRzrk=";
     };
-    "2026.0" = {
-      version = "0.9.3";
-      # v0.9.3 tag was deleted upstream; pin to the commit it pointed at.
-      rev = "7b56b936b87f799f80dde60c2fd8d11c1128cebb";
-      hash = "sha256-HOUvysPiTdsJaP2gxfq0MTVOyJF4wmZ7wHDUrIfzlSE=";
-    };
-    "2026.1" = {
-      version = "0.9.3";
-      rev = "7b56b936b87f799f80dde60c2fd8d11c1128cebb";
-      hash = "sha256-HOUvysPiTdsJaP2gxfq0MTVOyJF4wmZ7wHDUrIfzlSE=";
-    };
+    "2026.0" = syclTla_0_9_3;
+    "2026.1" = syclTla_0_9_3;
+    "2026.2" = syclTla_0_9_3;
   };
   syclTlaVersion =
     syclTlaVersions.${lib.versions.majorMinor dpcppVersion}

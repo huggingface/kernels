@@ -150,6 +150,7 @@ final: prev:
           triton-xpu_3_7_2
           triton-xpu_3_8_0
           triton-xpu_3_9_0
+          triton-xpu_3_9_1
           ;
 
         cuda-bindings = python-self.callPackage ./pkgs/python-modules/cuda-bindings { };
@@ -352,6 +353,20 @@ final: prev:
           xpuPackages = final.xpuPackages_2026_1_2;
         };
 
+        torch-bin_2_16 = mkTorch {
+          version = "2.16";
+          nccl = byCudaMajor {
+            cuda13 = final.nccl_2_32_3;
+          };
+          nccl-ep = byCudaMajor {
+            cuda13 = final.nccl-ep_0_2_0 final.nccl_2_32_3;
+          };
+          triton-cuda = triton_3_9_0;
+          triton-rocm = triton-rocm_3_9_0;
+          triton-xpu = triton-xpu_3_9_1;
+          xpuPackages = final.xpuPackages_2026_2_0;
+        };
+
         tvm-ffi = callPackage ./pkgs/python-modules/tvm-ffi {
         };
       }
@@ -363,6 +378,7 @@ final: prev:
 }
 // (import ./pkgs/cutlass { pkgs = final; })
 // (import ./pkgs/nccl { inherit (final) callPackage; })
+// (import ./pkgs/nccl-ep { inherit (final) callPackage; })
 // (
   # libnvshmem builds are very slow. Use binraries instead.
   let

@@ -28,6 +28,7 @@
   # Build inputs
   cudaPackages,
   nccl,
+  nccl-ep ? null,
   numactl,
   rocmPackages,
   xpuPackages,
@@ -89,6 +90,7 @@ let
     "2.13" = aotriton_0_12;
     "2.14" = aotriton_0_13;
     "2.15" = aotriton_0_14_2;
+    "2.16" = aotriton_0_15;
   };
 
   aotriton =
@@ -240,6 +242,7 @@ buildPythonPackage.override { stdenv = effectiveStdenv; } {
       ]
     )
     ++ lib.optionals cudaSupport [ nccl ]
+    ++ lib.optionals (cudaSupport && nccl-ep != null) [ nccl-ep ]
     ++ lib.optionals (cudaSupport && versionAtLeast version "2.9") [
       cudaPackages.libnvshmem
     ]
@@ -256,9 +259,11 @@ buildPythonPackage.override { stdenv = effectiveStdenv; } {
         intel-oneapi-mkl-sycl-blas
         intel-oneapi-mkl-sycl-dft
         intel-oneapi-mkl-sycl-lapack
-        intel-oneapi-mpi
         intel-pti
       ]
+      ++ lib.optional (xpuPackages ? intel-oneapi-mpi) intel-oneapi-mpi
+      ++ lib.optional (xpuPackages ? intel-oneapi-libfabric) intel-oneapi-libfabric
+      ++ lib.optional (versionAtLeast version "2.16") xpuPackages.intel-oneapi-mkl-sycl-sparse
     )
     # Torch vendors libgfortran, which requires zlib.
     ++ lib.optionals stdenv.hostPlatform.isLinux [ zlib ];
@@ -362,6 +367,7 @@ buildPythonPackage.override { stdenv = effectiveStdenv; } {
       "oneccl-devel"
       "oneccl"
       "impi-rt"
+      "modified-libfabric"
       "onemkl-license"
       "onemkl-sycl-blas"
       "onemkl-sycl-dft"

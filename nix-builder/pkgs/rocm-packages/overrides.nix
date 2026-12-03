@@ -44,11 +44,16 @@ applyOverrides {
 
   amdrocm-blas =
     {
+      amdrocm-runtime,
       suitesparse,
       fetchFromGitHub,
       cmake,
     }:
     prevAttrs: {
+      preFixup = (prevAttrs.preFixup or "") + ''
+        addAutoPatchelfSearchPath ${amdrocm-runtime}/lib/llvm/lib
+      '';
+
       buildInputs = prevAttrs.buildInputs ++ [
         (suitesparse.overrideAttrs (old: {
           version = "7.11.0";

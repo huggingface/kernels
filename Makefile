@@ -1,4 +1,4 @@
-.PHONY: style kernel-builder-cli-docs quality bump-dev bump-dev-dry-run bump-dev-major bump-dev-major-dry-run bump-release bump-release-dry-run bump-major bump-major-dry-run pin-actions
+.PHONY: style kernel-builder-cli-docs quality update-variants bump-dev bump-dev-dry-run bump-dev-major bump-dev-major-dry-run bump-release bump-release-dry-run bump-major bump-major-dry-run pin-actions
 
 
 export check_dirs := kernels/src kernels/tests
@@ -23,6 +23,15 @@ kernel-builder-cli-docs:
 
 pin-actions:
 	pinact run
+
+variants_json := nix-builder/build-variants.json
+
+update-variants:
+	nix eval --raw .#lib.allBuildVariantsJSON > $(variants_json).raw
+	nix run nixpkgs#jq -- 'walk(if type == "array" then sort else . end)' $(variants_json).raw > $(variants_json).new
+	mv $(variants_json).new $(variants_json)
+	rm -f $(variants_json).raw
+	nix run nixpkgs#python3 nix-builder/scripts/gen_variants_markdown.py
 
 quality:
 	ruff format --check ${check_dirs}

@@ -341,6 +341,11 @@
   },
   "2.15": {
     "x86_64-linux": {
+      "cu132": {
+        "url": "https://download.pytorch.org/whl/cu132/torch-2.15.0%2Bcu132-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-WT401aVy5DprpRaehRwe7bSqq0P1M4olfwv7MCQqlfw=",
+        "version": "2.15.0"
+      },
       "cu134": {
         "url": "https://download.pytorch.org/whl/cu134/torch-2.15.0%2Bcu134-cp314-cp314-manylinux_2_28_x86_64.whl",
         "hash": "sha256-n5CyYClUflFCqUXIOoBENTVZYjPzLOrOQHD+0kGMXpw=",
@@ -351,14 +356,9 @@
         "hash": "sha256-8InJSRLJVSaaIOX+5rajcSCbYQhJyezibpCKdI2HpyM=",
         "version": "2.15.0"
       },
-      "xpu": {
-        "url": "https://download.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp314-cp314-manylinux_2_28_x86_64.whl",
-        "hash": "sha256-IEZrs6bJdC2Y0wbHYMYEg0IR8wjgWh+hFDMYwbzVlts=",
-        "version": "2.15.0"
-      },
-      "cu132": {
-        "url": "https://download.pytorch.org/whl/cu132/torch-2.15.0%2Bcu132-cp314-cp314-manylinux_2_28_x86_64.whl",
-        "hash": "sha256-WT401aVy5DprpRaehRwe7bSqq0P1M4olfwv7MCQqlfw=",
+      "rocm714": {
+        "url": "https://download.pytorch.org/whl/rocm7.14/torch-2.15.0%2Brocm7.14-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-ZMOR47A3GQyoewhwts8Wz6Wo8L/8meDnADEMxlGR4yY=",
         "version": "2.15.0"
       },
       "rocm100": {
@@ -366,16 +366,16 @@
         "hash": "sha256-ECaQesWB77u4p7Uk1fVMJUr9HaExXE+VxYdFVcXMQjo=",
         "version": "2.15.0"
       },
-      "rocm714": {
-        "url": "https://download.pytorch.org/whl/rocm7.14/torch-2.15.0%2Brocm7.14-cp314-cp314-manylinux_2_28_x86_64.whl",
-        "hash": "sha256-ZMOR47A3GQyoewhwts8Wz6Wo8L/8meDnADEMxlGR4yY=",
+      "xpu": {
+        "url": "https://download.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-IEZrs6bJdC2Y0wbHYMYEg0IR8wjgWh+hFDMYwbzVlts=",
         "version": "2.15.0"
       }
     },
     "aarch64-linux": {
-      "cpu": {
-        "url": "https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp314-cp314-manylinux_2_28_aarch64.whl",
-        "hash": "sha256-Ab3H0pHj9rXAPPctihcYpQEtn61fOA5ntWOwp2WSBVo=",
+      "cu132": {
+        "url": "https://download.pytorch.org/whl/cu132/torch-2.15.0%2Bcu132-cp314-cp314-manylinux_2_28_aarch64.whl",
+        "hash": "sha256-CvzFKDnTB+gZblWB2rQHQcrhDw71nS3A4+wM1X+2ais=",
         "version": "2.15.0"
       },
       "cu134": {
@@ -383,9 +383,9 @@
         "hash": "sha256-BzlA7qYitNPujWRyW0hm4YflWvQYLTUcXD4K2Rxt6Ic=",
         "version": "2.15.0"
       },
-      "cu132": {
-        "url": "https://download.pytorch.org/whl/cu132/torch-2.15.0%2Bcu132-cp314-cp314-manylinux_2_28_aarch64.whl",
-        "hash": "sha256-CvzFKDnTB+gZblWB2rQHQcrhDw71nS3A4+wM1X+2ais=",
+      "cpu": {
+        "url": "https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp314-cp314-manylinux_2_28_aarch64.whl",
+        "hash": "sha256-Ab3H0pHj9rXAPPctihcYpQEtn61fOA5ntWOwp2WSBVo=",
         "version": "2.15.0"
       }
     },
@@ -394,6 +394,74 @@
         "url": "https://download.pytorch.org/whl/cpu/torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl",
         "hash": "sha256-DSstlnT6C5s/UOgyMaplRaCxnkN6UvCvk5oiT6qkVRU=",
         "version": "2.15.0"
+      }
+    }
+  },
+  "2.16": {
+    "x86_64-linux": {
+      "cpu": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-3zNV8lI6ansvmbsctUiDAwgh+u4TOuWAC2WJawS2UlU=",
+        "version": "2.16.0"
+      },
+      "cu134": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcu134-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-S7oe3cVS9wxhrx6e40/aFojYZu/ZQz/g2E0BkhibdOY=",
+        "version": "2.16.0"
+      },
+      "cu132": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcu132-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-+KzWrNy8iHMciQeBGp9DbIHbW/PjnCBbbuMpAs6LoDg=",
+        "version": "2.16.0"
+      },
+      "cu135": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcu135-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-M4eXIVLm8h1iJvyouK3wwoCFhhQsTUzIcaWhnQY051o=",
+        "version": "2.16.0"
+      },
+      "xpu": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bxpu-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-xoe+yTPhXyfhrG/uxLsGIG0UjyiHhB43KdxyVrT5/gU=",
+        "version": "2.16.0"
+      },
+      "rocm101": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Brocm10.1-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-+yX8A0VCJ5JLTiljXdbU8VmkTXLfJZROrCTOyAEmYww=",
+        "version": "2.16.0"
+      },
+      "rocm102": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Brocm10.2-cp314-cp314-manylinux_2_28_x86_64.whl",
+        "hash": "sha256-G3oZoXyQnqxkTudhdw883X4aomoEP8N1m9cnySmseKw=",
+        "version": "2.16.0"
+      }
+    },
+    "aarch64-linux": {
+      "cpu": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcpu-cp314-cp314-manylinux_2_28_aarch64.whl",
+        "hash": "sha256-66EhRNRYtNLlLl9i44aEctagPnQ77oLuEXWexNZY5yI=",
+        "version": "2.16.0"
+      },
+      "cu134": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcu134-cp314-cp314-manylinux_2_28_aarch64.whl",
+        "hash": "sha256-AREVnIKYuCkhLl3b7pyc8VVmAsEZ4qgVgc+7l9A7/Tg=",
+        "version": "2.16.0"
+      },
+      "cu135": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcu135-cp314-cp314-manylinux_2_28_aarch64.whl",
+        "hash": "sha256-UoMZxnXh5T421DnZWSkui5dKfoR6daLrsQL/oQ3dM78=",
+        "version": "2.16.0"
+      },
+      "cu132": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0%2Bcu132-cp314-cp314-manylinux_2_28_aarch64.whl",
+        "hash": "sha256-xftDUxW4Ee9M3qDcyT51hpTGuPTwz2OmC9QOrPDk1VQ=",
+        "version": "2.16.0"
+      }
+    },
+    "aarch64-darwin": {
+      "cpu": {
+        "url": "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc2/torch-2.16.0-cp314-cp314-macosx_14_0_arm64.whl",
+        "hash": "sha256-JszhL2FIeVgUPUIOkArWzi1Es1c/kZW/eYjosRNVMEo=",
+        "version": "2.16.0"
       }
     }
   }

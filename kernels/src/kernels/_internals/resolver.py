@@ -5,7 +5,9 @@ from typing import Protocol, runtime_checkable
 
 from huggingface_hub.errors import IncompleteSnapshotError, LocalEntryNotFoundError
 from huggingface_hub.hf_api import HfApi
+from huggingface_hub.utils.tqdm import tqdm as hf_tqdm
 
+from kernels._internals import digest
 from kernels._internals._versions import _get_available_versions, _record_ref_in_cache, resolve_kernel_version
 from kernels._internals.hf_hub import _check_trust_remote_code, _get_cache_dir
 from kernels._internals.variants import (
@@ -15,7 +17,7 @@ from kernels._internals.variants import (
     resolve_variant,
     variants_trace_str,
 )
-from kernels._rust import KernelDependency, KernelLocks, KernelPaths, Metadata, Oid
+from kernels._rust import KernelDependency, KernelLocation, KernelLocks, KernelPaths, Metadata, Oid
 
 # Exclude pattern for bytecode. These are not included in kernel builds,
 # but builds not done using kernel-builder might accidentally include
@@ -24,6 +26,14 @@ from kernels._rust import KernelDependency, KernelLocks, KernelPaths, Metadata, 
 _BYTECODE_IGNORE_PATTERNS = ["*.pyc", "**/__pycache__/**"]
 
 logger = logging.getLogger(__name__)
+
+
+class _SilentTqdm(hf_tqdm):
+    """Disabled hub progress bar."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs["disable"] = True
+        super().__init__(*args, **kwargs)
 
 
 @dataclass(frozen=True)
@@ -81,30 +91,25 @@ class RemoteKernel:
     def install(self, *, api: HfApi) -> LocalKernel:
         allow_patterns = [f"build/{self.variant.variant_str}/*"]
 
-        def download(local_files_only: bool) -> Path:
-            return Path(
-                str(
-                    api.snapshot_download(
-                        self.repo_id,
-                        repo_type="kernel",
-                        allow_patterns=allow_patterns,
-                        ignore_patterns=_BYTECODE_IGNORE_PATTERNS,
-                        cache_dir=_get_cache_dir(),
-                        revision=str(self.revision),
-                        local_files_only=local_files_only,
-                    )
+        # A receipt means the variant was verified before, so hide the progress bars.
+        location = KernelLocation.remote(self.repo_id, self.revision, self.variant_str)
+        store = digest._open_digest_receipt_store()
+        cached = store is not None and digest._has_receipt(store, location)
+
+        repo_path = Path(
+            str(
+                api.snapshot_download(
+                    self.repo_id,
+                    repo_type="kernel",
+                    allow_patterns=allow_patterns,
+                    ignore_patterns=_BYTECODE_IGNORE_PATTERNS,
+                    cache_dir=_get_cache_dir(),
+                    revision=str(self.revision),
+                    local_files_only=False,
+                    tqdm_class=_SilentTqdm if cached else None,
                 )
             )
-
-        # Use the cache when possible to avoid network calls and progress bars. The
-        # tree listing is needed for the hub to verify the snapshot is complete.
-        try:
-            repo_path = download(local_files_only=True)
-            tree_cache = repo_path.parent.parent / "trees" / f"{self.revision}.json"
-            if not tree_cache.exists():
-                raise LocalEntryNotFoundError(f"No cached tree listing for {self.repo_id}@{self.revision}")
-        except (IncompleteSnapshotError, LocalEntryNotFoundError):
-            repo_path = download(local_files_only=False)
+        )
 
         return LocalKernel(
             variant_path=repo_path / "build" / self.variant.variant_str,

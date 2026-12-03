@@ -219,6 +219,7 @@
               pytest
               pytest-benchmark
               pytest-cov
+              pyarrow
               pyyaml
               sigstore
               tabulate

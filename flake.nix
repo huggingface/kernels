@@ -106,6 +106,9 @@
             # load the part with this functionality.
             doGetKernelCheck ? true,
 
+            # Null disables caching, otherwise cache seeds by build variant.
+            cudaCompilerCache ? null,
+
             pythonCheckInputs ? pkgs: [ ],
             pythonNativeCheckInputs ? pkgs: [ ],
             torchVersions ? _: torchVersions',
@@ -131,7 +134,13 @@
                   pythonCheckInputs
                   pythonNativeCheckInputs
                   ;
-                build = buildPerSystem.${system};
+                build =
+                  if cudaCompilerCache == null then
+                    buildPerSystem.${system}
+                  else
+                    nixpkgs.legacyPackages.${system}.callPackage ./nix-builder/lib/build.nix {
+                      inherit cudaCompilerCache;
+                    };
                 buildSets = buildSetsPerSystem.${system} or [ ];
               }
           );

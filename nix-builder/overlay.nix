@@ -46,6 +46,8 @@ final: prev:
   # Make the source for a package from our cargo workspace.
   mkKernelsRustSrc = final.callPackage ./pkgs/mk-kernels-rust-src { };
 
+  mkCudaCompilerCache = final.callPackage ./pkgs/cuda-compiler-cache { };
+
   nvtx = final.callPackage ./pkgs/nvtx { };
 
   metal-cpp = final.callPackage ./pkgs/metal-cpp { };

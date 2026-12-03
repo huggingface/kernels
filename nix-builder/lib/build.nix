@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  cudaCompilerCache ? null,
 
   # Every `buildSets` argument is a list of build sets. Each build set is
   # a attrset of the form
@@ -32,6 +33,9 @@ let
     builtins.readFile ../../kernel-builder/src/rocm_supported_archs.json
   );
 in
+assert lib.assertMsg (
+  cudaCompilerCache == null || builtins.isAttrs cudaCompilerCache
+) "cudaCompilerCache must be null or an attribute set of cache seeds by build variant";
 rec {
   # Source set function to create a fileset for a path
   mkSourceSet = import ./source-set.nix { inherit lib; };
@@ -319,6 +323,14 @@ rec {
           ;
 
         inherit torchStableAbiVersion;
+
+        cudaCompilerCache =
+          if cudaCompilerCache == null then
+            null
+          else
+            {
+              seed = cudaCompilerCache.${variants.kernelVariant kernelConfig} or null;
+            };
 
         buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;

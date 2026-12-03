@@ -8,6 +8,7 @@
 # - drv (system -> flakeOutputs -> derivation): the derivation for the given
 #        system and flake outputs.
 # - torchVersions: optional override for the torchVersions argument
+# - cudaCompilerCache: optional CUDA compiler-cache configuration
 # - checkRocmArchs: optional list of ROCm architectures (e.g. "gfx942").
 #        When set, the kernel dylib must contain exactly this set of
 #        architectures.
@@ -61,12 +62,14 @@ rec {
     {
       path,
       torchVersions ? null,
+      cudaCompilerCache ? null,
     }:
     kernel-builder.lib.genKernelFlakeOutputs (
       {
         inherit self path;
       }
       // lib.optionalAttrs (torchVersions != null) { inherit torchVersions; }
+      // lib.optionalAttrs (cudaCompilerCache != null) { inherit cudaCompilerCache; }
     );
 
   mkKernelOutputs' =
@@ -78,6 +81,7 @@ rec {
         outputs = mkKernelOutputs {
           inherit (kernel) path;
           torchVersions = kernel.torchVersions or null;
+          cudaCompilerCache = kernel.cudaCompilerCache or null;
         };
       }
     ) kernels;

@@ -48,7 +48,22 @@ jobs:
         run: nix-shell -p nix-info --run "nix-info -m"
 
       - name: Build all example kernels
-        run: nix build -L ./examples/kernels#ci-build-cuda
+        run: |
+          args=()
+          pin=kernels-ci-relu-compiler-cache-${{ matrix.arch }}
+          # Use the pin API since older Cachix clients lack pins get.
+          if seed=$(curl -fsSL --max-time 15 https://app.cachix.org/api/v1/cache/huggingface/pin |
+               jq -er --arg pin "$pin" '.[] | select(.name == $pin and (.lastRevision.orphaned | not)) | .lastRevision.storePath') &&
+             [[ "$seed" == /nix/store/*-relu-torch-ext-compilerCache ]] &&
+             nix copy --from https://huggingface.cachix.org "$seed"; then
+            args=(--override-input compiler-cache-seed "path:$seed")
+          fi
+          nix build -L --no-write-lock-file "${args[@]}" ./examples/kernels#ci-build-cuda
+          if [ "${{ github.ref }}" = refs/heads/main ] &&
+             cache=$(nix build --no-write-lock-file --no-link --print-out-paths "${args[@]}" ./examples/kernels#reluCompilerCache) &&
+             cachix push huggingface "$cache"; then
+            cachix pin huggingface "$pin" "$cache" --keep-revisions 1 || true
+          fi
       - name: Build all kernel builder test kernels
         run: nix build -L ./nix-builder/tests/kernels#ci-build-cuda -o result-tests
       - name: Build and test kernel builder test SDKs

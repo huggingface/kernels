@@ -208,8 +208,9 @@ mod tests {
     fn cri_grf_size_sets_ocloc_internal_options() {
         let rendered = render("[general.xpu]\ncri-grf-size = 512", true).unwrap();
         assert!(rendered.contains(r#"set(SYCL_AOT_DEVICES "cri")"#));
-        assert!(rendered
-            .contains(r#"set(SYCL_OFFLOAD_TARGETS "spir64_gen,intel_gpu_pvc,intel_gpu_bmg_g21,spir64")"#));
+        assert!(rendered.contains(
+            r#"set(SYCL_OFFLOAD_TARGETS "spir64_gen,intel_gpu_pvc,intel_gpu_bmg_g21,spir64")"#
+        ));
         assert!(
             rendered.contains(r#"set(SYCL_AOT_INTERNAL_OPTIONS "-cl-intel-512-GRF-per-thread")"#)
         );

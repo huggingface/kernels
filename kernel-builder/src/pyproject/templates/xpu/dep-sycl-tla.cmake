@@ -7,7 +7,8 @@ if(DPCPP_VERSION STREQUAL "2025.3")
 elseif(DPCPP_VERSION STREQUAL "2026.0" OR DPCPP_VERSION STREQUAL "2026.1")
   # v0.9.1 has no cri kernel support. v0.9.2 has a flash-attention forward
   # regression (up to 8x slower than v0.8 on BMG) that is fixed in v0.9.3.
-  set(SYCL_TLA_REVISION "v0.9.3" CACHE STRING "sycl-tla revision to use")
+  # The v0.9.3 tag was deleted upstream; pin to the commit it pointed at.
+  set(SYCL_TLA_REVISION "7b56b936b87f799f80dde60c2fd8d11c1128cebb" CACHE STRING "sycl-tla revision to use")
 else()
   message(FATAL_ERROR "Unknown DPCPP_VERSION: ${DPCPP_VERSION}")
 endif()

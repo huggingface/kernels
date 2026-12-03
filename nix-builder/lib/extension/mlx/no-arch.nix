@@ -6,7 +6,7 @@
   generate-symbols-hook,
   get-kernel-check,
   hash-kernel-hook,
-  kernel-builder,
+  kernel-tool,
   kernel-layout-check,
   python3,
   remove-bytecode-hook,
@@ -23,6 +23,9 @@
 
   # Whether to check the kernel after build.
   doKernelBuildCheck ? true,
+
+  # Build layout of the kernel: `files` or `zip`.
+  buildLayout ? "files",
 
   kernelName,
 
@@ -78,7 +81,12 @@ in
 stdenv.mkDerivation (prevAttrs: {
   name = "${kernelName}-mlx-ext";
 
-  inherit doKernelBuildCheck kernelDeps moduleName;
+  inherit
+    buildLayout
+    doKernelBuildCheck
+    kernelDeps
+    moduleName
+    ;
 
   provenance = pkgs.writeText "provenance.json" (builtins.toJSON provenance);
 
@@ -102,7 +110,7 @@ stdenv.mkDerivation (prevAttrs: {
     buildPython
     zip-build-hook
     hash-kernel-hook
-    kernel-builder
+    kernel-tool
     kernel-layout-check
     remove-bytecode-hook
   ]

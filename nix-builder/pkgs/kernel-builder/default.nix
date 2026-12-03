@@ -5,6 +5,7 @@
   pkg-config,
   libgit2,
   openssl,
+  aws-lc,
   kernelsCargoDeps,
   mkKernelsRustSrc,
 }:
@@ -39,6 +40,7 @@ rustPlatform.buildRustPackage {
   ];
 
   buildInputs = [
+    aws-lc
     libgit2
     openssl.dev
   ];
@@ -49,12 +51,6 @@ rustPlatform.buildRustPackage {
     done
     installShellCompletion kernel-builder.{bash,fish,zsh}
   '';
-
-  setupHooks = [
-    ./add-provenance-hook.sh
-    ./check-kernel-abi-hook.sh
-    ./check-kernel-build-hook.sh
-  ];
 
   meta = {
     description = "Create cmake build infrastructure from build.toml files";

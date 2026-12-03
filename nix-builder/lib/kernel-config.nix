@@ -114,4 +114,15 @@ in
   ) null cutileKernels;
 
   name = toml.general.name;
+
+  # Build layout of the kernel: `files` (default) or `zip`.
+  buildLayout =
+    let
+      layout = toml.general.build-layout or "files";
+    in
+    assert lib.assertMsg (lib.elem layout [
+      "files"
+      "zip"
+    ]) "build-layout in build.toml must be `files` or `zip`, got `${layout}`";
+    layout;
 }

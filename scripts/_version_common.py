@@ -21,6 +21,7 @@ CARGO_FILES = [
     REPO_ROOT / "kernels-common" / "Cargo.toml",
     REPO_ROOT / "kernels" / "Cargo.toml",
     REPO_ROOT / "kernel-builder" / "Cargo.toml",
+    REPO_ROOT / "kernel-tool" / "Cargo.toml",
     REPO_ROOT / "kernel-abi-check" / "Cargo.toml",
 ]
 

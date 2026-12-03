@@ -74,7 +74,7 @@ def my_kernel(x: torch.Tensor) -> torch.Tensor:
 4. `kernel-builder check-config` passes — `[general]` needs a **dash-separated** `name` (never underscores) and a `license`, plus `[torch]` (binding sources) and `[kernel.<name>]` sections.
 5. The kernel directory is a git repository with all files committed (Nix refuses non-git builds).
 6. The build succeeds: `nix run .#build-and-copy -L`.
-7. ABI compliance passes: `kernel-builder check-abi` (after building).
+7. ABI compliance passes: `kernel-tool check-abi` (after building).
 
 ## Quick Start
 

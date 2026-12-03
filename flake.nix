@@ -180,7 +180,7 @@
           backend: buildSet:
           with (builtins.head buildSet).pkgs;
           let
-            inherit (builtins.head buildSet) torch;
+            inherit (builtins.head buildSet) torch python3;
             rust = rust-bin.stable.latest.default.override {
               extensions = [
                 "rust-analyzer"
@@ -191,6 +191,7 @@
           mkShell {
             nativeBuildInputs = [
               kernel-builder
+              kernel-tool
               nodejs # For hf-doc-builder.
               pinact
               pkg-config
@@ -264,7 +265,7 @@
         formatter = pkgs.nixfmt-tree;
 
         packages = rec {
-          inherit (buildSet.pkgs) kernel-builder kernel-port;
+          inherit (buildSet.pkgs) kernel-builder kernel-tool kernel-port;
           kernels = buildSet.overrideTorch buildSet.pkgs.python3.pkgs.kernels;
 
           update-build = pkgs.writeShellScriptBin "update-build" ''

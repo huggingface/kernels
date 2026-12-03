@@ -11,7 +11,7 @@ use kernel_abi_check::{
 };
 use walkdir::WalkDir;
 
-use crate::util::{check_or_infer_kernel_dir, discover_variants};
+use kernels_common::util::{check_or_infer_kernel_dir, discover_variants};
 
 #[derive(Args, Debug)]
 pub struct CheckAbiArgs {

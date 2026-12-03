@@ -97,7 +97,9 @@ jobs:
           * `kernel-builder`: this is the main user interface for building and uploading kernels,
             though it also generates CMake/pyproject files which are used by the NIx builder.
           * `kernels`: Python package that can download and load kernels from Hugging Face Hub.
-          * `kernels-common`: data structures shared by `kernel-builder` and `kernels`.
+          * `kernels-common`: data structures shared by `kernel-builder`, `kernel-tool` and `kernels`.
+          * `kernel-tool`: tools that process and validate built kernels (hashing, zipping,
+            provenance, ABI checks), used by the Nix builder.
           * `nix-builder`: Nix code that drives kernel building, also contains Nix derivations for
              some dependencies.
 

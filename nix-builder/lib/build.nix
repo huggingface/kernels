@@ -243,6 +243,7 @@ rec {
           backendPythonDeps
           provenance
           ;
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         variant = variants.kernelVariant kernelConfig;
       }
@@ -260,6 +261,7 @@ rec {
           backendPythonDeps
           provenance
           ;
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         variant = variants.kernelVariant kernelConfig;
       }
@@ -287,6 +289,7 @@ rec {
             builtins.fromJSON (builtins.readFile (src + "/rust-git-hashes.json"))
           else
             { };
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         doAbiCheck = true;
         variant = variants.kernelVariant kernelConfig;
@@ -317,6 +320,7 @@ rec {
 
         inherit torchStableAbiVersion;
 
+        buildLayout = kernelConfig.buildLayout;
         kernelName = kernelConfig.name;
         doAbiCheck = true;
         variant = variants.kernelVariant kernelConfig;
@@ -391,7 +395,7 @@ rec {
       # Fill card iff we build any variants.
       postInstall = lib.optionalString (buildSets != [ ]) ''
         if [ -f "${path}/CARD.md" ]; then
-          ${(builtins.head buildSets).pkgs.kernel-builder}/bin/kernel-builder fill-card ${path} $out/CARD.md
+          ${(builtins.head buildSets).pkgs.kernel-tool}/bin/kernel-tool fill-card ${path} $out/CARD.md
         fi
       '';
     };
@@ -454,8 +458,10 @@ rec {
                 ]
                 ++ pythonCheckInputs ps
                 ++ lib.optionals kernelConfig.isTvmFfi [
-                  jax
-                  jax-tvm-ffi
+                  # Take JAX from the build set-specific Python set, so that it
+                  # uses the NCCL that Torch is pinned to.
+                  ps.jax
+                  ps.jax-tvm-ffi
                   numpy
                   tvm-ffi
                 ]
@@ -604,8 +610,10 @@ rec {
                 pytest
               ]
               ++ lib.optionals kernelConfig.isTvmFfi [
-                jax
-                jax-tvm-ffi
+                # Take JAX from the build set-specific Python set, so that it
+                # uses the NCCL that Torch is pinned to.
+                ps.jax
+                ps.jax-tvm-ffi
                 numpy
                 tvm-ffi
               ]
@@ -619,6 +627,7 @@ rec {
               with pkgs;
               [
                 kernel-builder
+                kernel-tool
               ]
               ++ (pythonNativeCheckInputs buildSet.python3.pkgs);
             buildInputs = [ python ];

@@ -52,8 +52,8 @@ let
 
   kernelConfig = (import ../kernel-config.nix { inherit lib; }) path;
 
-  variantOf = buildSet: buildSet.variants.kernelVariant kernelConfig;
-  archVariantOf = buildSet: buildSet.variants.kernelArchVariant kernelConfig;
+  variantNamesOf = buildSet: buildSet.variants.kernel.variantNamesOf kernelConfig;
+  variantOf = buildSet: (variantNamesOf buildSet).variant;
 
   hasRustKernels = lib.any (kernel: kernelConfig.kernelLanguage kernel == "rust") (
     lib.attrValues (kernelConfig.toml.kernel or { })
@@ -74,7 +74,7 @@ import ./gen-flake-outputs.nix {
   ] (throw "[general.hub] section in build.toml does not have a `repo-id` field.") kernelConfig.toml;
   branch = lib.attrByPath [ "general" "hub" "branch" ] null kernelConfig.toml;
 
-  inherit variantOf archVariantOf;
+  inherit variantNamesOf;
 
   mkBundle =
     buildSets:

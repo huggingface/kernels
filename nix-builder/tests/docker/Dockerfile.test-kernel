@@ -71,6 +71,7 @@ COPY kernel-abi-check ./kernels-workspace/kernel-abi-check
 COPY kernel-builder ./kernels-workspace/kernel-builder
 COPY kernel-port ./kernels-workspace/kernel-port
 COPY kernels-common ./kernels-workspace/kernels-common
+COPY kernel-tool ./kernels-workspace/kernel-tool
 COPY kernels ./kernels-workspace/kernels
 
 # Install kernels (Rust/maturin package) from source.

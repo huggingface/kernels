@@ -1604,6 +1604,71 @@ fn verify_rejects_unresolved_relative_imports() {
 }
 
 #[test]
+fn verify_accepts_compiled_extension_modules() {
+    let pipeline = |ws: &mut Workspace, files: usize| {
+        let parsed = recipe::parse(&format!("expect in=\"**\" files={files}\n")).unwrap();
+        crate::run_pipeline_with(
+            ws,
+            &parsed.ops,
+            Path::new("."),
+            Path::new("."),
+            BTreeMap::new(),
+            &mut |_, _| {},
+        )
+        .map(|_| ())
+    };
+    let ok = [
+        (
+            "pkg/__init__.py",
+            concat!(
+                "from ._plain import a\n",
+                "from ._tagged import b\n",
+                "from ._abi3 import c\n",
+                "from .libs import _inner\n",
+                "from .libs._inner import d\n",
+            ),
+        ),
+        ("pkg/_plain.so", ""),
+        ("pkg/_tagged.cpython-312-x86_64-linux-gnu.so", ""),
+        ("pkg/_abi3.abi3.so", ""),
+        ("pkg/libs/_inner.pyd", ""),
+    ];
+    let mut ws = ws_of(&ok);
+    pipeline(&mut ws, 5).unwrap();
+
+    // Submodules and names of an extension are defined by the library, also
+    // when stubs for it sit in a directory next to it.
+    let nested = [
+        (
+            "pkg/__init__.py",
+            concat!(
+                "from ._core import ir\n",
+                "from ._core.ir import Value\n",
+                "from ._core.sub.deeper import thing\n",
+            ),
+        ),
+        ("pkg/_core.abi3.so", ""),
+        ("pkg/_core/ir.pyi", ""),
+    ];
+    let mut ws = ws_of(&nested);
+    pipeline(&mut ws, 3).unwrap();
+
+    // Files that merely start with the module name are not extension modules.
+    let bad = [
+        (
+            "pkg/__init__.py",
+            "from ._ext import a\nfrom ._other import b\n",
+        ),
+        ("pkg/_ext.so.txt", ""),
+        ("pkg/_other_so", ""),
+    ];
+    let mut ws = ws_of(&bad);
+    let err = format!("{:#}", pipeline(&mut ws, 3).unwrap_err());
+    assert!(err.contains("from ._ext import a"), "{err}");
+    assert!(err.contains("from ._other import b"), "{err}");
+}
+
+#[test]
 fn verify_checks_declared_signatures() {
     let upstream = "#include <x>\nstd::tuple<at::Tensor, at::Tensor>\nmha_fwd(at::Tensor q,   // (b, s, h, d)\n        // TODO\n        std::optional<const at::Tensor> &sinks_ // (h)\n        ) {\n    run_mha_fwd(params);\n    auto r = mha_fwd(q, sinks);\n    return mha_fwd(q, sinks);\n}\n";
     // Names and defaults may differ between a declaration and its definition.
@@ -1851,4 +1916,30 @@ fn kernelize_imports_dependency_recipe_does_not_take_a_version() {
     );
     let err = run_recipe_err(&mut files(), &format!("{ok} version=1"));
     assert!(err.contains("cannot be combined with dependency"), "{err}");
+}
+
+#[test]
+fn signatures_ignore_statements_in_bodies() {
+    let text = "#define CHECK(c) do { if (!(c)) throw E(\"Assertion\", __FILE__, #c); } while (0)\n\
+                namespace ns {\n\
+                int entry(at::Tensor q);\n\
+                extern \"C\" { void c_entry(int x); }\n\
+                struct S { int get_n() const { return n; } };\n\
+                void h(T *self) {\n\
+                    // flattened\n\
+                    ASSERT(x % 2 == 0);\n\
+                #endif\n\
+                    __syncwarp();\n\
+                    const Gin gin(comm, w, 0, MODE);\n\
+                    c10::List<c10::IValue> contexts(c10::AnyType::get());\n\
+                    return self->buf->all_gather(a, b);\n\
+                }\n\
+                }\n";
+    let sigs = crate::rewrite::function_signatures(text);
+    let decls: Vec<_> = sigs
+        .iter()
+        .filter(|s| !s.definition)
+        .map(|s| s.name.as_str())
+        .collect();
+    assert_eq!(decls, ["entry", "c_entry"], "{decls:?}");
 }

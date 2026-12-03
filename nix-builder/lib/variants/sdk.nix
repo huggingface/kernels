@@ -1,10 +1,19 @@
 {
   lib,
   buildConfig,
+
+  # Python version and ABI of the SDK, e.g.
+  # `{ version = "3.12"; abi = "abi3"; }`. `null` for noarch SDKs.
+  python,
+
+  # Whether the SDK has backend variants.
+  useBackend,
 }:
 
 # SDK build variants. Shape:
 #
+# - `sdk`
+# - `sdk-<backend>`
 # - `sdk-<backend>[-<version>]-cpython-<python_version>-<abi>-<platform>-<os>`
 
 let
@@ -22,14 +31,21 @@ let
       buildConfig.backend
     else
       "${buildConfig.backend}-${lib.versions.majorMinor backendVersion}";
-in
-{
-  # The variant string for an SDK with the given Python version and ABI,
-  # e.g. `{ version = "3.12"; abi = "abi3"; }`.
+
+  names = import ./names.nix { inherit lib; };
+
+  pythonString = "cpython-${lib.versions.majorMinor python.version}-${python.abi}";
+
   variant =
-    {
-      version,
-      abi,
-    }:
-    "sdk-${backendString}-cpython-${lib.versions.majorMinor version}-${abi}-${buildConfig.system}";
-}
+    if python != null then
+      if useBackend then
+        "sdk-${backendString}-${pythonString}-${buildConfig.system}"
+      else
+        "sdk-${pythonString}-${buildConfig.system}"
+    else if useBackend then
+      "sdk-${buildConfig.backend}"
+    else
+      "sdk";
+in
+# SDKs have no separate arch variant name.
+names.mkNames variant variant

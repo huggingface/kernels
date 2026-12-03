@@ -1047,7 +1047,7 @@ dependencies = [
 
 [[package]]
 name = "hf-kernel-builder"
-version = "0.19.0-dev1"
+version = "0.20.0-dev0"
 dependencies = [
  "base32",
  "clap",
@@ -1059,15 +1059,12 @@ dependencies = [
  "hf-hub",
  "indicatif",
  "itertools 0.13.0",
- "kernel-abi-check",
  "kernels-common",
  "minijinja",
  "minijinja-embed",
- "object",
  "rand 0.8.6",
  "regex",
  "reqwest",
- "rustpython-parser",
  "serde",
  "serde-value",
  "serde_json",
@@ -1076,7 +1073,6 @@ dependencies = [
  "toml",
  "url",
  "walkdir",
- "zip",
 ]
 
 [[package]]
@@ -1530,7 +1526,7 @@ dependencies = [
 
 [[package]]
 name = "kernel-abi-check"
-version = "0.19.0-dev1"
+version = "0.20.0-dev0"
 dependencies = [
  "cpp_demangle",
  "eyre",
@@ -1561,8 +1557,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "kernel-tool"
+version = "0.20.0-dev0"
+dependencies = [
+ "clap",
+ "eyre",
+ "itertools 0.13.0",
+ "kernel-abi-check",
+ "kernels-common",
+ "minijinja",
+ "object",
+ "rustpython-parser",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "walkdir",
+ "zip",
+]
+
+[[package]]
 name = "kernels-common"
-version = "0.19.0-dev1"
+version = "0.20.0-dev0"
 dependencies = [
  "base64",
  "digest",
@@ -1584,7 +1599,7 @@ dependencies = [
 
 [[package]]
 name = "kernels-python"
-version = "0.19.0-dev1"
+version = "0.20.0-dev0"
 dependencies = [
  "eyre",
  "kernels-common",

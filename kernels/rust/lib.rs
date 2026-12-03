@@ -146,15 +146,18 @@ impl PyBackend {
 #[pyclass(name = "BackendInfo", frozen)]
 #[derive(Clone, Debug)]
 struct PyBackendInfo {
-    backend_type: PyBackend,
+    backend_type: Result<Option<PyBackend>, String>,
     archs: Option<Vec<String>>,
 }
 
 impl From<BackendInfo> for PyBackendInfo {
     fn from(backend_info: BackendInfo) -> Self {
         Self {
-            backend_type: backend_info.backend_type.into(),
-            archs: backend_info.archs,
+            backend_type: backend_info
+                .backend()
+                .map(|backend| backend.map(Into::into))
+                .map_err(|err| err.to_string()),
+            archs: backend_info.archs().map(<[String]>::to_vec),
         }
     }
 }
@@ -162,16 +165,20 @@ impl From<BackendInfo> for PyBackendInfo {
 #[pymethods]
 impl PyBackendInfo {
     fn __repr__(&self) -> String {
+        let backend_type = match &self.backend_type {
+            Ok(Some(backend)) => backend.__repr__(),
+            Ok(None) => "None".to_string(),
+            Err(_) => "Unknown".to_string(),
+        };
         format!(
             "BackendInfo(backend_type={}, archs={:?})",
-            self.backend_type.__repr__(),
-            self.archs
+            backend_type, self.archs
         )
     }
 
     #[getter]
-    fn backend_type(&self) -> PyBackend {
-        self.backend_type
+    fn backend_type(&self) -> PyResult<Option<PyBackend>> {
+        self.backend_type.clone().map_err(PyValueError::new_err)
     }
 
     #[getter]
@@ -304,10 +311,19 @@ impl PyProvenance {
 }
 
 /// A kernel version: either a numeric version or a git revision string.
-#[pyclass(name = "KernelVersion", frozen, eq, hash, from_py_object)]
+#[pyclass(
+    name = "KernelVersion",
+    module = "kernels.resolve",
+    frozen,
+    eq,
+    hash,
+    from_py_object
+)]
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum PyKernelVersion {
+    /// A numbered kernel version.
     Version { version: usize },
+    /// A Git branch, tag, or commit.
     Revision { revision: String },
 }
 
@@ -341,8 +357,16 @@ impl PyKernelVersion {
     }
 }
 
-/// A dependency on another kernel.
-#[pyclass(name = "KernelDependency", frozen, eq, hash, from_py_object)]
+/// A dependency on another kernel, identified by a repository ID and a
+/// `KernelVersion`. Its `repo_id` and `version` attributes are read-only.
+#[pyclass(
+    name = "KernelDependency",
+    module = "kernels.resolve",
+    frozen,
+    eq,
+    hash,
+    from_py_object
+)]
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub(crate) struct PyKernelDependency {
     repo_id: String,
@@ -439,7 +463,7 @@ impl PyBuildLayout {
 }
 
 /// Parsed `metadata.json` for a kernel build variant.
-#[pyclass(name = "Metadata", frozen)]
+#[pyclass(name = "Metadata", module = "kernels.metadata", frozen)]
 #[derive(Clone, Debug)]
 struct PyMetadata {
     id: String,

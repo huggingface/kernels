@@ -118,11 +118,20 @@ Benchmark a local kernel checkout (must contain `benchmarks/`):
 kernels benchmark ./my_kernel
 ```
 
+Benchmark a published kernel with local benchmark scripts, e.g. scripts that
+are not on the Hub yet:
+
+```bash
+kernels benchmark kernels-community/activation@v1 --benchmarks ./activation/benchmarks
+```
+
 ## Output
 
 - By default, a table is printed (timings in ms).
 - `--output <file>.jsonl` writes one record per workload as JSON Lines.
 - `--json` prints the same records to stdout.
+- `--push-to-hub <dataset>` pushes the records to a Hub dataset, see
+  [Pushing results to the Hub](#pushing-results-to-the-hub).
 
 ### Result records
 
@@ -203,6 +212,48 @@ power draw differ.
 
 Use `--fail-on-regression` to exit with a non-zero status when any workload got
 slower, which is useful in CI.
+
+## Pushing results to the Hub
+
+Push the results of a run to a Hub dataset, e.g. to collect runs from several
+machines in one place:
+
+```bash
+kernels benchmark kernels-community/activation@v1 --push-to-hub my-org/kernel-benchmarks
+```
+
+Runs saved with `--output` can be pushed later with `benchmark-push`. Runs of a
+local checkout are recorded with its path, use `--record-as` to record them as
+runs of the kernel on the Hub instead:
+
+```bash
+kernels benchmark-push my-org/kernel-benchmarks results/*.jsonl --record-as kernels-community/activation@v1
+```
+
+The dataset is created as a private dataset if it does not exist, pass
+`--public` to create a public one. Pushing requires a token with write access,
+see `hf auth login`.
+
+Every run is stored as a separate file, so runs pushed at the same time from
+different machines do not conflict:
+
+```
+data/<org>--<kernel>/<timestamp>-<device>-<run id>.parquet
+```
+
+`<device>` is the GPU the run used, or the backend (e.g. `cpu`) for runs without
+a GPU. The files are written as Parquet with the same schema for every run, so runs
+from different devices (e.g. with and without device timings) load as a single
+table. In Parquet, `params` and `hardware` are stored as JSON strings. When the
+dataset has no dataset card yet, one is added that configures `data/**/*.parquet`
+as its data files, so that the dataset viewer and `datasets.load_dataset` show
+all runs:
+
+```python
+import pandas as pd
+
+df = pd.read_parquet("hf://datasets/my-org/kernel-benchmarks/data/")
+```
 
 ## Writing Benchmark Scripts
 

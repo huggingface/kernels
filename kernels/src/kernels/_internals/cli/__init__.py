@@ -148,8 +148,39 @@ def main():
         default=None,
         help="Compare against a previous run saved with `--output <file>.jsonl`",
     )
+    benchmark_parser.add_argument(
+        "--benchmarks",
+        type=str,
+        default=None,
+        metavar="DIR",
+        help="Run the benchmark scripts in DIR instead of the ones in the kernel repo",
+    )
+    benchmark_parser.add_argument(
+        "--push-to-hub",
+        type=str,
+        default=None,
+        metavar="DATASET_REPO",
+        help="Push the results to a Hub dataset, created as a private dataset if it does not exist",
+    )
+    _add_push_arguments(benchmark_parser)
     _add_compare_arguments(benchmark_parser)
     benchmark_parser.set_defaults(func=run_benchmark)
+
+    benchmark_push_parser = subparsers.add_parser(
+        "benchmark-push",
+        help="Push benchmark runs saved with `kernels benchmark --output <file>.jsonl` to a Hub dataset",
+    )
+    benchmark_push_parser.add_argument("dataset_repo", type=str, help="Dataset repo ID (e.g., my-org/benchmarks)")
+    benchmark_push_parser.add_argument("files", type=str, nargs="+", help="Results of benchmark runs (.jsonl)")
+    benchmark_push_parser.add_argument(
+        "--record-as",
+        type=str,
+        default=None,
+        metavar="REPO_ID[@REVISION]",
+        help="Record the results as benchmarks of this kernel, e.g. for runs of a local checkout",
+    )
+    _add_push_arguments(benchmark_push_parser)
+    benchmark_push_parser.set_defaults(func=run_benchmark_push)
 
     benchmark_compare_parser = subparsers.add_parser(
         "benchmark-compare",
@@ -254,6 +285,25 @@ def _add_compare_arguments(parser):
     )
 
 
+def _add_push_arguments(parser):
+    parser.add_argument(
+        "--public",
+        action="store_true",
+        help="Create the dataset as a public dataset if it does not exist",
+    )
+
+
+def run_benchmark_push(args):
+    from kernels._internals.cli import benchmark_hub
+
+    benchmark_hub.push_files(
+        args.dataset_repo,
+        args.files,
+        record_as=args.record_as,
+        private=not args.public,
+    )
+
+
 def run_benchmark_compare(args):
     from kernels._internals.cli import benchmark_compare
 
@@ -280,4 +330,7 @@ def run_benchmark(args):
         output=args.output,
         print_json=args.json,
         show_stats=args.show_stats,
+        push_to_hub=args.push_to_hub,
+        public=args.public,
+        benchmarks=args.benchmarks,
     )

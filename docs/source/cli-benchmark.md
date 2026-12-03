@@ -130,13 +130,12 @@ for hardware and billing details.
 kernels benchmark kernels-community/activation@v1 --flavor l4x1
 ```
 
-Pass a space-separated list to `--flavor` to run the same workloads on several
-machines. Include `--json` to make the workload records available in each job's
-logs.
+Repeat `--flavor` to run the same workloads on several hardware flavors.
+Include `--json` to make the workload records available in each job's logs.
 
 ```bash
-kernels benchmark kernels-community/activation@v1 \
-  --flavor l4x1 a10g-small h200 --warmup 20 --iterations 200 --json
+kernels benchmark --flavor l4x1 --flavor a10g-small --flavor h200 \
+  kernels-community/activation@v1 --warmup 20 --iterations 200 --json
 ```
 
 The command prints a URL for each job and exits after submission. The job

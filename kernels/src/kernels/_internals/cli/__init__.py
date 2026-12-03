@@ -131,9 +131,8 @@ def main():
     benchmark_parser.add_argument("--version", type=int, help="Kernel version to benchmark")
     benchmark_parser.add_argument(
         "--flavor",
-        nargs="+",
-        action="extend",
-        help="Submit one Hugging Face Job per hardware flavor (e.g. --flavor l4x1 h200)",
+        action="append",
+        help="Submit a Hugging Face Job on this hardware flavor. Repeat --flavor to select multiple flavors.",
     )
     benchmark_parser.add_argument(
         "--output",

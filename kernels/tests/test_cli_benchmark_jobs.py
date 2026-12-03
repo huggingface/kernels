@@ -33,11 +33,13 @@ def jobs(monkeypatch):
 def test_submit_benchmark_jobs(monkeypatch, jobs, target, worker_args, capsys):
     run_cli(
         monkeypatch,
-        *target,
         "--flavor",
         "l4x1",
+        "--flavor",
         "h200",
+        "--flavor",
         "l4x1",
+        *target,
         "--iterations",
         "20",
         "--warmup",
@@ -88,5 +90,5 @@ def test_submission_failure_preserves_earlier_job_url(monkeypatch, jobs, capsys)
         LocalTokenNotFoundError("login required"),
     ]
     with pytest.raises(SystemExit, match="h200: login required"):
-        run_cli(monkeypatch, "org/kernel@main", "--flavor", "l4x1", "h200")
+        run_cli(monkeypatch, "org/kernel@main", "--flavor", "l4x1", "--flavor", "h200")
     assert "https://example.org/jobs/first" in capsys.readouterr().out

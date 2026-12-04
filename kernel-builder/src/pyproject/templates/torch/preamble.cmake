@@ -48,7 +48,15 @@ set(GPU_LANG "${DETECTED_GPU_LANG}" CACHE STRING "GPU language")
 gpu_lang_to_backend(BACKEND "${GPU_LANG}")
 message(STATUS "Using backend: ${BACKEND}, GPU language: ${GPU_LANG}")
 
+# Unique name for (Torch) ops. This is required so that we can load multiple
+# versions of the same kernel in a Python process and register multiple versions
+# in torch.ops.
 set(OPS_NAME "_{{kernel_name}}_${BACKEND}_{{ kernel_unique_id }}")
+
+# CMake target name that does not depend on the unique kernel id. This is
+# to avoid that the unique ID ends up in object file paths and compile commands,
+# making cached incremental builds hard.
+set(OPS_TARGET "_{{kernel_name}}_${BACKEND}")
 
 append_cmake_prefix_path("torch" "torch.utils.cmake_prefix_path")
 

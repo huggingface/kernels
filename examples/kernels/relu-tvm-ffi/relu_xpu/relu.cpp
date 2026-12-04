@@ -6,10 +6,7 @@
 
 using namespace sycl;
 
-void relu_xpu_impl(float *output, float const *input, int const numel) {
-    // Create SYCL queue directly
-    sycl::queue queue;
-
+void relu_xpu_impl(sycl::queue& queue, float *output, float const *input, int const numel) {
     // Launch SYCL kernel
     queue.parallel_for(range<1>(numel), [=](id<1> idx) {
         auto i = idx[0];
@@ -30,7 +27,10 @@ void relu_xpu(ffi::TensorView out, ffi::TensorView const input) {
     auto numel = input.numel();
 
     if (input.dtype() == dl_float32) {
-        relu_xpu_impl(static_cast<float *>(out.data_ptr()),
+        auto* queue = static_cast<sycl::queue*>(
+            TVMFFIEnvGetStream(input.device().device_type, input.device().device_id));
+        TVM_FFI_CHECK(queue != nullptr, RuntimeError) << "XPU ReLU requires a SYCL queue";
+        relu_xpu_impl(*queue, static_cast<float *>(out.data_ptr()),
                       static_cast<float const *>(input.data_ptr()),
                       numel);
     } else {

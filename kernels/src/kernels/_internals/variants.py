@@ -719,6 +719,14 @@ def _check_variants(
             # If the variant is a Torch or tvm-ffi variant, check that it has the
             # correct version and ABI.
             if isinstance(v.framework, Torch):
+                if torch_version is None:
+                    result.append(
+                        VariantRejected(
+                            variant=v,
+                            reason=f"Torch is not installed in the environment (variant requires Torch {v.framework.version})",
+                        )
+                    )
+                    continue
                 if v.framework.version != torch_version:
                     result.append(
                         VariantRejected(
@@ -736,7 +744,15 @@ def _check_variants(
                     )
                     continue
             elif isinstance(v.framework, TorchStableAbi):
-                if torch_version is None or v.framework.version > torch_version:
+                if torch_version is None:
+                    result.append(
+                        VariantRejected(
+                            variant=v,
+                            reason=f"Torch is not installed in the environment (variant requires Torch stable ABI {v.framework.version})",
+                        )
+                    )
+                    continue
+                if v.framework.version > torch_version:
                     result.append(
                         VariantRejected(
                             variant=v,
@@ -745,6 +761,14 @@ def _check_variants(
                     )
                     continue
             elif isinstance(v.framework, TvmFfi):
+                if tvm_ffi_version is None:
+                    result.append(
+                        VariantRejected(
+                            variant=v,
+                            reason=f"tvm-ffi is not installed in the environment (variant requires tvm-ffi {v.framework.version})",
+                        )
+                    )
+                    continue
                 if v.framework.version != tvm_ffi_version:
                     result.append(
                         VariantRejected(

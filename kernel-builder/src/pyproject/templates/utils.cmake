@@ -139,6 +139,7 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
   foreach (SRC ${SRCS})
     get_source_file_property(include_dirs "${SRC}" INCLUDE_DIRECTORIES)
     get_source_file_property(compile_options "${SRC}" COMPILE_OPTIONS)
+    get_source_file_property(compile_definitions "${SRC}" COMPILE_DEFINITIONS)
     string(REGEX REPLACE "\.cu$" "\.hip" SRC ${SRC})
     string(REGEX REPLACE "cuda" "hip" SRC ${SRC})
 
@@ -153,6 +154,12 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
       set_source_files_properties(
         ${SRC}
         PROPERTIES COMPILE_OPTIONS "${compile_options}")
+    endif()
+
+    if(compile_definitions)
+      set_source_files_properties(
+        ${SRC}
+        PROPERTIES COMPILE_DEFINITIONS "${compile_definitions}")
     endif()
 
     list(APPEND HIP_SRCS "${CMAKE_CURRENT_BINARY_DIR}/${SRC}")
@@ -522,7 +529,7 @@ function (define_gpu_extension_target GPU_MOD_NAME)
   cmake_parse_arguments(PARSE_ARGV 1
     GPU
     "WITH_SOABI"
-    "DESTINATION;LANGUAGE;USE_SABI"
+    "DESTINATION;LANGUAGE;USE_SABI;OUTPUT_NAME"
     "SOURCES;COMPILE_FLAGS;INCLUDE_DIRECTORIES;LIBRARIES")
 
   # Add hipify preprocessing step when building with HIP/ROCm.
@@ -559,8 +566,10 @@ function (define_gpu_extension_target GPU_MOD_NAME)
   target_compile_options(${GPU_MOD_NAME} PRIVATE
     $<$<COMPILE_LANGUAGE:${GPU_LANGUAGE}>:${GPU_COMPILE_FLAGS}>)
 
-  target_compile_definitions(${GPU_MOD_NAME} PRIVATE
-    "-DTORCH_EXTENSION_NAME=${GPU_MOD_NAME}")
+  # Set the output name of the extension, when given.
+  if (GPU_OUTPUT_NAME)
+    set_target_properties(${GPU_MOD_NAME} PROPERTIES OUTPUT_NAME "${GPU_OUTPUT_NAME}")
+  endif()
 
   target_include_directories(${GPU_MOD_NAME} PRIVATE csrc
     ${GPU_INCLUDE_DIRECTORIES})

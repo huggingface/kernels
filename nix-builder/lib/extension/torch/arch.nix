@@ -14,6 +14,7 @@
   cmakeNvccThreadsHook,
   hipccThreadsHook,
   cuda_nvcc,
+  mkCudaCompilerCache,
   generate-symbols-hook,
   get-kernel-check,
   hash-kernel-hook,
@@ -42,6 +43,9 @@
 
 {
   buildConfig,
+
+  # Null disables compiler caching. Otherwise the seed may be null for a cold build.
+  cudaCompilerCache ? null,
 
   # Whether to do ABI checks.
   doAbiCheck ? true,
@@ -132,10 +136,25 @@ let
 
   cpuSupport = buildConfig.cpu or false;
 
-in
+  # CUDA 12.5 introduced CICC_PATH in nvcc.profile. Do not cache mixed
+  # CUDA driver and ptxas toolchains.
+  cacheEnabled =
+    cudaCompilerCache != null
+    && cudaSupport
+    && lib.versionAtLeast cuda_nvcc.version "12.5"
+    && (buildConfig.ptxasVersion or buildConfig.cudaVersion) == buildConfig.cudaVersion
+    && lib.versions.majorMinor cuda_nvcc.version == buildConfig.cudaVersion
+    && stdenv.hostPlatform.isLinux;
+  cache = mkCudaCompilerCache cuda_nvcc;
+  cacheSeed = cudaCompilerCache.seed or null;
 
+in
+assert lib.assertMsg (
+  !cacheEnabled || cacheSeed == null || builtins.hasContext (toString cacheSeed)
+) "A CUDA compiler cache seed must be a Nix store input (e.g. previous.compilerCache)";
 stdenv.mkDerivation (prevAttrs: {
   name = "${kernelName}-torch-ext";
+  outputs = [ "out" ] ++ lib.optional cacheEnabled "compilerCache";
 
   inherit
     buildLayout
@@ -208,8 +227,9 @@ stdenv.mkDerivation (prevAttrs: {
   ]
   ++ lib.optionals cudaSupport [
     cmakeNvccThreadsHook
-    cuda_nvcc
+    (if cacheEnabled then cache.compiler else cuda_nvcc)
   ]
+  ++ lib.optionals cacheEnabled [ cache.hook ]
   ++ lib.optionals rocmSupport [
     hipccThreadsHook
     clr
@@ -270,6 +290,10 @@ stdenv.mkDerivation (prevAttrs: {
   }
   // lib.optionalAttrs cudaSupport {
     CUDAToolkit_ROOT = "${lib.getDev cudaPackages.cuda_nvcc}";
+  }
+  // lib.optionalAttrs cacheEnabled {
+    cudaCompilerCacheSalt = "${variant}-${cache.salt}-${torch}";
+    cudaCompilerCacheSeed = if cacheSeed == null then "" else toString cacheSeed;
   }
   // lib.optionalAttrs xpuSupport {
     MKLROOT = oneapi-torch-dev;

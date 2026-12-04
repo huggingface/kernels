@@ -32,6 +32,43 @@
         mkCiBuild
         ;
 
+      # Check cache reuse and architecture intersection on both CUDA versions.
+      mkCachedRelu = name: cuda: {
+        inherit name;
+        path = ./relu-archs-subset;
+        cudaCompilerCache = { };
+        drv =
+          sys: out:
+          let
+            variant = "torch${torchVersion}-${cuda}-${sys}";
+            cold = out.packages.${sys}.redistributable.${variant};
+            warm =
+              (kernel-builder.lib.genKernelFlakeOutputs {
+                path = ./relu-archs-subset;
+                self = self // {
+                  shortRev = "cachewarm";
+                };
+                cudaCompilerCache.${variant} = cold.compilerCache;
+              }).packages.${sys}.redistributable.${variant};
+          in
+          warm.overrideAttrs (old: {
+            # The three architectures produce six device stages and one
+            # frontend stage. All must hit across the revision change.
+            postBuild = ''
+              sccache --show-stats --stats-format json | ${nixpkgs.legacyPackages.${sys}.jq}/bin/jq -e '
+                (.stats.cache_hits.counts | [ .[] ] | add // 0) == 7 and
+                (.stats.cache_misses.counts | [ .[] ] | add // 0) == 0
+              '
+            ''
+            + (old.postBuild or "");
+          });
+        checkCudaCapabilities = [
+          "7.5"
+          "8.0"
+          "9.0"
+        ];
+      };
+
       # All test kernels to build in CI.
       ciKernels = [
         {
@@ -39,17 +76,8 @@
           path = ./cpp20-symbols;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-cpu-${sys}"};
         }
-        {
-          # Check arch intersection. 5.0 is dropped because it is not supported.
-          name = "relu-archs-subset";
-          path = ./relu-archs-subset;
-          drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${cudaVersion}-${sys}"};
-          checkCudaCapabilities = [
-            "7.5"
-            "8.0"
-            "9.0"
-          ];
-        }
+        (mkCachedRelu "relu-archs-subset" cudaVersion)
+        (mkCachedRelu "relu-archs-subset-cu13" cuda13Version)
         {
           name = "relu-zip-kernel";
           path = ./relu-zip;

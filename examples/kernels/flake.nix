@@ -3,12 +3,17 @@
 
   inputs = {
     kernel-builder.url = "path:../..";
+    compiler-cache-seed = {
+      follows = "";
+      flake = false;
+    };
   };
 
   outputs =
     {
       self,
       kernel-builder,
+      compiler-cache-seed,
     }:
     let
       inherit (kernel-builder.inputs) flake-utils nixpkgs;
@@ -30,7 +35,7 @@
         ;
 
       # All example kernels to build in CI.
-      ciKernels = [
+      ciKernels = system: [
         # This test should check the capabilities of the oldest supported CUDA.
         {
           name = "relu-kernel";
@@ -54,6 +59,8 @@
         {
           name = "relu-kernel-cu13";
           path = ./relu;
+          cudaCompilerCache."torch${torchVersion}-${cuda13Version}-${system}" =
+            if compiler-cache-seed ? outputs then null else compiler-cache-seed.outPath;
           drv =
             sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${cuda13Version}-${sys}"};
           checkCudaCapabilities = [
@@ -324,7 +331,6 @@
         }
       ];
 
-      ciKernelOutputs = mkKernelOutputs' ciKernels;
       ciRocmKernelOutputs = mkKernelOutputs' ciRocmKernels;
       ciXpuKernelOutputs = mkKernelOutputs' ciXpuKernels;
       ciTpuKernelOutputs = mkKernelOutputs' ciTpuKernels;
@@ -338,12 +344,17 @@
 
         mkCiBuild' = mkCiBuild pkgs system;
 
+        ciKernelOutputs = mkKernelOutputs' (ciKernels system);
         ci-build-cuda = mkCiBuild' "ci-kernels-cuda" ciKernelOutputs;
         ci-build-rocm = mkCiBuild' "ci-kernels-rocm" ciRocmKernelOutputs;
         ci-build-xpu = mkCiBuild' "ci-kernels-xpu" ciXpuKernelOutputs;
         ci-build-tpu = mkCiBuild' "ci-kernels-tpu" ciTpuKernelOutputs;
         ci-build-metal = mkCiBuild' "ci-kernels-metal" ciMetalKernelOutputs;
         ci-build-cpu = mkCiBuild' "ci-kernels-cpu" ciCpuKernelOutputs;
+
+        reluKernel = pkgs.lib.findFirst (
+          kernel: kernel.name == "relu-kernel-cu13"
+        ) (throw "ReLU example is missing from CI kernels") ciKernelOutputs;
       in
       {
         packages = {
@@ -356,6 +367,9 @@
             ci-build-cpu
             ;
           default = ci-build-cuda;
+        }
+        // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          reluCompilerCache = (reluKernel.drv system reluKernel.outputs).compilerCache;
         };
       }
     );

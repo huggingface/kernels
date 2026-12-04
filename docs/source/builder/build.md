@@ -274,3 +274,27 @@ because there is no GPU available in the build sandbox.
 Generating a kernel's public API symbols (`symbols.json`) also requires
 importing the kernel. So, when the `get_kernel` check is disabled, the build
 variants will not contain a `symbols.json` file.
+
+## Reusing CUDA compilation in CI (experimental)
+
+Set `cudaCompilerCache = { };` in the arguments to
+`kernel-builder.lib.genKernelFlakeOutputs` to produce a `compilerCache` output
+alongside each supported redistributable variant. This enables the cache for
+Torch CUDA builds on Linux with CUDA 12.5 or newer and a matching ptxas version;
+other builds are unchanged.
+The default, `cudaCompilerCache = null`, disables caching.
+
+On a subsequent build, supply the previous variant's cache output, for example
+`cudaCompilerCache."torch213-cu126-x86_64-linux" = previous.compilerCache;`
+where `previous` is the corresponding earlier build derivation. The cache is
+copied into the writable build output, never modified in the Nix store.
+CI can distribute this output using its existing trusted Nix binary cache.
+Use a Nix store input, rather than a plain string containing a store path.
+The ReLU example takes its seed from a non-flake input, which CI can supply
+with `--override-input compiler-cache-seed path:/nix/store/…-compilerCache`
+without impure evaluation.
+
+NVCC still runs preprocessing, host compilation, and linking normally. Only
+recognized CUDA frontend and device compilation stages use sccache; unsupported
+stage invocations run uncached. No kernel sources need to be partitioned or
+changed. Cache seeds must come from trusted builds, just like binary substitutes.

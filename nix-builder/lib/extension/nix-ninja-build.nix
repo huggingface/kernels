@@ -1,12 +1,16 @@
 # Build a CMake target incrementally with nix-ninja (experimental).
 #
-# This is derived from `mkCMakePackage` of nix-ninja. The differences are:
+# This is derived from `mkCMakePackage`:
 #
-# - It uses the stdenv that we pass (rather than the default stdenv), so that
-#   the compiler and libc are the same as in our other builds.
+# https://github.com/jdmanring/nix-ninja/blob/main/modules/flake/pkgs/mkCMakePackage/default.nix
+#
+# - It uses a stdenv that we pass, so that we can use our manylinux
+#   environment.
 # - `cmakeFlags` are merged with the flags that make CMake use nix-ninja.
-# - Fixup is disabled. The output of this derivation is a placeholder, the
-#   actual build outputs are produced by derivations that nix-ninja creates.
+# - Fixup is disabled, since the output of this derivation is a placeholder.
+#   The real build outputs are produced by the derivations that nix-ninja
+#   creates.
+#
 #
 # The result is a derivation with a `target` attribute. This is a handle for
 # the file (`target`) that nix-ninja builds. nix-ninja creates a derivation per

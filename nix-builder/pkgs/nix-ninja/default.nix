@@ -16,16 +16,16 @@
 # When updating `rev`, update `hash` and `cargoHash` as well.
 rustPlatform.buildRustPackage {
   pname = "nix-ninja";
-  version = "0.3.105";
+  version = "0.1.0";
 
   src = fetchFromGitHub {
     owner = "danieldk";
     repo = "nix-ninja";
-    rev = "b26eb3abe32462d3896942b13d0a286142a8d26f";
-    hash = "sha256-jsf+kuNbzEgcN9oiC9D3/+Ji9tcb/ciQUQ+Qzg/8kMc=";
+    rev = "fc820b04ee486592f91d5d03c00069719496998a";
+    hash = "sha256-HuocOMSl/U4QRf2oEGzwLAtONOq3zxCgk45GbqHT7cY=";
   };
 
-  cargoHash = "sha256-ovk1CdxpIFC11fgiJ/Pr2xD71EX8D7LM+gdpYCFroK4=";
+  cargoHash = "sha256-L2yWUy07hoyjmQcD9IyXkA1CJ3j4QFNAeWHr97yLC9U=";
 
   cargoBuildFlags = [
     "-p"
@@ -41,7 +41,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Ninja-compatible build tool that creates a Nix derivation per translation unit";
-    homepage = "https://github.com/jdmanring/nix-ninja";
+    homepage = "https://github.com/pdtpartners/nix-ninja";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;
   };

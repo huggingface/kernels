@@ -46,6 +46,8 @@ final: prev:
   # Make the source for a package from our cargo workspace.
   mkKernelsRustSrc = final.callPackage ./pkgs/mk-kernels-rust-src { };
 
+  nix-ninja = final.callPackage ./pkgs/nix-ninja { };
+
   nvtx = final.callPackage ./pkgs/nvtx { };
 
   metal-cpp = final.callPackage ./pkgs/metal-cpp { };

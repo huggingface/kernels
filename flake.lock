@@ -33,6 +33,17 @@
         "type": "github"
       }
     },
+    "nix-ninja-switch": {
+      "locked": {
+        "path": "./nix-builder/flags/off",
+        "type": "path"
+      },
+      "original": {
+        "path": "./nix-builder/flags/off",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796023865,
@@ -53,6 +64,7 @@
       "inputs": {
         "flake-compat": "flake-compat",
         "flake-utils": "flake-utils",
+        "nix-ninja-switch": "nix-ninja-switch",
         "nixpkgs": "nixpkgs",
         "rust-overlay": "rust-overlay"
       }

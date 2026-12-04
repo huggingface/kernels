@@ -15,8 +15,7 @@ def relu(x, out) -> tvm_ffi.Tensor:
     elif device.type == "rocm":
         ops.relu_rocm(out_t, x_t)
     elif device.type == "oneapi":
-        # Pass the producer tensors so TVM-FFI can also obtain their SYCL queue.
-        ops.relu_xpu(out, x)
+        ops.relu_xpu(out_t, x_t)
     elif device.type == "x_tpu":
         ops.relu_x_tpu(out_t, x)
     else:

@@ -39,9 +39,43 @@ jobs:
           USER: runner
       - name: Nix info
         run: nix-shell -p nix-info --run "nix-info -m"
-      # For now we only test that there are no regressions in building XPU
-      # kernels. Also run tests once we have a XPU runner.
       - name: Build all XPU example kernels
         run: nix build -L ./examples/kernels#ci-build-xpu
       - name: Build all XPU kernel builder test kernels
-        run: nix build -L ./nix-builder/tests/kernels#ci-build-xpu
+        run: nix build -L ./nix-builder/tests/kernels#ci-build-xpu --no-link
+
+      - name: Copy kernel artifacts
+        run: cp -rL result/* .
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-kernels-xpu
+          path: |
+            cutlass-gemm-kernel
+            relu-kernel
+            relu-triton-kernel
+            relu-tvm-ffi-kernel
+          if-no-files-found: error
+
+  test:
+    permissions:
+      contents: read
+    name: Test XPU kernels
+    needs: build
+    runs-on:
+      group: hfc-intel-b60-1gpu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download kernel artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-kernels-xpu
+          path: .
+
+      - name: Build Docker image
+        run: docker build -t kernel-builder-xpu -f nix-builder/tests/docker/Dockerfile.test-kernel-xpu .
+
+      - name: Run tests
+        run: docker run --rm --device=/dev/dri kernel-builder-xpu

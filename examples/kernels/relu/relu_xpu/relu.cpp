@@ -1,11 +1,11 @@
+#include <c10/xpu/XPUStream.h>
 #include <sycl/sycl.hpp>
 #include <torch/torch.h>
 
 using namespace sycl;
 
 void relu_xpu_impl(torch::Tensor& output, const torch::Tensor& input) {
-    // Create SYCL queue directly
-    sycl::queue queue;
+    auto& queue = c10::xpu::getCurrentXPUStream(input.get_device()).queue();
 
     auto input_ptr = input.data_ptr<float>();
     auto output_ptr = output.data_ptr<float>();

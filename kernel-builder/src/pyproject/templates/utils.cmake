@@ -173,11 +173,44 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
     message(FATAL_ERROR "No Python executable found. Set Python3_EXECUTABLE or Python_EXECUTABLE.")
   endif()
 
+  #
+  # hipify converts the headers that the sources include. A header that
+  # needs changes is written to a new file, named by the same rules as
+  # `get_hip_file_path` in torch's hipify. Both the headers (inputs) and the
+  # hipified headers (outputs) have to be known to the build system for
+  # builds that run each command in isolation. Headers that do not change
+  # through hipify are not written.
+  #
+  set(HDRS ${CXX_SRCS})
+  list(FILTER HDRS INCLUDE REGEX "\\.(h|hh|hpp|hxx|cuh)$")
+  set(HIP_HDRS)
+  foreach (HDR ${HDRS})
+    get_filename_component(HDR_DIR "${HDR}" DIRECTORY)
+    get_filename_component(HDR_ROOT "${HDR}" NAME_WLE)
+    get_filename_component(HDR_EXT "${HDR}" LAST_EXT)
+    set(HIP_DIR "${HDR_DIR}")
+    string(REPLACE "cuda" "hip" HIP_DIR "${HIP_DIR}")
+    string(REPLACE "CUDA" "HIP" HIP_DIR "${HIP_DIR}")
+    string(REPLACE "THC" "THH" HIP_DIR "${HIP_DIR}")
+    set(HIP_ROOT "${HDR_ROOT}")
+    string(REPLACE "cuda" "hip" HIP_ROOT "${HIP_ROOT}")
+    string(REPLACE "CUDA" "HIP" HIP_ROOT "${HIP_ROOT}")
+    string(REPLACE "THC" "THH" HIP_ROOT "${HIP_ROOT}")
+    if(HIP_DIR STREQUAL HDR_DIR AND HIP_ROOT STREQUAL HDR_ROOT)
+      set(HIP_ROOT "${HIP_ROOT}_hip")
+    endif()
+    if(HIP_DIR)
+      list(APPEND HIP_HDRS "${CMAKE_CURRENT_BINARY_DIR}/${HIP_DIR}/${HIP_ROOT}${HDR_EXT}")
+    else()
+      list(APPEND HIP_HDRS "${CMAKE_CURRENT_BINARY_DIR}/${HIP_ROOT}${HDR_EXT}")
+    endif()
+  endforeach()
+
   add_custom_target(
     hipify${NAME}
     COMMAND "${_PYTHON_EXECUTABLE}" ${CMAKE_SOURCE_DIR}/cmake/hipify.py -p ${CMAKE_SOURCE_DIR} -o ${CMAKE_CURRENT_BINARY_DIR} ${SRCS}
-    DEPENDS ${CMAKE_SOURCE_DIR}/cmake/hipify.py ${SRCS}
-    BYPRODUCTS ${HIP_SRCS}
+    DEPENDS ${CMAKE_SOURCE_DIR}/cmake/hipify.py ${SRCS} ${HDRS}
+    BYPRODUCTS ${HIP_SRCS} ${HIP_HDRS}
     COMMENT "Running hipify on ${NAME} extension source files.")
 
   # Swap out original extension sources with hipified sources.

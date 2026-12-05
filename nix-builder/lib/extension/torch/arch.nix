@@ -186,20 +186,45 @@ stdenv.mkDerivation (
   prevAttrs:
   let
     # Stage one of a nix-ninja build: compile the extension library.
-    nixNinjaBuild = mkNixNinjaBuild {
-      name = "${kernelName}-torch-ext-nix-ninja";
-      inherit (prevAttrs)
-        src
-        buildInputs
-        cmakeFlags
-        env
-        hipccThreads
-        nvccThreads
-        ;
-      nativeBuildInputs = backendBuildTools;
-      target = libraryFile;
-      dontSetupCUDAToolkitCompilers = true;
-    };
+    nixNinjaBuild = mkNixNinjaBuild (
+      {
+        name = "${kernelName}-torch-ext-nix-ninja";
+        inherit (prevAttrs)
+          src
+          buildInputs
+          cmakeFlags
+          env
+          hipccThreads
+          nvccThreads
+          ;
+        nativeBuildInputs = backendBuildTools;
+        target = libraryFile;
+        dontSetupCUDAToolkitCompilers = true;
+      }
+      // lib.optionalAttrs (cudaSupport || rocmSupport) {
+        # Upper bound of the number of compiler threads.
+        NIX_NINJA_THREADS_MAX = toString (
+          if cudaSupport then prevAttrs.nvccThreads else prevAttrs.hipccThreads
+        );
+        passthroughEnv = [ "NIX_NINJA_THREADS_MAX" ];
+        taskPrelude = ''
+          threads="$NIX_NINJA_THREADS_MAX"
+          if [ "''${NIX_BUILD_CORES:-0}" -gt 0 ] && [ "$NIX_BUILD_CORES" -lt "$threads" ]; then
+            threads="$NIX_BUILD_CORES"
+          fi
+        ''
+        + (
+          if cudaSupport then
+            ''
+              export NVCC_APPEND_FLAGS="--threads=$threads"
+            ''
+          else
+            ''
+              export HIPCC_THREADS="$threads"
+            ''
+        );
+      }
+    );
   in
   {
     name = "${kernelName}-torch-ext";

@@ -49,6 +49,16 @@
 
   nativeBuildInputs ? [ ],
   cmakeFlags ? [ ],
+
+  # Shell script that is sourced in every task right before running the main
+  # task command. Here we can compute things that must not become part of the
+  # task derivation (such as the number of compiler threads), to avoid
+  # unneccessary cache invalidation.
+  taskPrelude ? null,
+
+  # Names of environment variables of this build that are passed on to the
+  # tasks, so that the prelude and the tools can use them.
+  passthroughEnv ? [ ],
   ...
 }@args:
 
@@ -69,7 +79,20 @@ let
   '';
 
   ninjaDrv = stdenv.mkDerivation (
-    builtins.removeAttrs args [ "target" ]
+    builtins.removeAttrs args [
+      "target"
+      "taskPrelude"
+      "passthroughEnv"
+    ]
+    // (
+      if taskPrelude == null then
+        { }
+      else
+        { NIX_NINJA_TASK_PRELUDE = "${writeShellScript "nix-ninja-task-prelude" taskPrelude}"; }
+    )
+    // {
+      NIX_NINJA_PASSTHROUGH_ENV = builtins.concatStringsSep " " passthroughEnv;
+    }
     // {
       name = "${name}.drv";
 

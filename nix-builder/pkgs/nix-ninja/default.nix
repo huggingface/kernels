@@ -21,8 +21,8 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "danieldk";
     repo = "nix-ninja";
-    rev = "775a8214f16aecf36387669c58428c44504d0120";
-    hash = "sha256-FQaPWKI5OF8fv1mDl8kKQkNLy0sVwoOCyONQ7anl0uo=";
+    rev = "c5957ce9fb15f40cb0daa0c52a2a69b80649ad9c";
+    hash = "sha256-6KemMhFjbbKdG/e3tRQddPdyt7flmxM9sPnXzDSfI1E=";
   };
 
   cargoHash = "sha256-L2yWUy07hoyjmQcD9IyXkA1CJ3j4QFNAeWHr97yLC9U=";

@@ -53,7 +53,7 @@
   # Shell script that is sourced in every task right before running the main
   # task command. Here we can compute things that must not become part of the
   # task derivation (such as the number of compiler threads), to avoid
-  # unneccessary cache invalidation.
+  # unnecessary cache invalidation.
   taskPrelude ? null,
 
   # Names of environment variables of this build that are passed on to the

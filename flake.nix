@@ -16,12 +16,6 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Switch for building kernels incrementally with nix-ninja (experimental).
-    # The default has no inputs. Override it to enable nix-ninja:
-    #
-    #   --override-input kernel-builder/nix-ninja-switch <url of nix-builder/flags/on>
-    nix-ninja-switch.url = "path:./nix-builder/flags/off";
   };
 
   outputs =
@@ -31,7 +25,6 @@
       flake-utils,
       nixpkgs,
       rust-overlay,
-      nix-ninja-switch,
     }:
     let
       # Git provenance (`{ commit, dirty }` or `null`) of the `kernels`
@@ -124,7 +117,7 @@
             # Build a kernel incrementally with nix-ninja. Requires Nix >= 2.36
             # with the `ca-derivations`, `dynamic-derivations`, and `recursive-nix`
             # experimental features.
-            useNixNinja ? nix-ninja-switch.enable,
+            useNixNinja ? false,
           }:
           let
             buildSetsPerSystem = mkBuildSetsPerSystem overlays torchVersions;

@@ -1,9 +1,9 @@
 {
   description = "Switch for nix-ninja builds (disabled)";
 
-  # This flake is the default value of the `nix-ninja-switch` input of the
-  # kernels flake. Override the input with `../on` to build with nix-ninja, see
-  # the comment there.
+  # The disabled counterpart of `../on`. The switch input of a kernel flake
+  # points at this flake to build without nix-ninja, see
+  # `examples/kernels/relu/flake.nix`.
   outputs = _: {
     enable = false;
   };

@@ -75,6 +75,7 @@
 #include "cutlass/util/packed_stride.hpp"
 #include "cutlass/util/reference/device/gemm_complex.h"
 #include "cutlass/util/reference/device/tensor_compare.h"
+#include <c10/xpu/XPUStream.h>
 #include <torch/all.h>
 using namespace cute;
 
@@ -164,11 +165,8 @@ void cutlass_gemm(torch::Tensor &out, torch::Tensor const &A, torch::Tensor cons
   cutlass::device_memory::allocation<uint8_t> workspace(workspace_size);
 
   TORCH_CHECK(gemm_op.can_implement(arguments) == cutlass::Status::kSuccess, "Invalid GEMM problem size or configuration");
-  CUTLASS_CHECK(gemm_op.initialize(arguments, workspace.get()));
-  CUTLASS_CHECK(gemm_op.run());
-#if defined(OLD_API)
-  syclcompat::wait();
-#else
-  compat::wait();
-#endif
+  auto& queue = c10::xpu::getCurrentXPUStream(A.get_device()).queue();
+  CUTLASS_CHECK(gemm_op.initialize(arguments, workspace.get(), &queue));
+  CUTLASS_CHECK(gemm_op.run(&queue));
+  queue.wait_and_throw();
 }

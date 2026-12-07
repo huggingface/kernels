@@ -123,6 +123,6 @@ compile units inside the Ninja build graph and then build them separately.
 Incremental builds significantly change how the build is done. Non-incremental
 builds use a single derivation to build a kernel. If something changes inside
 the kernel tree, the derivation hash changes, and the whole kernel is rebuilt.
-In incremental builds, the compilation of each individual has a separate output
-that can be cached. So, when a kernel's tree is modified, only those units
-affected by the change are rebuilt.
+In incremental builds, the compilation of each individual compilation unit has a
+separate output that can be cached. So, when a kernel's tree is modified, only
+those units affected by the change are rebuilt.

@@ -67,8 +67,9 @@ jobs:
     # file pins the pod's GPU via ROCR_VISIBLE_DEVICES/HIP_VISIBLE_DEVICES.
     runs-on:
       group: hfc-amd-mi300-1gpu
+    # Test on EL8, the oldest glibc we target.
     container:
-      image: ubuntu:24.04
+      image: redhat/ubi8
       options: >-
         --device /dev/kfd
         --device /dev/dri
@@ -88,12 +89,11 @@ jobs:
         shell: bash
         run: |
           # Triton compiles its launcher at test time.
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl git gcc g++ libc6-dev python3 python3-dev python3-venv
+          dnf install -y --allowerasing ca-certificates curl git gcc gcc-c++ make python3.12 python3.12-devel
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           export PATH="$HOME/.cargo/bin:$PATH"
 
-          python3 -m venv "$RUNNER_TEMP/rocm-venv"
+          python3.12 -m venv "$RUNNER_TEMP/rocm-venv"
           source "$RUNNER_TEMP/rocm-venv/bin/activate"
           python -m pip install --no-cache-dir --upgrade pip
           # Match torchVersion and rocmVersion in nix-builder/tests/ci-kernels.nix.

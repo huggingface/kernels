@@ -40,6 +40,13 @@
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-cpu-${sys}"};
         }
         {
+          # Several compilation units that share a header. This kernel is also
+          # used to test incremental builds.
+          name = "incremental-units";
+          path = ./incremental-units;
+          drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${cudaVersion}-${sys}"};
+        }
+        {
           # Check arch intersection. 5.0 is dropped because it is not supported.
           name = "relu-archs-subset";
           path = ./relu-archs-subset;
@@ -155,6 +162,13 @@
           path = ./relu-compiler-flags;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${rocmVersion}-${sys}"};
         }
+        {
+          # Several compilation units that share a header. The header has to
+          # be converted by hipify.
+          name = "incremental-units";
+          path = ./incremental-units;
+          drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${rocmVersion}-${sys}"};
+        }
       ];
 
       # XPU kernels to build in CI.
@@ -188,6 +202,11 @@
 
       # CPU kernels to build in CI.
       ciCpuKernels = [
+        {
+          name = "incremental-units-cpu";
+          path = ./incremental-units;
+          drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-cpu-${sys}"};
+        }
         {
           name = "relu-zip-kernel-cpu";
           path = ./relu-zip;

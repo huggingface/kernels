@@ -121,25 +121,38 @@
           }:
           let
             buildSetsPerSystem = mkBuildSetsPerSystem overlays torchVersions;
+            outputsFor =
+              useNixNinja:
+              flake-utils.lib.eachSystem systems (
+                system:
+                nixpkgs.legacyPackages.${system}.callPackage
+                  ./nix-builder/lib/flake-outputs/gen-kernel-flake-outputs.nix
+                  {
+                    inherit
+                      path
+                      rev
+                      self
+                      builderProvenance
+                      doGetKernelCheck
+                      pythonCheckInputs
+                      pythonNativeCheckInputs
+                      ;
+                    build = buildPerSystem.${system}.override { inherit useNixNinja; };
+                    buildSets = buildSetsPerSystem.${system} or [ ];
+                  }
+              );
+            regular = outputsFor useNixNinja;
+            incremental = outputsFor true;
           in
-          flake-utils.lib.eachSystem systems (
-            system:
-            nixpkgs.legacyPackages.${system}.callPackage
-              ./nix-builder/lib/flake-outputs/gen-kernel-flake-outputs.nix
-              {
-                inherit
-                  path
-                  rev
-                  self
-                  builderProvenance
-                  doGetKernelCheck
-                  pythonCheckInputs
-                  pythonNativeCheckInputs
-                  ;
-                build = buildPerSystem.${system}.override { inherit useNixNinja; };
-                buildSets = buildSetsPerSystem.${system} or [ ];
-              }
-          );
+          regular
+          // {
+            packages = nixpkgs.lib.mapAttrs (
+              system: packages: packages // { incremental = incremental.packages.${system}; }
+            ) regular.packages;
+            devShells = nixpkgs.lib.mapAttrs (
+              system: devShells: devShells // { incremental = incremental.devShells.${system}; }
+            ) regular.devShells;
+          };
 
         # Generate flake outputs for an SDK (for all supported systems).
         genSdkFlakeOutputs =

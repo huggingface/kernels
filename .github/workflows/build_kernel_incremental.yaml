@@ -1,0 +1,71 @@
+name: "Build kernel incrementally (experimental)"
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened] # trigger on PRs
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+concurrency:
+  group:
+    ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    name: Build kernel incrementally (${{ matrix.variant }})
+    runs-on:
+      group: aws-highmemory-32-plus-nix
+    strategy:
+      fail-fast: false
+      matrix:
+        # One variant for each backend that supports incremental builds.
+        variant:
+          - torch212-cpu-x86_64-linux
+          - torch212-cu130-x86_64-linux
+          - torch212-rocm72-x86_64-linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Incremental builds require Nix >= 2.36, also for the daemon. Determinate
+      # Nix does not provide this version yet, so use the upstream installer.
+      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+        with:
+          installer-version: 2.36.0
+          extra-conf: |
+            experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix
+            max-jobs = 4
+            cores = 12
+            sandbox-fallback = false
+      - uses: cachix/cachix-action@1eb2ef646ac0255473d23a5907ad7b04ce94065c # v17
+        with:
+          name: huggingface
+          authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+        env:
+          USER: runner
+      - name: Nix info
+        run: |
+          nix --version
+          nix config show experimental-features
+      - name: Check the Nix version
+        run: nix --version | grep -F "nix (Nix) 2.36."
+      - name: Build ReLU incrementally
+        shell: bash
+        working-directory: examples/kernels/relu
+        run: |
+          nix build -L --no-link ".#incremental.redistributable.${{ matrix.variant }}" 2>&1 | tee "$RUNNER_TEMP/relu.log"
+          # Make sure that nix-ninja was used. Otherwise this step would also
+          # succeed when incremental builds are silently not used.
+          grep -q "nix-ninja-task: Linking" "$RUNNER_TEMP/relu.log"
+      # Check that changes only rebuild the compilation units that are affected.
+      - name: Test incremental rebuilds
+        run:
+          nix-builder/tests/incremental/check-incremental-units.sh ${{
+          matrix.variant }}

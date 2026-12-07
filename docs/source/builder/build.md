@@ -291,39 +291,25 @@ Incremental builds are currently only supported for Torch CUDA, ROCm, and CPU
 kernels.
 
 Since incremental builds require a very recent version of Nix and the
-aforementioned experimental features, we recommend disabling incremental builds
-by default and providing a flake input to enable them:
-
-```nix
-{
-  description = "Kernel flake with support for incremental builds";
-
-  inputs = {
-    kernel-builder.url = "github:huggingface/kernels";
-    use-nix-ninja.url = "github:huggingface/kernels?dir=nix-builder/flags/off";
-  };
-
-  outputs =
-    {
-      self,
-      kernel-builder,
-      use-nix-ninja,
-    }:
-    kernel-builder.lib.genKernelFlakeOutputs {
-      inherit self;
-      path = ./.;
-      useNixNinja = use-nix-ninja.enable;
-    };
-}
-```
-
-The kernel can then be built incrementally with:
+aforementioned experimental features, they are not used by default. Instead,
+every kernel flake provides an `incremental` attribute. This attribute exposes
+all flake outputs again, but then with incremental builds enabled. So, to build
+a kernel incrementally, add `incremental.` as a prefix to the output that you
+want to build:
 
 ```bash
-$ nix build \
-    --override-input use-nix-ninja \
-    "github:huggingface/kernels?dir=nix-builder/flags/on" \
-    .#redistributable.torch210-cpu-x86_64-linux
+$ nix build .#incremental.redistributable.torch210-cpu-x86_64-linux
+```
+
+If you want the default outputs of a kernel to be built incrementally, set the
+`useNixNinja` option of `genKernelFlakeOutputs`:
+
+```nix
+kernel-builder.lib.genKernelFlakeOutputs {
+  inherit self;
+  path = ./.;
+  useNixNinja = true;
+};
 ```
 
 When building incrementally, it is important to take into account the changed

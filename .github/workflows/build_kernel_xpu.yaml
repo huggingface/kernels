@@ -84,7 +84,8 @@ jobs:
       - name: Install test dependencies
         shell: bash
         run: |
-          dnf install -y --allowerasing gcc gcc-c++ make ca-certificates curl git pkgconf-pkg-config openssl-devel
+          # Triton compiles its XPU driver helper against the Level Zero headers.
+          dnf install -y --allowerasing gcc gcc-c++ make ca-certificates curl git pkgconf-pkg-config openssl-devel level-zero-devel
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           export PATH="$HOME/.cargo/bin:$PATH"
 

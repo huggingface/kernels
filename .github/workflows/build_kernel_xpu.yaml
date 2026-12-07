@@ -67,8 +67,8 @@ jobs:
       group: hfc-intel-b60-1gpu
     # Unlike other workflows, we cannot be building a docker
     # container here because of infra restrictions. So, a pre-built
-    # container is used. The container is chosen to match a slighly
-    # system.
+    # container is used. The container is chosen to use the oldest
+    # available XPU EL/UBI image.
     container:
       image: intel/pytorch:xpu-2.14.0-ubi9
       options: --device=/dev/dri

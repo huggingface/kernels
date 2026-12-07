@@ -90,6 +90,8 @@ jobs:
 
           python -m venv "$RUNNER_TEMP/xpu-venv"
           source "$RUNNER_TEMP/xpu-venv/bin/activate"
+          # UBI 9's bundled pip rejects the typing_extensions wheel on the XPU index.
+          python -m pip install --no-cache-dir --upgrade pip
           # Match torchVersion in nix-builder/tests/ci-kernels.nix.
           python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/xpu "torch==2.13.0+xpu"
           python -m pip install --no-cache-dir "apache-tvm-ffi~=0.1.9" numpy pytest ./kernels

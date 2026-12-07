@@ -65,6 +65,9 @@ jobs:
     needs: build
     runs-on:
       group: hfc-intel-b60-1gpu
+    container:
+      image: intel/pytorch:xpu-2.14.0-ubi9
+      options: --device=/dev/dri
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -74,8 +77,19 @@ jobs:
           name: built-kernels-xpu
           path: .
 
-      - name: Build Docker image
-        run: docker build -t kernel-builder-xpu -f nix-builder/tests/docker/Dockerfile.test-kernel-xpu .
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          dnf install -y --allowerasing gcc gcc-c++ make ca-certificates curl git pkgconf-pkg-config openssl-devel
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          export PATH="$HOME/.cargo/bin:$PATH"
+
+          python -m venv "$RUNNER_TEMP/xpu-venv"
+          source "$RUNNER_TEMP/xpu-venv/bin/activate"
+          # Match torchVersion in nix-builder/tests/ci-kernels.nix.
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/xpu "torch==2.13.0+xpu"
+          python -m pip install --no-cache-dir "apache-tvm-ffi~=0.1.9" numpy pytest ./kernels
+          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
 
       - name: Run tests
-        run: docker run --rm --device=/dev/dri kernel-builder-xpu
+        run: bash nix-builder/tests/run-tests-xpu.sh

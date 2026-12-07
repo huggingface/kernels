@@ -12,5 +12,5 @@ PY
 # Run each suite separately because several contain a test_relu module.
 for kernel in cutlass-gemm relu relu-triton relu-tvm-ffi; do
   LOCAL_KERNELS="kernels-test/$kernel=$kernel-kernel" \
-    python -m pytest -v -m kernels_ci "tests/$kernel"
+    python -m pytest -v -m kernels_ci "examples/kernels/$kernel/tests"
 done

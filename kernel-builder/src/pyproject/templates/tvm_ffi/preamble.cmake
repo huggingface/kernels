@@ -172,7 +172,7 @@ elseif(GPU_LANG STREQUAL "SYCL")
   # These variables are the single source of truth: a dependency may change them
   # and call xpu_compose_sycl_flags() again to rebuild the flags.
   set(SYCL_OFFLOAD_TARGETS "spir64_gen,spir64")
-  set(SYCL_AOT_DEVICES "pvc,xe-lpg,ats-m150")
+  set(SYCL_AOT_DEVICES "pvc,xe-lpg,ats-m150,bmg-g21")
   set(SYCL_AOT_BACKEND_OPTIONS " -cl-intel-enable-auto-large-GRF-mode -cl-poison-unsupported-fp64-kernels -cl-intel-greater-than-4GB-buffer-required")
   set(SYCL_SPIRV_EXT "")
 

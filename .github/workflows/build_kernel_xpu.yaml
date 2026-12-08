@@ -39,9 +39,64 @@ jobs:
           USER: runner
       - name: Nix info
         run: nix-shell -p nix-info --run "nix-info -m"
-      # For now we only test that there are no regressions in building XPU
-      # kernels. Also run tests once we have a XPU runner.
       - name: Build all XPU example kernels
         run: nix build -L ./examples/kernels#ci-build-xpu
       - name: Build all XPU kernel builder test kernels
-        run: nix build -L ./nix-builder/tests/kernels#ci-build-xpu
+        run: nix build -L ./nix-builder/tests/kernels#ci-build-xpu --no-link
+
+      - name: Copy kernel artifacts
+        run: cp -rL result/* .
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-kernels-xpu
+          path: |
+            cutlass-gemm-kernel
+            relu-kernel
+            relu-triton-kernel
+            relu-tvm-ffi-kernel
+          if-no-files-found: error
+
+  test:
+    permissions:
+      contents: read
+    name: Test XPU kernels
+    needs: build
+    runs-on:
+      group: hfc-intel-b60-1gpu
+    # Unlike other workflows, we cannot be building a docker
+    # container here because of infra restrictions. So, a pre-built
+    # container is used. The container is chosen to use the oldest
+    # available XPU EL/UBI image.
+    container:
+      image: intel/pytorch:xpu-2.14.0-ubi9
+      options: --device=/dev/dri
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download kernel artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-kernels-xpu
+          path: .
+
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          # Triton compiles its XPU driver helper against the Level Zero headers.
+          dnf install -y --allowerasing gcc gcc-c++ make ca-certificates curl git pkgconf-pkg-config openssl-devel level-zero-devel
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          export PATH="$HOME/.cargo/bin:$PATH"
+
+          python -m venv "$RUNNER_TEMP/xpu-venv"
+          source "$RUNNER_TEMP/xpu-venv/bin/activate"
+          # UBI 9's bundled pip rejects the typing_extensions wheel on the XPU index.
+          python -m pip install --no-cache-dir --upgrade pip
+          # Match torchVersion in nix-builder/tests/ci-kernels.nix.
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/xpu "torch==2.13.0+xpu"
+          python -m pip install --no-cache-dir "apache-tvm-ffi~=0.1.9" numpy pytest ./kernels
+          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+
+      - name: Run tests
+        run: bash nix-builder/tests/run-tests-xpu.sh

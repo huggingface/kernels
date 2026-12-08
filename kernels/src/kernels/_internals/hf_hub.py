@@ -138,6 +138,12 @@ def _check_trust_remote_code(repo_id: str, local_files_only: bool, trust_remote_
                 "If `HF_TOKEN` is set, update or unset it."
             )
             raise
+        if isinstance(e, HfHubHTTPError) and e.response is not None and e.response.status_code >= 500:
+            e.append_to_message(
+                f"\nHugging Face Hub is temporarily unavailable while checking the publisher of kernel repository '{repo_id}'. "
+                "Try again later."
+            )
+            raise
         raise ValueError(
             f"Kernel repository '{repo_id}' could not verify publisher trust status. "
             "Set trust_remote_code=True or add the repository ID to the trust_remote_code allowlist "

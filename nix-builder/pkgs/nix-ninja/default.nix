@@ -19,7 +19,7 @@ rustPlatform.buildRustPackage {
   version = "0.1.0";
 
   src = fetchFromGitHub {
-    owner = "danieldk";
+    owner = "huggingface";
     repo = "nix-ninja";
     rev = "a6ece501b87a0d000398727fe34aee4eb14cd965";
     hash = "sha256-E2uglns1QVHnue0hFvtixsB5iNpOG57zl6Iz4+z8pkg=";

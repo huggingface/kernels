@@ -274,3 +274,61 @@ because there is no GPU available in the build sandbox.
 Generating a kernel's public API symbols (`symbols.json`) also requires
 importing the kernel. So, when the `get_kernel` check is disabled, the build
 variants will not contain a `symbols.json` file.
+
+## Incremental builds (experimental)
+
+The Nix builder has experimental support for incremental builds. When using
+incremental builds, compile units inside the Ninja build graph are built using
+separate Nix derivations. This allows re-use of builds of unmodified compilation
+units. Using incremental builds requires a Nix client and daemon with version >=
+2.36 with the following features enabled (also for the daemon):
+
+- `ca-derivations`
+- `dynamic-derivations`
+- `recursive-nix`
+
+Incremental builds are currently only supported for Torch CUDA, ROCm, and CPU
+kernels.
+
+Since incremental builds require a very recent version of Nix and the
+aforementioned experimental features, they are not used by default. Instead,
+every kernel flake provides an `incremental` attribute. This attribute exposes
+all flake outputs again, but then with incremental builds enabled. So, to build
+a kernel incrementally, add `incremental.` as a prefix to the output that you
+want to build:
+
+```bash
+$ nix build .#incremental.redistributable.torch210-cpu-x86_64-linux
+```
+
+If you want the default outputs of a kernel to be built incrementally, set the
+`useNixNinja` option of `genKernelFlakeOutputs`:
+
+```nix
+kernel-builder.lib.genKernelFlakeOutputs {
+  inherit self;
+  path = ./.;
+  useNixNinja = true;
+};
+```
+
+When building incrementally, it is important to take into account the changed
+use of the `cores` and `max-jobs` Nix options. In non-incremental build, the
+meaning is as follows:
+
+- `max-jobs=N`: at most `N` kernel variants can be built in parallel.
+- `cores=M`: within the build of a single variant, at most `M` cores may be
+  used. For non-CUDA/ROCm builds, this means that up to `M` compilation units
+  can be built in parallel. For CUDA/ROCm, when a kernel supports `A`
+  architectures, then each compilation unit is compiled with `min(A,M)` cores
+  (compiling architectures in parallel) with at most `M/min(A,M)` compilation
+  units being built in parallel.
+
+Since incremental compilation uses one Nix derivation per compilation unit, the
+`max-jobs`/`cores` options are used as follows:
+
+- `max-jobs=N`: at most `N` compilation units can be built in parallel, across
+  all kernel variants being built.
+- `cores=M`: no effect for non-CUDA/ROCm builds. For CUDA/ROCm, when a kernel
+  supports `A` architectures, then each compilation unit is compiled with
+  `min(A,M)` cores.

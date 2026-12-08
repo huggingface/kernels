@@ -112,3 +112,17 @@ The package sets all use a similar list of overlays:
 - Additional overlays with derivations that combine outputs from previous
   overlays. One typical example are derivations that construct a full compiler
   toolchain (e.g. `nix-builder/pkgs/manylinux_2_28/gcc-unwrapped.nix`).
+
+## Incremental builds
+
+The Nix builder has experimental support for incremental builds. This uses
+several experimental Nix features: `ca-derivations`, `dynamic-derivations`, and
+`recursive-nix`. Together, these features allow us to generate derivations for
+compile units inside the Ninja build graph and then build them separately.
+
+Incremental builds significantly change how the build is done. Non-incremental
+builds use a single derivation to build a kernel. If something changes inside
+the kernel tree, the derivation hash changes, and the whole kernel is rebuilt.
+In incremental builds, the compilation of each individual compilation unit has a
+separate output that can be cached. So, when a kernel's tree is modified, only
+those units affected by the change are rebuilt.

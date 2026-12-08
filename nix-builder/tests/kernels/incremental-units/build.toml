@@ -1,0 +1,56 @@
+[general]
+name = "incremental-units"
+version = 1
+edition = 6
+license = "Apache-2.0"
+backends = [
+    "cpu",
+    "cuda",
+    "rocm",
+]
+
+[general.hub]
+repo-id = "kernels-test/incremental-units"
+
+[torch]
+src = [
+    "torch-ext/torch_binding.cpp",
+    "torch-ext/torch_binding.h",
+]
+
+# This kernel has several compilation units that share a header. It tests
+# that incremental builds rebuild only the units that are affected by a
+# change.
+
+[kernel.incremental_units_cpu]
+language = "cpp-cpu"
+depends = ["torch"]
+src = ["cpu/ops_cpu.cpp"]
+
+[kernel.incremental_units_rocm]
+language = "cpp-rocm"
+depends = ["torch"]
+rocm-archs = [
+    "gfx90a",
+    "gfx1100",
+]
+include = ["units"]
+src = [
+    "units/common.h",
+    "units/scale.cu",
+    "units/shift.cu",
+]
+
+[kernel.incremental_units]
+language = "cpp-cuda"
+depends = ["torch"]
+cuda-capabilities = [
+    "7.5",
+    "8.0",
+]
+include = ["units"]
+src = [
+    "units/common.h",
+    "units/scale.cu",
+    "units/shift.cu",
+]

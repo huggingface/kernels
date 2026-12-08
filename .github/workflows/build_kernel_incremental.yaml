@@ -67,5 +67,5 @@ jobs:
       # Check that changes only rebuild the compilation units that are affected.
       - name: Test incremental rebuilds
         run:
-          nix-builder/tests/incremental/check-incremental-units.sh ${{
+          .github/scripts/check-incremental-units.sh ${{
           matrix.variant }}

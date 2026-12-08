@@ -62,7 +62,7 @@ def test_has_kernel_propagates_authentication_failure(monkeypatch, api, unauthor
     api.hf_hub_download.assert_not_called()
 
 
-@pytest.mark.parametrize("status_code", [403, 404, 500])
+@pytest.mark.parametrize("status_code", [403, 404])
 def test_trust_check_other_http_failure_chains_original_error(api, status_code):
     response = httpx.Response(status_code, request=httpx.Request("GET", "https://huggingface.co"))
     original = HfHubHTTPError("Cannot check publisher", response=response)
@@ -72,6 +72,21 @@ def test_trust_check_other_http_failure_chains_original_error(api, status_code):
         _check_trust_remote_code("kernels-community/relu", local_files_only=False, trust_remote_code=False)
 
     assert exc_info.value.__cause__ is original
+
+
+@pytest.mark.parametrize("status_code", [500, 504])
+def test_trust_check_server_error(api, status_code):
+    response = httpx.Response(status_code, request=httpx.Request("GET", "https://huggingface.co"))
+    original = HfHubHTTPError("Gateway Timeout", response=response)
+    api.get_organization_overview.side_effect = original
+
+    with pytest.raises(HfHubHTTPError, match="temporarily unavailable") as exc_info:
+        _check_trust_remote_code("kernels-community/relu", local_files_only=False, trust_remote_code=False)
+
+    assert exc_info.value is original
+    message = str(exc_info.value)
+    assert "kernels-community/relu" in message
+    assert "trust_remote_code" not in message
 
 
 def test_trust_check_failure_chains_original_error(api):

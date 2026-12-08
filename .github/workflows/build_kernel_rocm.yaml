@@ -89,7 +89,7 @@ jobs:
         shell: bash
         run: |
           # Triton compiles its launcher at test time.
-          dnf install -y --allowerasing ca-certificates curl git gcc gcc-c++ make python3.12 python3.12-devel
+          dnf install -y --allowerasing ca-certificates curl git gcc gcc-c++ libatomic make python3.12 python3.12-devel
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           export PATH="$HOME/.cargo/bin:$PATH"
 

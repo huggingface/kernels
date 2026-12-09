@@ -47,6 +47,14 @@
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${cudaVersion}-${sys}"};
         }
         {
+          # Several compilation units that share a header. This kernel is also
+          # used to test incremental builds.
+          name = "incremental-units-tvm-ffi";
+          path = ./incremental-units-tvm-ffi;
+          drv =
+            sys: out: out.packages.${sys}.redistributable.${"tvm-ffi${tvmFfiVersion}-${cudaVersion}-${sys}"};
+        }
+        {
           # Check arch intersection. 5.0 is dropped because it is not supported.
           name = "relu-archs-subset";
           path = ./relu-archs-subset;
@@ -169,6 +177,14 @@
           path = ./incremental-units;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${rocmVersion}-${sys}"};
         }
+        {
+          # Several compilation units that share a header. The sources have
+          # to be hipified.
+          name = "incremental-units-tvm-ffi";
+          path = ./incremental-units-tvm-ffi;
+          drv =
+            sys: out: out.packages.${sys}.redistributable.${"tvm-ffi${tvmFfiVersion}-${rocmVersion}-${sys}"};
+        }
       ];
 
       # XPU kernels to build in CI.
@@ -206,6 +222,11 @@
           name = "incremental-units-cpu";
           path = ./incremental-units;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-cpu-${sys}"};
+        }
+        {
+          name = "incremental-units-tvm-ffi-cpu";
+          path = ./incremental-units-tvm-ffi;
+          drv = sys: out: out.packages.${sys}.redistributable.${"tvm-ffi${tvmFfiVersion}-cpu-${sys}"};
         }
         {
           name = "relu-zip-kernel-cpu";

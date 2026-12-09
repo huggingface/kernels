@@ -1,0 +1,51 @@
+[general]
+name = "incremental-units-tvm-ffi"
+version = 1
+edition = 6
+license = "Apache-2.0"
+backends = [
+    "cpu",
+    "cuda",
+    "rocm",
+]
+
+[general.hub]
+repo-id = "kernels-test/incremental-units-tvm-ffi"
+
+[tvm-ffi]
+src = ["tvm-ffi-ext/tvm_ffi_binding.cpp"]
+
+# This kernel has several compilation units that share a header. It tests
+# that incremental builds rebuild only the units that are affected by a
+# change.
+
+[kernel.incremental_units_cpu]
+language = "cpp-cpu"
+depends = []
+src = ["cpu/ops_cpu.cpp"]
+
+[kernel.incremental_units_rocm]
+language = "cpp-rocm"
+depends = []
+rocm-archs = [
+    "gfx90a",
+    "gfx1100",
+]
+src = [
+    "common.h",
+    "cuda/scale.cu",
+    "cuda/shift.cu",
+]
+
+[kernel.incremental_units]
+language = "cpp-cuda"
+depends = []
+cuda-capabilities = [
+    "7.5",
+    "8.0",
+]
+src = [
+    "common.h",
+    "cuda/scale.cu",
+    "cuda/shift.cu",
+]

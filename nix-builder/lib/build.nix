@@ -283,6 +283,7 @@ rec {
           pythonDeps
           backendPythonDeps
           provenance
+          useNixNinja
           ;
 
         cargoLock = if hasRustKernels then src + "/Cargo.lock" else null;

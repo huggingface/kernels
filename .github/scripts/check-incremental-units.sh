@@ -8,6 +8,7 @@
 # Usage: check-incremental-units.sh <variant>
 #
 #   For example: check-incremental-units.sh torch212-cpu-x86_64-linux
+#                check-incremental-units.sh tvm-ffi01-cpu-x86_64-linux
 #
 # This requires Nix >= 2.36 with the `ca-derivations`, `dynamic-derivations`,
 # and `recursive-nix` experimental features (also for the daemon). The script
@@ -24,18 +25,35 @@ variant=$1
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
 case "$variant" in
+  tvm-ffi*)
+    kernel=incremental-units-tvm-ffi
+    binding=tvm-ffi-ext/tvm_ffi_binding.cpp
+    # The tvm-ffi hipify requires the GPU sources to be in a directory with
+    # `cuda` in its name.
+    units=cuda
+    header=common.h
+    ;;
+  *)
+    kernel=incremental-units
+    binding=torch-ext/torch_binding.cpp
+    units=units
+    header=units/common.h
+    ;;
+esac
+
+case "$variant" in
   *-cpu-*)
     cpu=1
     changed_source=cpu/ops_cpu.cpp
     ;;
   *)
     cpu=0
-    changed_source=units/scale.cu
+    changed_source=$units/scale.cu
     ;;
 esac
 
 # The number of compilation units that is rebuilt after chaning a non-binding
-# source file: the modified unit and the Torch binding.
+# source file: the modified unit and the binding.
 changed_source_expected=2
 
 work=$(mktemp -d)
@@ -43,11 +61,11 @@ trap 'rm -rf "$work"' EXIT
 
 # Work on a copy that is its own git repository, so that we can change the
 # revision of the kernel without touching the checkout.
-cp -r "$root/nix-builder/tests/kernels/incremental-units" "$work/kernel"
+cp -r "$root/nix-builder/tests/kernels/$kernel" "$work/kernel"
 cd "$work/kernel"
 rm -f flake.lock
-sed -i "s#kernel-builder.url = \"[^\"]*\"#kernel-builder.url = \"path:$root\"#" flake.nix
-grep -q "kernel-builder.url = \"path:$root\"" flake.nix
+sed -i "s#kernel-builder.url = \"[^\"]*\"#kernel-builder.url = \"git+file://$root?shallow=1\"#" flake.nix
+grep -q "kernel-builder.url = \"git+file://$root?shallow=1\"" flake.nix
 
 git init -q .
 commit() {
@@ -93,19 +111,19 @@ build() {
 # Add a unique comment as a clean slate to avoid that we re-use builds from
 # previous CI runs.
 stamp="// run $(date +%s%N)"
-for file in cpu/ops_cpu.cpp units/common.h units/scale.cu units/shift.cu torch-ext/torch_binding.cpp; do
+for file in cpu/ops_cpu.cpp "$header" "$units/scale.cu" "$units/shift.cu" "$binding"; do
   echo "$stamp" >>"$file"
 done
 commit -m "Unique stamp"
 
-# The torch binding is always rebuilt, since it depends on the revision.
+# The binding is always rebuilt, since it depends on the revision.
 if [ $cpu = 1 ]; then
   build first 2
 else
   build first 3
 fi
 
-# Changing the revision only rebuilds the torch binding.
+# Changing the revision only rebuilds the binding.
 commit --allow-empty -m "Change revision"
 build revision 1
 
@@ -116,7 +134,7 @@ build source "$changed_source_expected"
 
 # Changing the header rebuilds all units that include it.
 if [ $cpu = 0 ]; then
-  echo "// changed" >>units/common.h
+  echo "// changed" >>"$header"
   commit -a -m "Change the header"
   build header 3
 fi

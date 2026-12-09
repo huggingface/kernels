@@ -184,7 +184,19 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
   set(HDRS ${CXX_SRCS})
   list(FILTER HDRS INCLUDE REGEX "\\.(h|hh|hpp|hxx|cuh)$")
   set(HIP_HDRS)
+  set(HDR_DEPS)
   foreach (HDR ${HDRS})
+    # hipify copies the project to the output directory, so hipified
+    # sources can include the headers relative to their own location. Depend
+    # on the headers through their absolute path. A relative path would be
+    # resolved to the copy in the build directory that this command produces,
+    # making the command depend on its own output.
+    if(IS_ABSOLUTE "${HDR}")
+      list(APPEND HDR_DEPS "${HDR}")
+    else()
+      list(APPEND HDR_DEPS "${CMAKE_CURRENT_SOURCE_DIR}/${HDR}")
+      list(APPEND HIP_HDRS "${CMAKE_CURRENT_BINARY_DIR}/${HDR}")
+    endif()
     get_filename_component(HDR_DIR "${HDR}" DIRECTORY)
     get_filename_component(HDR_ROOT "${HDR}" NAME_WLE)
     get_filename_component(HDR_EXT "${HDR}" LAST_EXT)
@@ -209,7 +221,7 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
   add_custom_target(
     hipify${NAME}
     COMMAND "${_PYTHON_EXECUTABLE}" ${CMAKE_SOURCE_DIR}/cmake/hipify.py -p ${CMAKE_SOURCE_DIR} -o ${CMAKE_CURRENT_BINARY_DIR} ${SRCS}
-    DEPENDS ${CMAKE_SOURCE_DIR}/cmake/hipify.py ${SRCS} ${HDRS}
+    DEPENDS ${CMAKE_SOURCE_DIR}/cmake/hipify.py ${SRCS} ${HDR_DEPS}
     BYPRODUCTS ${HIP_SRCS} ${HIP_HDRS}
     COMMENT "Running hipify on ${NAME} extension source files.")
 

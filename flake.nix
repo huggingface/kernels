@@ -152,6 +152,9 @@
             devShells = nixpkgs.lib.mapAttrs (
               system: devShells: devShells // { incremental = incremental.devShells.${system}; }
             ) regular.devShells;
+            lib = nixpkgs.lib.mapAttrs (
+              system: lib: lib // { incremental = incremental.lib.${system}; }
+            ) regular.lib;
           };
 
         # Generate flake outputs for an SDK (for all supported systems).

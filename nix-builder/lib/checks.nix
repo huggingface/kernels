@@ -29,6 +29,8 @@ let
     path = ../tests/kernels/relu-torch-bounds;
   };
   inherit (reluBoundsOutputs.lib.${stdenv.hostPlatform.system}) filterBundle;
+  incrementalFilterBundle =
+    reluBoundsOutputs.lib.${stdenv.hostPlatform.system}.incremental.filterBundle;
   fullBundleDrv = reluBoundsOutputs.packages.${stdenv.hostPlatform.system}.bundle.drvPath;
   expectedTorchMajorMinor = lib.versions.majorMinor expectedTorchVersion;
 
@@ -218,6 +220,17 @@ assert lib.assertMsg
   ''
     filterBundle does not work: filtering out Torch ${expectedTorchMajorMinor} should not give the full bundle for relu-torch-bounds.
   '';
+assert lib.assertMsg
+  (
+    (incrementalFilterBundle (_: true)).drvPath
+    == reluBoundsOutputs.packages.${stdenv.hostPlatform.system}.incremental.bundle.drvPath
+  )
+  ''
+    incremental filterBundle does not work: a filter that accepts everything should give the full incremental bundle.
+  '';
+assert lib.assertMsg ((incrementalFilterBundle (_: true)).drvPath != fullBundleDrv) ''
+  incremental filterBundle does not work: the incremental bundle should differ from the non-incremental bundle.
+'';
 assert lib.assertMsg (torchVersionUtilsTestFailures == [ ]) ''
   torch-version-utils tests failed: ${builtins.toJSON torchVersionUtilsTestFailures}
 '';

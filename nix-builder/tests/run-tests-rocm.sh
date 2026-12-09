@@ -11,9 +11,6 @@ PY
 
 # Run each suite separately because several contain a test_relu module.
 for kernel in relu relu-torch-stable-abi relu-triton relu-tvm-ffi; do
-  path="$kernel-kernel"
-  # Stable ABI variants target the minimum torch version, so point at the variant directly.
-  [ "$kernel" = relu-torch-stable-abi ] && path=$(echo "$path"/torch*)
-  LOCAL_KERNELS="kernels-test/$kernel=$path" \
+  LOCAL_KERNELS="kernels-test/$kernel=$kernel-kernel" \
     python -m pytest -v -m kernels_ci "examples/kernels/$kernel/tests"
 done

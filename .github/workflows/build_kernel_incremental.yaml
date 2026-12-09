@@ -28,14 +28,17 @@ jobs:
       fail-fast: false
       matrix:
         # One Torch and tvm-ffi variant for each backend that supports
-        # incremental builds.
+        # incremental builds. ROCm 10 uses a different package set than
+        # ROCm 7, so test it in addition to ROCm 7.
         variant:
           - torch212-cpu-x86_64-linux
           - torch212-cu130-x86_64-linux
           - torch212-rocm72-x86_64-linux
+          - torch215-rocm100-x86_64-linux
           - tvm-ffi01-cpu-x86_64-linux
           - tvm-ffi01-cu130-x86_64-linux
           - tvm-ffi01-rocm72-x86_64-linux
+          - tvm-ffi01-rocm100-x86_64-linux
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Incremental builds require Nix >= 2.36, also for the daemon. Determinate
@@ -71,6 +74,4 @@ jobs:
           grep -q "nix-ninja-task: Linking" "$RUNNER_TEMP/relu.log"
       # Check that changes only rebuild the compilation units that are affected.
       - name: Test incremental rebuilds
-        run:
-          .github/scripts/check-incremental-units.sh ${{
-          matrix.variant }}
+        run: .github/scripts/check-incremental-units.sh ${{ matrix.variant }}

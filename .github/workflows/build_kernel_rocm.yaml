@@ -39,9 +39,73 @@ jobs:
           USER: runner
       - name: Nix info
         run: nix-shell -p nix-info --run "nix-info -m"
-      # For now we only test that there are no regressions in building ROCm
-      # kernels. Also run tests once we have a ROCm runner.
       - name: Build all ROCm example kernels
         run: nix build -L ./examples/kernels#ci-build-rocm
       - name: Build all ROCm kernel builder test kernels
-        run: nix build -L ./nix-builder/tests/kernels#ci-build-rocm
+        run: nix build -L ./nix-builder/tests/kernels#ci-build-rocm --no-link
+
+      - name: Copy kernel artifacts
+        run: cp -rL result/* .
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-kernels-rocm
+          path: |
+            relu-kernel
+            relu-torch-stable-abi-kernel
+            relu-triton-kernel
+            relu-tvm-ffi-kernel
+          if-no-files-found: error
+
+  test:
+    permissions:
+      contents: read
+    name: Test ROCm kernels
+    needs: build
+    # AMD MI300 ARC scale-set pods, also used by kernels-community. The env
+    # file pins the pod's GPU via ROCR_VISIBLE_DEVICES/HIP_VISIBLE_DEVICES.
+    runs-on:
+      group: hfc-amd-mi300-1gpu
+    # Test on EL8, the oldest glibc we target.
+    container:
+      image: redhat/ubi8
+      options: >-
+        --device /dev/kfd
+        --device /dev/dri
+        --shm-size "16gb"
+        --ipc host
+        --env-file /etc/podinfo/gha-gpu-isolation-settings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download kernel artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-kernels-rocm
+          path: .
+
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          # Triton compiles its launcher at test time.
+          dnf install -y --allowerasing ca-certificates curl git gcc gcc-c++ libatomic make python3.12 python3.12-devel
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          export PATH="$HOME/.cargo/bin:$PATH"
+
+          python3.12 -m venv "$RUNNER_TEMP/rocm-venv"
+          source "$RUNNER_TEMP/rocm-venv/bin/activate"
+          python -m pip install --no-cache-dir --upgrade pip
+          # Match torchVersion and rocmVersion in nix-builder/tests/ci-kernels.nix.
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/rocm7.1 "torch==2.13.0+rocm7.1"
+          python -m pip install --no-cache-dir "apache-tvm-ffi~=0.1.9" numpy pytest ./kernels
+          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+
+      - name: Show ROCm devices
+        run: |
+          echo "ROCR: ${ROCR_VISIBLE_DEVICES:-<unset>}"
+          echo "HIP:  ${HIP_VISIBLE_DEVICES:-<unset>}"
+          ls -l /dev/kfd /dev/dri
+
+      - name: Run tests
+        run: bash nix-builder/tests/run-tests-rocm.sh

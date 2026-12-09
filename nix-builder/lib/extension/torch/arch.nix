@@ -206,16 +206,7 @@ stdenv.mkDerivation (
         NIX_NINJA_THREADS_MAX = toString (
           if cudaSupport then prevAttrs.nvccThreads else prevAttrs.hipccThreads
         );
-        passthroughEnv = [
-          "NIX_NINJA_THREADS_MAX"
-        ]
-        ++ lib.optionals rocmSupport [
-          "HIP_PATH"
-          "HIP_PLATFORM"
-          "HIP_DEVICE_LIB_PATH"
-          "HIP_CLANG_PATH"
-          "HSA_PATH"
-        ];
+        passthroughEnv = [ "NIX_NINJA_THREADS_MAX" ];
         taskPrelude = ''
           threads="$NIX_NINJA_THREADS_MAX"
           if [ "''${NIX_BUILD_CORES:-0}" -gt 0 ] && [ "$NIX_BUILD_CORES" -lt "$threads" ]; then

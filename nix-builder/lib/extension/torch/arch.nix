@@ -140,7 +140,7 @@ let
 
   cpuSupport = buildConfig.cpu or false;
 
-  nixNinjaSupported = stdenv.hostPlatform.isLinux && !xpuSupport && !metalSupport;
+  nixNinjaSupported = stdenv.hostPlatform.isLinux && !metalSupport;
 
   buildWithNixNinja = useNixNinja && nixNinjaSupported;
 

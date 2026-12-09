@@ -12,6 +12,9 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, ops) {
 #elif defined(CUDA_KERNEL) || defined(ROCM_KERNEL)
   ops.impl("scale", torch::kCUDA, &scale);
   ops.impl("shift", torch::kCUDA, &shift);
+#elif defined(XPU_KERNEL)
+  ops.impl("scale", torch::kXPU, &scale);
+  ops.impl("shift", torch::kXPU, &shift);
 #endif
 }
 

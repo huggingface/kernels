@@ -288,7 +288,7 @@ units. Using incremental builds requires a Nix client and daemon with version >=
 - `recursive-nix`
 
 Incremental builds are currently only supported for Torch and tvm-ffi kernels
-using the CUDA, ROCm, or CPU backend.
+using the CUDA, ROCm, XPU, or CPU backend.
 
 Since incremental builds require a very recent version of Nix and the
 aforementioned experimental features, they are not used by default. Instead,

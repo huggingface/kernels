@@ -7,6 +7,7 @@ backends = [
     "cpu",
     "cuda",
     "rocm",
+    "xpu",
 ]
 
 [general.hub]
@@ -40,4 +41,13 @@ src = [
     "common.h",
     "cuda/scale.cu",
     "cuda/shift.cu",
+]
+
+[kernel.incremental_units_xpu]
+language = "cpp-xpu"
+depends = []
+src = [
+    "xpu/common.h",
+    "xpu/scale.cpp",
+    "xpu/shift.cpp",
 ]

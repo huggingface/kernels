@@ -21,3 +21,10 @@ void shift_cuda(tvm::ffi::TensorView out, tvm::ffi::TensorView const input);
 TVM_FFI_DLL_EXPORT_TYPED_FUNC(scale_rocm, scale_cuda);
 TVM_FFI_DLL_EXPORT_TYPED_FUNC(shift_rocm, shift_cuda);
 #endif
+
+#ifdef XPU_KERNEL
+void scale_xpu(tvm::ffi::TensorView out, tvm::ffi::TensorView const input);
+void shift_xpu(tvm::ffi::TensorView out, tvm::ffi::TensorView const input);
+TVM_FFI_DLL_EXPORT_TYPED_FUNC(scale_xpu, scale_xpu);
+TVM_FFI_DLL_EXPORT_TYPED_FUNC(shift_xpu, shift_xpu);
+#endif

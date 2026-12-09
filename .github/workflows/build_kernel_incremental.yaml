@@ -27,11 +27,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One variant for each backend that supports incremental builds.
+        # One Torch and tvm-ffi variant for each backend that supports
+        # incremental builds.
         variant:
           - torch212-cpu-x86_64-linux
           - torch212-cu130-x86_64-linux
           - torch212-rocm72-x86_64-linux
+          - tvm-ffi01-cpu-x86_64-linux
+          - tvm-ffi01-cu130-x86_64-linux
+          - tvm-ffi01-rocm72-x86_64-linux
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Incremental builds require Nix >= 2.36, also for the daemon. Determinate
@@ -57,6 +61,7 @@ jobs:
       - name: Check the Nix version
         run: nix --version | grep -F "nix (Nix) 2.36."
       - name: Build ReLU incrementally
+        if: startsWith(matrix.variant, 'torch')
         shell: bash
         working-directory: examples/kernels/relu
         run: |

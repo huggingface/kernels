@@ -66,6 +66,11 @@ endif()
 
 set(OPS_NAME "_{{kernel_name}}_${BACKEND}_{{ kernel_unique_id }}")
 
+# CMake target name that does not depend on the unique kernel id. This is
+# to avoid that the unique ID ends up in object file paths and compile commands,
+# making cached incremental builds hard.
+set(OPS_TARGET "_{{kernel_name}}_${BACKEND}")
+
 option(BUILD_ALL_SUPPORTED_ARCHS "Build all supported architectures" off)
 
 if(GPU_LANG STREQUAL "CUDA")

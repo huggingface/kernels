@@ -64,8 +64,8 @@ trap 'rm -rf "$work"' EXIT
 cp -r "$root/nix-builder/tests/kernels/$kernel" "$work/kernel"
 cd "$work/kernel"
 rm -f flake.lock
-sed -i "s#kernel-builder.url = \"[^\"]*\"#kernel-builder.url = \"git+file://$root\"#" flake.nix
-grep -q "kernel-builder.url = \"git+file://$root\"" flake.nix
+sed -i "s#kernel-builder.url = \"[^\"]*\"#kernel-builder.url = \"git+file://$root?shallow=1\"#" flake.nix
+grep -q "kernel-builder.url = \"git+file://$root?shallow=1\"" flake.nix
 
 git init -q .
 commit() {

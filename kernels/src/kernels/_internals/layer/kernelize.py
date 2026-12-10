@@ -265,6 +265,7 @@ def kernelize(
 
     device_index = None if device is None or isinstance(device, str) else device.index
 
+    failed_repos: set[RepositoryProtocol] = set()
     for _, module in model.named_modules():
         module_class = type(module)
 
@@ -276,6 +277,7 @@ def kernelize(
                 device_type=device_type,
                 use_fallback=use_fallback,
                 device_index=device_index,
+                failed_repos=failed_repos,
             )
 
         if hasattr(module_class, "kernel_layer_name"):
@@ -294,6 +296,7 @@ def kernelize(
                 device_type=device_type,
                 use_fallback=use_fallback,
                 device_index=device_index,
+                failed_repos=failed_repos,
             )
 
     return model

@@ -75,7 +75,7 @@ let
         cmTC_*) exec ${ninja}/bin/ninja "$@" ;;
       esac
     done
-    exec ${nix-ninja}/bin/nix-ninja "$@"
+    exec ${nix-ninja}/bin/nix-ninja --system ${stdenv.hostPlatform.system} "$@"
   '';
 
   ninjaDrv = stdenv.mkDerivation (
@@ -132,7 +132,7 @@ let
 
       buildPhase = ''
         runHook preBuild
-        nix-ninja ${target}
+        nix-ninja --system ${stdenv.hostPlatform.system} ${target}
         runHook postBuild
       '';
 

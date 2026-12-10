@@ -27,10 +27,6 @@ src = ["cpu/ops_cpu.cpp"]
 [kernel.incremental_units_rocm]
 language = "cpp-rocm"
 depends = []
-rocm-archs = [
-    "gfx90a",
-    "gfx1100",
-]
 src = [
     "common.h",
     "cuda/scale.cu",
@@ -40,10 +36,6 @@ src = [
 [kernel.incremental_units]
 language = "cpp-cuda"
 depends = []
-cuda-capabilities = [
-    "7.5",
-    "8.0",
-]
 src = [
     "common.h",
     "cuda/scale.cu",

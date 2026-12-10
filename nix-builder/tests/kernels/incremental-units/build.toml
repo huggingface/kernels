@@ -7,6 +7,7 @@ backends = [
     "cpu",
     "cuda",
     "rocm",
+    "xpu",
 ]
 
 [general.hub]
@@ -45,4 +46,13 @@ src = [
     "units/common.h",
     "units/scale.cu",
     "units/shift.cu",
+]
+
+[kernel.incremental_units_xpu]
+language = "cpp-xpu"
+depends = ["torch"]
+src = [
+    "xpu/common.h",
+    "xpu/scale.cpp",
+    "xpu/shift.cpp",
 ]

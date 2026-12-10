@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 #
 # Test that incremental builds only rebuild the compilation units that are
-# affected by a change. This builds the `incremental-units` test kernel through
-# the `incremental` output of its flake and counts the compilation units that
-# nix-ninja rebuilds after each change.
+# affected by a change.
 #
 # Usage: check-incremental-units.sh <variant>
 #
 #   For example: check-incremental-units.sh torch212-cpu-x86_64-linux
 #                check-incremental-units.sh tvm-ffi01-cpu-x86_64-linux
+#                check-incremental-units.sh torch213-xpu20260-x86_64-linux
 #
 # This requires Nix >= 2.36 with the `ca-derivations`, `dynamic-derivations`,
 # and `recursive-nix` experimental features (also for the daemon). The script
@@ -60,11 +59,24 @@ esac
 case "$variant" in
   *-cpu-*)
     cpu=1
+    scale_src=
+    shift_src=
     changed_source=cpu/ops_cpu.cpp
+    ;;
+  *-xpu*)
+    # The XPU units are SYCL sources in their own directory.
+    cpu=0
+    units=xpu
+    header=xpu/common.h
+    scale_src=xpu/scale.cpp
+    shift_src=xpu/shift.cpp
+    changed_source=$scale_src
     ;;
   *)
     cpu=0
-    changed_source=$units/scale.cu
+    scale_src=$units/scale.cu
+    shift_src=$units/shift.cu
+    changed_source=$scale_src
     ;;
 esac
 
@@ -127,8 +139,10 @@ build() {
 # Add a unique comment as a clean slate to avoid that we re-use builds from
 # previous CI runs.
 stamp="// run $(date +%s%N)"
-for file in cpu/ops_cpu.cpp "$header" "$units/scale.cu" "$units/shift.cu" "$binding"; do
-  echo "$stamp" >>"$file"
+for file in cpu/ops_cpu.cpp "$header" "$scale_src" "$shift_src" "$binding"; do
+  if [ -n "$file" ]; then
+    echo "$stamp" >>"$file"
+  fi
 done
 commit -m "Unique stamp"
 

@@ -158,7 +158,7 @@ let
 
   cudaOxideSupport = rustSupport && cudaSupport && cudaOxide;
 
-  nixNinjaSupported = stdenv.hostPlatform.isLinux && !xpuSupport && !metalSupport && !rustSupport;
+  nixNinjaSupported = stdenv.hostPlatform.isLinux && !metalSupport && !rustSupport;
 
   buildWithNixNinja = useNixNinja && nixNinjaSupported;
 

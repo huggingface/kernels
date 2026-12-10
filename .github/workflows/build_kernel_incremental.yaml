@@ -40,6 +40,8 @@ jobs:
             runner: aws-highmemory-32-plus-nix
           - variant: torch215-rocm100-x86_64-linux
             runner: aws-highmemory-32-plus-nix
+          - variant: torch213-xpu20260-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
           - variant: tvm-ffi01-cpu-x86_64-linux
             runner: aws-highmemory-32-plus-nix
           - variant: tvm-ffi01-cu130-x86_64-linux
@@ -47,6 +49,8 @@ jobs:
           - variant: tvm-ffi01-rocm72-x86_64-linux
             runner: aws-highmemory-32-plus-nix
           - variant: tvm-ffi01-rocm100-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: tvm-ffi01-xpu20260-x86_64-linux
             runner: aws-highmemory-32-plus-nix
           - variant: torch212-cu130-aarch64-linux
             runner: aws-r8g-8xl-plus-nix

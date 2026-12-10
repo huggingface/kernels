@@ -200,6 +200,19 @@
           path = ./relu-compiler-flags;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${xpuVersion}-${sys}"};
         }
+        {
+          # Several compilation units that share a header. This kernel is also
+          # used to test incremental builds.
+          name = "incremental-units";
+          path = ./incremental-units;
+          drv = sys: out: out.packages.${sys}.redistributable.${"torch${torchVersion}-${xpuVersion}-${sys}"};
+        }
+        {
+          name = "incremental-units-tvm-ffi";
+          path = ./incremental-units-tvm-ffi;
+          drv =
+            sys: out: out.packages.${sys}.redistributable.${"tvm-ffi${tvmFfiVersion}-${xpuVersion}-${sys}"};
+        }
       ];
 
       # Metal kernels to build in CI.

@@ -8,7 +8,10 @@ def _call(name, x, out):
     out_t = tvm_ffi.from_dlpack(out)
 
     device_type = x_t.device.type
-    if device_type not in ("cpu", "cuda", "rocm"):
+    # tvm-ffi calls XPU devices `oneapi`.
+    if device_type == "oneapi":
+        device_type = "xpu"
+    if device_type not in ("cpu", "cuda", "rocm", "xpu"):
         raise NotImplementedError(f"Unsupported device type: {device_type}")
     getattr(ops, f"{name}_{device_type}")(out_t, x_t)
     return out

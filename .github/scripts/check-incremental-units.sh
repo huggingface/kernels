@@ -22,6 +22,22 @@ if [ $# -ne 1 ]; then
 fi
 
 variant=$1
+
+# The system of the given variant.
+system=$(printf '%s' "$variant" | sed -nE 's/^.*-([^-]+-(linux|darwin))$/\1/p')
+if [ -z "$system" ]; then
+  echo "Cannot determine the system of variant: $variant" >&2
+  exit 2
+fi
+
+
+# Only build variants natively to avoid slow CPU emulation.
+host=$(nix eval --impure --raw --expr builtins.currentSystem)
+if [ "$system" != "$host" ]; then
+  echo "Variant $variant is for $system, but this host is $host." >&2
+  echo "Run this test on a native $system host." >&2
+  exit 2
+fi
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
 case "$variant" in

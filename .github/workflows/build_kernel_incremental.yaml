@@ -23,22 +23,33 @@ jobs:
       contents: read
     name: Build kernel incrementally (${{ matrix.variant }})
     runs-on:
-      group: aws-highmemory-32-plus-nix
+      group: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         # One Torch and tvm-ffi variant for each backend that supports
-        # incremental builds. ROCm 10 uses a different package set than
-        # ROCm 7, so test it in addition to ROCm 7.
-        variant:
-          - torch212-cpu-x86_64-linux
-          - torch212-cu130-x86_64-linux
-          - torch212-rocm72-x86_64-linux
-          - torch215-rocm100-x86_64-linux
-          - tvm-ffi01-cpu-x86_64-linux
-          - tvm-ffi01-cu130-x86_64-linux
-          - tvm-ffi01-rocm72-x86_64-linux
-          - tvm-ffi01-rocm100-x86_64-linux
+        # incremental builds. ROCm 10 uses different packages than ROCm 7, so
+        # both are tested. Build a single variant for AArch64 to verify
+        # non x86-64 Linux works.
+        include:
+          - variant: torch212-cpu-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: torch212-cu130-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: torch212-rocm72-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: torch215-rocm100-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: tvm-ffi01-cpu-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: tvm-ffi01-cu130-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: tvm-ffi01-rocm72-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: tvm-ffi01-rocm100-x86_64-linux
+            runner: aws-highmemory-32-plus-nix
+          - variant: torch212-cu130-aarch64-linux
+            runner: aws-r8g-8xl-plus-nix
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Incremental builds require Nix >= 2.36, also for the daemon. Determinate
@@ -63,15 +74,6 @@ jobs:
           nix config show experimental-features
       - name: Check the Nix version
         run: nix --version | grep -F "nix (Nix) 2.36."
-      - name: Build ReLU incrementally
-        if: startsWith(matrix.variant, 'torch')
-        shell: bash
-        working-directory: examples/kernels/relu
-        run: |
-          nix build -L --no-link ".#incremental.redistributable.${{ matrix.variant }}" 2>&1 | tee "$RUNNER_TEMP/relu.log"
-          # Make sure that nix-ninja was used. Otherwise this step would also
-          # succeed when incremental builds are silently not used.
-          grep -q "nix-ninja-task: Linking" "$RUNNER_TEMP/relu.log"
       # Check that changes only rebuild the compilation units that are affected.
       - name: Test incremental rebuilds
         run: .github/scripts/check-incremental-units.sh ${{ matrix.variant }}

@@ -6,10 +6,12 @@
   lib,
   pkgs,
   stdenv,
+  writeShellScript,
   writeText,
 
   # Native build inputs
-  kernel-builder,
+  coreutils,
+  kernel-tool,
   cargo,
   cmake,
   cmakeNvccThreadsHook,
@@ -21,6 +23,9 @@
   hash-kernel-hook,
   kernel-layout-check,
   ninja,
+  nix-ninja,
+  nixVersions,
+  patchelf,
   python3,
   remove-bytecode-hook,
   strip-rpath-hook,
@@ -102,6 +107,9 @@
   # or `null` when unknown.
   provenance,
 
+  # Compile incrementally with nix-ninja (experimental).
+  useNixNinja ? false,
+
   src,
 }:
 
@@ -150,6 +158,42 @@ let
 
   cudaOxideSupport = rustSupport && cudaSupport && cudaOxide;
 
+  nixNinjaSupported = stdenv.hostPlatform.isLinux && !metalSupport && !rustSupport;
+
+  buildWithNixNinja = useNixNinja && nixNinjaSupported;
+
+  # Tools (and their hooks) that are required to compile for the backend.
+  # These are also the only native build inputs (besides CMake) that nix-ninja
+  # needs.
+  backendBuildTools =
+    lib.optionals cudaSupport [
+      cmakeNvccThreadsHook
+      cuda_nvcc
+    ]
+    ++ lib.optionals rocmSupport [
+      hipccThreadsHook
+      clr
+    ];
+
+  # Name of the extension library that CMake produces.
+  libraryFile = "_${moduleName}_${buildConfig.backend}_${rev}.so";
+
+  mkNixNinjaBuild = import ../nix-ninja-build.nix {
+    inherit
+      stdenv
+      writeShellScript
+      cmake
+      coreutils
+      ninja
+      patchelf
+      nix-ninja
+      ;
+
+    # The daemon needs to be Nix 2.36 or later (`builder-rpc-v0`). Pin the
+    # series, so that a nixpkgs update does not move us to another release.
+    nix = nixVersions.nix_2_36;
+  };
+
   # cuda-bindings runs bindgen against a single CUDA include directory that
   # must provide both `cuda.h` and `curand.h` (and include crt headers).
   rustCudaToolkit = pkgs.symlinkJoin {
@@ -190,6 +234,48 @@ in
 
 stdenv.mkDerivation (
   prevAttrs:
+  let
+    # Stage one of a nix-ninja build: compile the extension library.
+    nixNinjaBuild = mkNixNinjaBuild (
+      {
+        name = "${kernelName}-tvm-ffi-ext-nix-ninja";
+        inherit (prevAttrs)
+          src
+          buildInputs
+          cmakeFlags
+          env
+          hipccThreads
+          nvccThreads
+          ;
+        nativeBuildInputs = backendBuildTools;
+        target = libraryFile;
+        dontSetupCUDAToolkitCompilers = true;
+      }
+      // lib.optionalAttrs (cudaSupport || rocmSupport) {
+        # Upper bound of the number of compiler threads.
+        NIX_NINJA_THREADS_MAX = toString (
+          if cudaSupport then prevAttrs.nvccThreads else prevAttrs.hipccThreads
+        );
+        passthroughEnv = [ "NIX_NINJA_THREADS_MAX" ];
+        taskPrelude = ''
+          threads="$NIX_NINJA_THREADS_MAX"
+          if [ "''${NIX_BUILD_CORES:-0}" -gt 0 ] && [ "$NIX_BUILD_CORES" -lt "$threads" ]; then
+            threads="$NIX_BUILD_CORES"
+          fi
+        ''
+        + (
+          if cudaSupport then
+            ''
+              export NVCC_APPEND_FLAGS="--threads=$threads"
+            ''
+          else
+            ''
+              export HIPCC_THREADS="$threads"
+            ''
+        );
+      }
+    );
+  in
   {
     name = "${kernelName}-tvm-ffi-ext";
 
@@ -247,7 +333,7 @@ stdenv.mkDerivation (
       zip-build-hook
       hash-kernel-hook
       ninja
-      kernel-builder
+      kernel-tool
       kernel-layout-check
       remove-bytecode-hook
       torch-ops-check
@@ -422,5 +508,24 @@ stdenv.mkDerivation (
       lockFile = cargoLock;
       outputHashes = rustGitHashes;
     };
+  }
+  // lib.optionalAttrs buildWithNixNinja {
+    # Stage two of a nix-ninja build: instead of compiling, install the library
+    # that nix-ninja built. CMake only copies the library (and the other files)
+    # to the output with `--install`, it does not rebuild anything.
+    dontUseNinjaBuild = true;
+    dontUseNinjaInstall = true;
+
+    buildPhase = ''
+      runHook preBuild
+      cp ${nixNinjaBuild.target}/${libraryFile} .
+      runHook postBuild
+    '';
+
+    installPhase = ''
+      runHook preInstall
+      cmake --install .
+      runHook postInstall
+    '';
   }
 )

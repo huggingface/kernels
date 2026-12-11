@@ -46,6 +46,12 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    # hipify only converts the files that match the (absolute) project
+    # directory, so make sure that both directories are absolute. Build
+    # systems that run commands in isolation can pass them as relative paths.
+    args.project_dir = os.path.abspath(args.project_dir)
+    args.output_dir = os.path.abspath(args.output_dir)
+
     # Limit include scope to project_dir only
     includes = [os.path.join(args.project_dir, "*")]
 

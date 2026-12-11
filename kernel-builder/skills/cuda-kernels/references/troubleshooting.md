@@ -46,7 +46,7 @@ output[idx] = from_float(result, (scalar_t*)nullptr);
 
 ### 3. Build Errors Mentioning pybind11 / Py_LIMITED_API / abi3
 
-**Problem:** Errors like `pybind11 does not support the limited API`, undefined `PyCFunction` variants, or `kernel-builder check-abi` failures.
+**Problem:** Errors like `pybind11 does not support the limited API`, undefined `PyCFunction` variants, or `kernel-tool check-abi` failures.
 
 **Cause:** The kernel uses a disallowed binding pattern — `#include <torch/extension.h>` (which transitively includes pybind11), `PYBIND11_MODULE`, or a hand-written `setup.py` with `torch.utils.cpp_extension.CUDAExtension`. kernel-builder compiles against the Python limited API (ABI3); pybind11 and setuptools extensions cannot be used.
 

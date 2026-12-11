@@ -83,7 +83,7 @@
         }
         # Check that we can also build the non-stable ABI version preceding the stable ABI version.
         {
-          name = "relu-torch-stable-abi-kernel";
+          name = "relu-torch-stable-abi-kernel-torch210";
           path = ./relu-torch-stable-abi;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch210-${cudaVersion}-${sys}"};
         }
@@ -209,7 +209,7 @@
         }
         # Check that we can also build the non-stable ABI version preceding the stable ABI version.
         {
-          name = "relu-torch-stable-abi-kernel";
+          name = "relu-torch-stable-abi-kernel-torch210";
           path = ./relu-torch-stable-abi;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch210-${rocmVersion}-${sys}"};
         }
@@ -254,7 +254,7 @@
         }
         # Check that we can also build the non-stable ABI version preceding the stable ABI version.
         {
-          name = "relu-torch-stable-abi-kernel";
+          name = "relu-torch-stable-abi-kernel-torch210";
           path = ./relu-torch-stable-abi;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch210-xpu20253-${sys}"};
         }
@@ -318,7 +318,7 @@
         }
         # Check that we can also build the non-stable ABI version preceding the stable ABI version.
         {
-          name = "relu-torch-stable-abi-kernel";
+          name = "relu-torch-stable-abi-kernel-torch210";
           path = ./relu-torch-stable-abi;
           drv = sys: out: out.packages.${sys}.redistributable.${"torch210-cpu-${sys}"};
         }

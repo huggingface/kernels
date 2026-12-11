@@ -467,6 +467,31 @@ def test_missing_kernel_build_falls_back(monkeypatch, caplog):
             kernelize(layer, device="cuda", mode=Mode.INFERENCE, use_fallback=False)
 
 
+def test_missing_kernel_build_retries_only_on_next_kernelize(monkeypatch):
+    repo = LayerRepository(repo_id="kernels-test/no-compatible-build", layer_name="SiluAndMul", version=1)
+    attempts = 0
+
+    def unavailable_build():
+        nonlocal attempts
+        attempts += 1
+        raise FileNotFoundError("Cannot find a build variant for this system")
+
+    monkeypatch.setattr(repo, "load", unavailable_build)
+    model = nn.Sequential(SiluAndMulWithKernel(), SiluAndMulWithKernel())
+    mapping = {"SiluAndMul": {"cpu": repo}}
+
+    with use_kernel_mapping(mapping, inherit_mapping=False):
+        kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
+        assert attempts == 1
+
+        kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
+        assert attempts == 2
+
+        with pytest.raises(FileNotFoundError, match="Cannot find a build variant"):
+            kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=False)
+        assert attempts == 3
+
+
 def test_kernel_condition_skips_kernelization(caplog):
     @use_kernel_forward_from_hub("SiluAndMulNonExisting", condition=lambda module: False)
     class SiluAndMulConditionSkipped(SiluAndMul):

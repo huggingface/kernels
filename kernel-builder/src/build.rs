@@ -4,7 +4,7 @@ use eyre::Result;
 
 use crate::list_variants::variants;
 use crate::nix::{Flake, Nix, NixSubcommand};
-use crate::util::check_or_infer_kernel_dir;
+use kernels_common::util::check_or_infer_kernel_dir;
 
 fn prepare_build(
     kernel_dir: Option<PathBuf>,

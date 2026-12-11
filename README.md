@@ -76,7 +76,7 @@ different tiers:
 | CPU        | ✓               | ✓                      | ✓                       | 1    |
 | ROCm       | ✓               | ✓                      | ✓                       | 1    |
 | Metal      | ✓               | ✓                      | ✓                       | 1    |
-| XPU        | ✓               | ✓                      | ✗                       | 2    |
+| XPU        | ✓               | ✓                      | ✓                       | 1    |
 | TPU        | ✓               | ✓                      | ✗                       | 2    |
 | Huawei NPU | ✓               | ✗                      | ✗                       | 3    |
 | Neuron     | ✓               | x                      | x                       | 3    |

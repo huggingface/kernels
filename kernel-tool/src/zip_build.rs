@@ -11,7 +11,7 @@ use kernels_common::metadata::Metadata;
 use walkdir::WalkDir;
 use zip::{write::SimpleFileOptions, CompressionMethod, DateTime, ZipWriter};
 
-use crate::util::{check_or_infer_kernel_dir, discover_variants};
+use kernels_common::util::{check_or_infer_kernel_dir, discover_variants};
 
 /// Fixed deflate level for reproducibility.
 const COMPRESSION_LEVEL: i64 = 6;

@@ -18,3 +18,10 @@ def _find_ops_name() -> str:
 
 
 _OPS_NAME = _find_ops_name()
+
+
+def add_op_namespace_prefix(op_name: str) -> str:
+    """
+    Prefix op by namespace.
+    """
+    return f"{_OPS_NAME}::{op_name}"

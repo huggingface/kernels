@@ -11,32 +11,32 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "ocloc";
-  version = "26.22";
+  version = "26.44";
 
   srcs = [
     (fetchurl {
-      url = "https://github.com/intel/compute-runtime/releases/download/26.22.38646.4/intel-ocloc_26.22.38646.4-0_amd64.deb";
-      hash = "sha256-JXRYQeZiecf/H/bC1NqeyRFoXBLhycVgnZnk1Uo2TcA=";
+      url = "https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-ocloc_26.44.40734.8-0_amd64.deb";
+      hash = "sha256-/HO2difIVoLC+cRyZvMP4gkigBpl5i+GOSOvB/1nYX4=";
     })
     (fetchurl {
-      url = "https://github.com/intel/intel-graphics-compiler/releases/download/v2.36.3/intel-igc-core-2_2.36.3+21719_amd64.deb";
-      hash = "sha256-ngl1rHUBW0Meuy2oGoArn9HiijwnAxOpdWnNHmpsYEg=";
+      url = "https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-core-2_2.43.9+23453_amd64.deb";
+      hash = "sha256-VSkW93HY7GmgToj3xadg8pycsjAtv3IeveIUTq6UgX8=";
     })
     (fetchurl {
-      url = "https://github.com/intel/intel-graphics-compiler/releases/download/v2.36.3/intel-igc-opencl-2_2.36.3+21719_amd64.deb";
-      hash = "sha256-NQpSMx54S7f7ntQumTtcRLfmVi/HTSzzECsptqV2+oU=";
+      url = "https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-opencl-2_2.43.9+23453_amd64.deb";
+      hash = "sha256-rsCb8uHzD2v7eVl6QrP32ZNcWDXFz7+GPyjO/0j8iNY=";
     })
     (fetchurl {
-      url = "https://github.com/intel/compute-runtime/releases/download/26.22.38646.4/intel-opencl-icd_26.22.38646.4-0_amd64.deb";
-      hash = "sha256-b9rC6KKqz4ROv9kFIb9xArPrtE9pwbztGpeFp86Wo8I=";
+      url = "https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-opencl-icd_26.44.40734.8-0_amd64.deb";
+      hash = "sha256-nVSiOVfLaVqWAtOJ5w0SSzc0MxpzLn4gB0u2iU4iHSI=";
     })
     (fetchurl {
-      url = "https://github.com/intel/compute-runtime/releases/download/26.22.38646.4/libigdgmm12_22.10.0_amd64.deb";
-      hash = "sha256-YDGmPW6KEs5hwU78FfLI5ycGEobjgguFlObQBhXgTVQ=";
+      url = "https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libigdgmm12_22.10.2_amd64.deb";
+      hash = "sha256-BT/OrbhKHS+aMKDRvJsWQks/GpDMSZAPzYCq3PJcik0=";
     })
     (fetchurl {
-      url = "https://github.com/intel/compute-runtime/releases/download/26.22.38646.4/libze-intel-gpu1_26.22.38646.4-0_amd64.deb";
-      hash = "sha256-i++fJOA/gm+TwHYIG9oTxqw6+9nkK5+48pj6tlIzDi8=";
+      url = "https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libze-intel-gpu1_26.44.40734.8-0_amd64.deb";
+      hash = "sha256-ngozX/7ubTiXSyddB07yqVxI3d29UHr4EEGIVyeOgUI=";
     })
   ];
   dontStrip = true;

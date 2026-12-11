@@ -13,6 +13,7 @@ This list will be updated as new PyTorch versions are released.
 - `torch213-cpu-aarch64-darwin`
 - `torch214-cpu-aarch64-darwin`
 - `torch215-cpu-aarch64-darwin`
+- `torch216-cpu-aarch64-darwin`
 
 ## Metal aarch64-darwin
 
@@ -22,6 +23,7 @@ This list will be updated as new PyTorch versions are released.
 - `torch213-metal-aarch64-darwin`
 - `torch214-metal-aarch64-darwin`
 - `torch215-metal-aarch64-darwin`
+- `torch216-metal-aarch64-darwin`
 
 ## CPU aarch64-linux
 
@@ -31,6 +33,7 @@ This list will be updated as new PyTorch versions are released.
 - `torch213-cpu-aarch64-linux`
 - `torch214-cpu-aarch64-linux`
 - `torch215-cpu-aarch64-linux`
+- `torch216-cpu-aarch64-linux`
 
 ## CUDA aarch64-linux
 
@@ -51,6 +54,9 @@ This list will be updated as new PyTorch versions are released.
 - `torch214-cu132-aarch64-linux`
 - `torch215-cu132-aarch64-linux`
 - `torch215-cu134-aarch64-linux`
+- `torch216-cu132-aarch64-linux`
+- `torch216-cu134-aarch64-linux`
+- `torch216-cu135-aarch64-linux`
 
 ## CPU x86_64-linux
 
@@ -60,6 +66,7 @@ This list will be updated as new PyTorch versions are released.
 - `torch213-cpu-x86_64-linux`
 - `torch214-cpu-x86_64-linux`
 - `torch215-cpu-x86_64-linux`
+- `torch216-cpu-x86_64-linux`
 
 ## CUDA x86_64-linux
 
@@ -80,6 +87,9 @@ This list will be updated as new PyTorch versions are released.
 - `torch214-cu132-x86_64-linux`
 - `torch215-cu132-x86_64-linux`
 - `torch215-cu134-x86_64-linux`
+- `torch216-cu132-x86_64-linux`
+- `torch216-cu134-x86_64-linux`
+- `torch216-cu135-x86_64-linux`
 
 ## ROCm x86_64-linux
 
@@ -95,6 +105,8 @@ This list will be updated as new PyTorch versions are released.
 - `torch214-rocm72-x86_64-linux`
 - `torch215-rocm100-x86_64-linux`
 - `torch215-rocm714-x86_64-linux`
+- `torch216-rocm101-x86_64-linux`
+- `torch216-rocm102-x86_64-linux`
 
 ## TPU x86_64-linux
 
@@ -108,6 +120,7 @@ This list will be updated as new PyTorch versions are released.
 - `torch213-xpu20260-x86_64-linux`
 - `torch214-xpu20261-x86_64-linux`
 - `torch215-xpu20261-x86_64-linux`
+- `torch216-xpu20262-x86_64-linux`
 
 ## Python-only kernels
 

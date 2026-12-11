@@ -33,6 +33,8 @@ jobs:
           ( cd kernels && cargo fmt --all -- --check )
       - name: Cargo fmt (kernel-builder)
         run: ( cd kernel-builder && cargo fmt --all -- --check )
+      - name: Cargo fmt (kernel-tool)
+        run: ( cd kernel-tool && cargo fmt --all -- --check )
       - name: Cargo fmt (kernel-port)
         run: ( cd kernel-port && cargo fmt --all -- --check )
 
@@ -64,6 +66,8 @@ jobs:
           ( cd kernels && cargo clippy -- -D warnings )
       - name: Clippy (kernel-builder)
         run: ( cd kernel-builder && cargo clippy -- -D warnings )
+      - name: Clippy (kernel-tool)
+        run: ( cd kernel-tool && cargo clippy -- -D warnings )
       - name: Clippy (kernel-port)
         run: ( cd kernel-port && cargo clippy -- -D warnings )
 
@@ -90,5 +94,7 @@ jobs:
         run: cargo test -p kernels-common
       - name: Test (kernel-builder)
         run: cargo test -p hf-kernel-builder
+      - name: Test (kernel-tool)
+        run: cargo test -p kernel-tool
       - name: Test (kernel-port)
         run: cargo test -p kernel-port

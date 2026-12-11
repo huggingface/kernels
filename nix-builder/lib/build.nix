@@ -2,6 +2,9 @@
   lib,
   pkgs,
 
+  # Build Torch extensions incrementally with nix-ninja (experimental).
+  useNixNinja ? false,
+
   # Every `buildSets` argument is a list of build sets. Each build set is
   # a attrset of the form
   #
@@ -280,6 +283,7 @@ rec {
           pythonDeps
           backendPythonDeps
           provenance
+          useNixNinja
           ;
 
         cargoLock = if hasRustKernels then src + "/Cargo.lock" else null;
@@ -316,6 +320,7 @@ rec {
           pythonDeps
           backendPythonDeps
           provenance
+          useNixNinja
           ;
 
         inherit torchStableAbiVersion;
@@ -395,7 +400,7 @@ rec {
       # Fill card iff we build any variants.
       postInstall = lib.optionalString (buildSets != [ ]) ''
         if [ -f "${path}/CARD.md" ]; then
-          ${(builtins.head buildSets).pkgs.kernel-builder}/bin/kernel-builder fill-card ${path} $out/CARD.md
+          ${(builtins.head buildSets).pkgs.kernel-tool}/bin/kernel-tool fill-card ${path} $out/CARD.md
         fi
       '';
     };
@@ -627,6 +632,7 @@ rec {
               with pkgs;
               [
                 kernel-builder
+                kernel-tool
               ]
               ++ (pythonNativeCheckInputs buildSet.python3.pkgs);
             buildInputs = [ python ];

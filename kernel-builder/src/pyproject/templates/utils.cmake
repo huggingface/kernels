@@ -139,6 +139,7 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
   foreach (SRC ${SRCS})
     get_source_file_property(include_dirs "${SRC}" INCLUDE_DIRECTORIES)
     get_source_file_property(compile_options "${SRC}" COMPILE_OPTIONS)
+    get_source_file_property(compile_definitions "${SRC}" COMPILE_DEFINITIONS)
     string(REGEX REPLACE "\.cu$" "\.hip" SRC ${SRC})
     string(REGEX REPLACE "cuda" "hip" SRC ${SRC})
 
@@ -155,6 +156,12 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
         PROPERTIES COMPILE_OPTIONS "${compile_options}")
     endif()
 
+    if(compile_definitions)
+      set_source_files_properties(
+        ${SRC}
+        PROPERTIES COMPILE_DEFINITIONS "${compile_definitions}")
+    endif()
+
     list(APPEND HIP_SRCS "${CMAKE_CURRENT_BINARY_DIR}/${SRC}")
   endforeach()
 
@@ -166,11 +173,56 @@ function (hipify_sources_target OUT_SRCS NAME ORIG_SRCS)
     message(FATAL_ERROR "No Python executable found. Set Python3_EXECUTABLE or Python_EXECUTABLE.")
   endif()
 
+  #
+  # hipify converts the headers that the sources include. A header that
+  # needs changes is written to a new file, named by the same rules as
+  # `get_hip_file_path` in torch's hipify. Both the headers (inputs) and the
+  # hipified headers (outputs) have to be known to the build system for
+  # builds that run each command in isolation. Headers that do not change
+  # through hipify are not written.
+  #
+  set(HDRS ${CXX_SRCS})
+  list(FILTER HDRS INCLUDE REGEX "\\.(h|hh|hpp|hxx|cuh)$")
+  set(HIP_HDRS)
+  set(HDR_DEPS)
+  foreach (HDR ${HDRS})
+    # hipify copies the project to the output directory, so hipified
+    # sources can include the headers relative to their own location. Depend
+    # on the headers through their absolute path. A relative path would be
+    # resolved to the copy in the build directory that this command produces,
+    # making the command depend on its own output.
+    if(IS_ABSOLUTE "${HDR}")
+      list(APPEND HDR_DEPS "${HDR}")
+    else()
+      list(APPEND HDR_DEPS "${CMAKE_CURRENT_SOURCE_DIR}/${HDR}")
+      list(APPEND HIP_HDRS "${CMAKE_CURRENT_BINARY_DIR}/${HDR}")
+    endif()
+    get_filename_component(HDR_DIR "${HDR}" DIRECTORY)
+    get_filename_component(HDR_ROOT "${HDR}" NAME_WLE)
+    get_filename_component(HDR_EXT "${HDR}" LAST_EXT)
+    set(HIP_DIR "${HDR_DIR}")
+    string(REPLACE "cuda" "hip" HIP_DIR "${HIP_DIR}")
+    string(REPLACE "CUDA" "HIP" HIP_DIR "${HIP_DIR}")
+    string(REPLACE "THC" "THH" HIP_DIR "${HIP_DIR}")
+    set(HIP_ROOT "${HDR_ROOT}")
+    string(REPLACE "cuda" "hip" HIP_ROOT "${HIP_ROOT}")
+    string(REPLACE "CUDA" "HIP" HIP_ROOT "${HIP_ROOT}")
+    string(REPLACE "THC" "THH" HIP_ROOT "${HIP_ROOT}")
+    if(HIP_DIR STREQUAL HDR_DIR AND HIP_ROOT STREQUAL HDR_ROOT)
+      set(HIP_ROOT "${HIP_ROOT}_hip")
+    endif()
+    if(HIP_DIR)
+      list(APPEND HIP_HDRS "${CMAKE_CURRENT_BINARY_DIR}/${HIP_DIR}/${HIP_ROOT}${HDR_EXT}")
+    else()
+      list(APPEND HIP_HDRS "${CMAKE_CURRENT_BINARY_DIR}/${HIP_ROOT}${HDR_EXT}")
+    endif()
+  endforeach()
+
   add_custom_target(
     hipify${NAME}
     COMMAND "${_PYTHON_EXECUTABLE}" ${CMAKE_SOURCE_DIR}/cmake/hipify.py -p ${CMAKE_SOURCE_DIR} -o ${CMAKE_CURRENT_BINARY_DIR} ${SRCS}
-    DEPENDS ${CMAKE_SOURCE_DIR}/cmake/hipify.py ${SRCS}
-    BYPRODUCTS ${HIP_SRCS}
+    DEPENDS ${CMAKE_SOURCE_DIR}/cmake/hipify.py ${SRCS} ${HDR_DEPS}
+    BYPRODUCTS ${HIP_SRCS} ${HIP_HDRS}
     COMMENT "Running hipify on ${NAME} extension source files.")
 
   # Swap out original extension sources with hipified sources.
@@ -522,7 +574,7 @@ function (define_gpu_extension_target GPU_MOD_NAME)
   cmake_parse_arguments(PARSE_ARGV 1
     GPU
     "WITH_SOABI"
-    "DESTINATION;LANGUAGE;USE_SABI"
+    "DESTINATION;LANGUAGE;USE_SABI;OUTPUT_NAME"
     "SOURCES;COMPILE_FLAGS;INCLUDE_DIRECTORIES;LIBRARIES")
 
   # Add hipify preprocessing step when building with HIP/ROCm.
@@ -559,8 +611,10 @@ function (define_gpu_extension_target GPU_MOD_NAME)
   target_compile_options(${GPU_MOD_NAME} PRIVATE
     $<$<COMPILE_LANGUAGE:${GPU_LANGUAGE}>:${GPU_COMPILE_FLAGS}>)
 
-  target_compile_definitions(${GPU_MOD_NAME} PRIVATE
-    "-DTORCH_EXTENSION_NAME=${GPU_MOD_NAME}")
+  # Set the output name of the extension, when given.
+  if (GPU_OUTPUT_NAME)
+    set_target_properties(${GPU_MOD_NAME} PROPERTIES OUTPUT_NAME "${GPU_OUTPUT_NAME}")
+  endif()
 
   target_include_directories(${GPU_MOD_NAME} PRIVATE csrc
     ${GPU_INCLUDE_DIRECTORIES})

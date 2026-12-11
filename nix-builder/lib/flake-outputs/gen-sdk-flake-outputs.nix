@@ -76,21 +76,28 @@ let
       (!(lib.hasPrefix "abi3" python.abi) || lib.versionAtLeast buildSet.python3.version python.version)
       "Build set Python ${buildSet.python3.version} cannot load an SDK for Python ${python.version} (${python.abi})";
 
-  variantOf =
+  variantNamesOf =
     buildSet:
-    if !noarch then
-      if useBackend then
-        buildSet.variants.sdkVariant python
-      else
-        buildSet.variants.sdkVariantNoBackend python
-    else if !useBackend then
-      buildSet.variants.sdkNoarchVariantNoBackend
-    else
-      buildSet.variants.sdkNoarchVariant;
+    import ../variants/sdk.nix {
+      inherit lib python useBackend;
+      inherit (buildSet) buildConfig;
+    };
+  variantOf = buildSet: (variantNamesOf buildSet).variant;
+  attrNameOf = buildSet: (variantNamesOf buildSet).attrName;
+
+  # The SDK does not depend on the Torch version, so pick one Torch version
+  # from the build set per variant.
+  uniqueByVariant =
+    sets:
+    lib.attrValues (
+      lib.listToAttrs (map (buildSet: lib.nameValuePair (variantOf buildSet) buildSet) sets)
+    );
 
   # Filter buildsets that can build for the given Python ABI version for
   # arch SDKs. For noarch SDKs, all build sets are applicable.
-  applicableBuildSets = if noarch then buildSets else lib.filter checkPython buildSets;
+  applicableBuildSets = uniqueByVariant (
+    if noarch then buildSets else lib.filter checkPython buildSets
+  );
 
   # SDK source provenance that is added to the metadata.
   provenance = {
@@ -164,7 +171,7 @@ let
         # Order matters: remove bytecode, then hash.
         pkgs.remove-bytecode-hook
         pkgs.hash-kernel-hook
-        pkgs.kernel-builder
+        pkgs.kernel-tool
         (pkgs.get-kernel-check.override {
           python3 = loadCheckPython;
           inherit kernels;
@@ -239,10 +246,9 @@ import ./gen-flake-outputs.nix {
     applicableBuildSets
     repoId
     branch
-    variantOf
+    variantNamesOf
     ;
   buildSets = applicableBuildSets;
-  archVariantOf = variantOf;
 
   mkBundle =
     sets:
@@ -256,13 +262,20 @@ import ./gen-flake-outputs.nix {
         ${lib.concatMapStringsSep "\n" (set: "cp -r ${variantDrvs.${variantOf set}}/* $out/") sets}
       '';
 
-  mkRedistributable = sets: lib.genAttrs (map variantOf sets) (variant: variantDrvs.${variant});
+  mkRedistributable =
+    sets:
+    lib.listToAttrs (
+      map (buildSet: {
+        name = attrNameOf buildSet;
+        value = variantDrvs.${variantOf buildSet};
+      }) sets
+    );
 
   mkTestShells =
     sets:
     lib.listToAttrs (
       map (buildSet: {
-        name = variantOf buildSet;
+        name = attrNameOf buildSet;
         value = buildSet.pkgs.mkShell {
           buildInputs = [ (testPython buildSet) ];
           shellHook = ''
@@ -290,7 +303,7 @@ import ./gen-flake-outputs.nix {
             tests = mkTests { inherit buildSet; };
           in
           {
-            name = variant;
+            name = attrNameOf buildSet;
             value = writeShellScriptBin "ci-test" ''
               unset LD_LIBRARY_PATH
               export LOCAL_KERNELS="${localKernels variant}"

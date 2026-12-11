@@ -9,7 +9,7 @@ use kernels_common::config::Build;
 use minijinja::{context, Environment};
 use rustpython_parser::{ast, Parse};
 
-use crate::util::check_or_infer_kernel_dir;
+use kernels_common::util::check_or_infer_kernel_dir;
 
 fn extract_all(kernel_dir: &Path, module_name: &str) -> Option<Vec<String>> {
     let init_path = ["mlx-ext", "torch-ext", "tvm-ffi-ext"]

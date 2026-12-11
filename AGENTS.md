@@ -93,11 +93,38 @@ Kernel flakes provide two types of development shells:
 
 CI tests can be run with `nix run .#ci-test` or `nix run .#ciTests.<variant>`.
 
+## Nix development recommendations
+
+This section describes some recommendations for using Nix during development.
+
+### Avoid `path:` flake references
+
+Never use `path:` flake references (or `--override-input <name> path:...`) that
+point to this repository. A `path:` input copies and hashes the entire directory
+on every evaluation, including files that are untracked or ignored by git. Since
+this directory can get huge during development (e.g. Cargo build) outputs, this
+is very slow.
+
+Use one of these instead:
+
+- `git+file:///absolute/path/to/repo` for inputs and overrides. This only uses
+  git-tracked files.
+- A relative flake reference (`.` or `.#attr`) when building the flake you are
+  in.
+
+### Avoid `--impure` unless it is really needed
+
+The reasons are twofold:
+
+- We always use pure evaluation during actual kernel builds, so any
+  testing/research is ideally also done under pure evaluation.
+- `--impure` skips the evaluation cache, which makes repeated evaluations slow.
+
 ## Developer-specific instructions
 
 Before any other action, try to read `AGENTS.local.md` in the repository root
 (next to this file). Do this by reading that exact path, not by searching for
 it: the file is a local file that is typically not tracked by git, so search
-tools may not find it. Only conclude that the file does not exist if reading
-the path fails. If it exists, follow the instructions in it. Say in your first
+tools may not find it. Only conclude that the file does not exist if reading the
+path fails. If it exists, follow the instructions in it. Say in your first
 message whether you read one.

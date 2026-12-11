@@ -28,6 +28,7 @@
           allOutputs buildSet.torch
           ++ lib.concatMap allOutputs buildSet.extension.extraBuildDeps
           ++ allOutputs kernel-builder
+          ++ allOutputs kernel-tool
           ++ allOutputs kernel-port
           ++ allOutputs (overrideTorch python3.pkgs.einops)
           ++ allOutputs buildSet.python3.pkgs.jax

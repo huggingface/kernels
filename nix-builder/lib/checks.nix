@@ -23,6 +23,17 @@ let
   expectedTorchVersion = "2.13.0";
   kernelBuildSetTorchVersions = lib.unique (map (buildSet: buildSet.torch.version) kernelBuildSets);
 
+  # `filterBundle` tests.
+  reluBoundsOutputs = genKernelFlakeOutputs {
+    inherit self;
+    path = ../tests/kernels/relu-torch-bounds;
+  };
+  inherit (reluBoundsOutputs.lib.${stdenv.hostPlatform.system}) filterBundle;
+  incrementalFilterBundle =
+    reluBoundsOutputs.lib.${stdenv.hostPlatform.system}.incremental.filterBundle;
+  fullBundleDrv = reluBoundsOutputs.packages.${stdenv.hostPlatform.system}.bundle.drvPath;
+  expectedTorchMajorMinor = lib.versions.majorMinor expectedTorchVersion;
+
   badRegistrationCheck = testers.testBuildFailure' {
     drv =
       (genKernelFlakeOutputs {
@@ -187,6 +198,39 @@ assert lib.assertMsg
   ''
     Torch minver/maxver filtering does not work: expected only build sets with Torch ${expectedTorchVersion}, got: ${lib.concatStringsSep ", " kernelBuildSetTorchVersions}
   '';
+assert lib.assertMsg ((filterBundle (_: true)).drvPath == fullBundleDrv) ''
+  filterBundle does not work: a filter that accepts everything should give the full bundle.
+'';
+assert lib.assertMsg ((filterBundle (_: false)).drvPath != fullBundleDrv) ''
+  filterBundle does not work: a filter that rejects everything should not give the full bundle.
+'';
+assert lib.assertMsg
+  (
+    (filterBundle (buildConfig: buildConfig.torchVersion == expectedTorchMajorMinor)).drvPath
+    == fullBundleDrv
+  )
+  ''
+    filterBundle does not work: filtering on Torch ${expectedTorchMajorMinor} should give the full bundle for relu-torch-bounds.
+  '';
+assert lib.assertMsg
+  (
+    (filterBundle (buildConfig: buildConfig.torchVersion != expectedTorchMajorMinor)).drvPath
+    != fullBundleDrv
+  )
+  ''
+    filterBundle does not work: filtering out Torch ${expectedTorchMajorMinor} should not give the full bundle for relu-torch-bounds.
+  '';
+assert lib.assertMsg
+  (
+    (incrementalFilterBundle (_: true)).drvPath
+    == reluBoundsOutputs.packages.${stdenv.hostPlatform.system}.incremental.bundle.drvPath
+  )
+  ''
+    incremental filterBundle does not work: a filter that accepts everything should give the full incremental bundle.
+  '';
+assert lib.assertMsg ((incrementalFilterBundle (_: true)).drvPath != fullBundleDrv) ''
+  incremental filterBundle does not work: the incremental bundle should differ from the non-incremental bundle.
+'';
 assert lib.assertMsg (torchVersionUtilsTestFailures == [ ]) ''
   torch-version-utils tests failed: ${builtins.toJSON torchVersionUtilsTestFailures}
 '';

@@ -4,10 +4,11 @@ find_package(SyclTla)
 
 if(DPCPP_VERSION STREQUAL "2025.3")
   set(SYCL_TLA_REVISION "v0.8" CACHE STRING "sycl-tla revision to use")
-elseif(DPCPP_VERSION STREQUAL "2026.0" OR DPCPP_VERSION STREQUAL "2026.1")
+elseif(DPCPP_VERSION VERSION_GREATER_EQUAL "2026.0")
   # v0.9.1 has no cri kernel support. v0.9.2 has a flash-attention forward
   # regression (up to 8x slower than v0.8 on BMG) that is fixed in v0.9.3.
-  set(SYCL_TLA_REVISION "v0.9.3" CACHE STRING "sycl-tla revision to use")
+  # The v0.9.3 tag was deleted upstream; pin to the commit it pointed at.
+  set(SYCL_TLA_REVISION "7b56b936b87f799f80dde60c2fd8d11c1128cebb" CACHE STRING "sycl-tla revision to use")
 else()
   message(FATAL_ERROR "Unknown DPCPP_VERSION: ${DPCPP_VERSION}")
 endif()
@@ -77,6 +78,10 @@ set(DPCPP_AOT_MIN_VERSION "2026.0")
 if(DPCPP_VERSION VERSION_GREATER_EQUAL DPCPP_AOT_MIN_VERSION)
   set(SYCL_AOT_DEVICES "{{ sycl_aot_devices }}")
   set(SYCL_OFFLOAD_TARGETS "{{ sycl_offload_targets }}")
+{% if sycl_aot_internal_options %}
+  # general.xpu.cri-grf-size: GRF size of the cri kernels that do not set one.
+  set(SYCL_AOT_INTERNAL_OPTIONS "{{ sycl_aot_internal_options }}")
+{% endif %}
 else()
   set(SYCL_OFFLOAD_TARGETS "spir64")
 endif()

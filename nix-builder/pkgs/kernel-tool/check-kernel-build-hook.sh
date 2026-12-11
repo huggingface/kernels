@@ -5,7 +5,7 @@ _checkKernelBuildHook() {
     echo "Skipping kernel build check"
   else
     echo "Checking kernel build"
-    kernel-builder check-builds "$out/"
+    kernel-tool check-builds "$out/"
   fi
 }
 

@@ -6,10 +6,7 @@ use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::Shell;
 use eyre::{Context, Result};
 use kernels_common::config::{v6, Build, BuildCompat};
-
-mod card;
-mod check_abi;
-use check_abi::{run_check_abi, CheckAbiArgs};
+use kernels_common::util::check_or_infer_kernel_dir;
 
 mod completions;
 use completions::print_completions;
@@ -19,9 +16,6 @@ use develop::{devshell, testshell};
 
 mod build;
 use build::{run_build, run_build_and_copy};
-
-mod hash;
-use hash::hash_kernel;
 
 mod hf;
 
@@ -34,9 +28,6 @@ use list_variants::list_variants;
 mod upload;
 use upload::{run_upload, RepoTypeArg, UploadArgs};
 
-mod provenance;
-use provenance::{add_provenance, GitState};
-
 mod pyproject;
 use pyproject::{clean_pyproject, create_pyproject};
 
@@ -45,13 +36,6 @@ mod nix;
 mod skills;
 
 mod util;
-use util::check_or_infer_kernel_dir;
-
-mod validate_builds;
-use validate_builds::check_builds;
-
-mod zip_build;
-use zip_build::zip_build;
 
 #[derive(Args, Debug)]
 struct NixArgs {
@@ -161,15 +145,6 @@ enum Commands {
         kernel_dir: Option<PathBuf>,
     },
 
-    /// Check the ABI compatibility of a kernel extension.
-    CheckAbi(CheckAbiArgs),
-
-    /// Validate kernel builds.
-    CheckBuilds {
-        #[arg(name = "KERNEL_DIR")]
-        kernel_dir: Option<PathBuf>,
-    },
-
     /// Generate CMake files for a kernel extension build.
     CreatePyproject {
         #[arg(name = "KERNEL_DIR")]
@@ -190,21 +165,6 @@ enum Commands {
         unique_id: Option<String>,
     },
 
-    /// Add provenance to the metadata of built kernels or SDKs.
-    #[command(hide = true)]
-    AddProvenance {
-        /// JSON file with the provenance of the kernel (or SDK) and of the
-        /// `kernel-builder` sources (their git state). Unknown provenance must
-        /// be `null`, e.g.:
-        /// `{"kernel": {"commit": "<SHA>", "dirty": false}, "builder": null}`.
-        #[arg(name = "PROVENANCE")]
-        provenance: PathBuf,
-
-        /// Directory with the build variants.
-        #[arg(name = "KERNEL_DIR")]
-        kernel_dir: Option<PathBuf>,
-    },
-
     /// Spawn a kernel development shell.
     Devshell {
         #[arg(name = "KERNEL_DIR")]
@@ -218,18 +178,6 @@ enum Commands {
         nix_args: NixArgs,
     },
 
-    /// Render the CARD.md template for a kernel.
-    #[command(hide = true)]
-    FillCard {
-        /// Kernel source directory (current directory when not specified).
-        #[arg(value_name = "KERNEL_DIR")]
-        kernel_dir: Option<PathBuf>,
-
-        /// File to write the rendered card to (defaults to stdout).
-        #[arg(value_name = "OUTPUT")]
-        output: Option<PathBuf>,
-    },
-
     /// List build variants.
     ListVariants {
         #[arg(name = "KERNEL_DIR")]
@@ -238,20 +186,6 @@ enum Commands {
         /// Only list variants for the current architecture.
         #[arg(long)]
         arch: bool,
-    },
-
-    /// Hash the builds of a kernel.
-    Hash {
-        #[arg(name = "KERNEL_DIR")]
-        kernel_dir: Option<PathBuf>,
-    },
-
-    /// Zip the build variants of a kernel or SDK.
-    #[command(hide = true)]
-    ZipBuild {
-        /// Directory with the build variants.
-        #[arg(name = "VARIANTS_DIR")]
-        variants_dir: PathBuf,
     },
 
     /// Spawn a kernel test shell.
@@ -407,10 +341,6 @@ fn main() -> Result<()> {
             target_dir,
             unique_id,
         } => create_pyproject(kernel_dir, target_dir, force, unique_id),
-        Commands::AddProvenance {
-            provenance,
-            kernel_dir,
-        } => add_provenance(kernel_dir, GitState::from_file(provenance)?),
         Commands::Devshell {
             kernel_dir,
             variant,
@@ -423,8 +353,6 @@ fn main() -> Result<()> {
             variant,
         ),
         Commands::ListVariants { kernel_dir, arch } => list_variants(kernel_dir, arch),
-        Commands::Hash { kernel_dir } => hash_kernel(kernel_dir),
-        Commands::ZipBuild { variants_dir } => zip_build(variants_dir),
         Commands::Testshell {
             kernel_dir,
             variant,
@@ -439,11 +367,6 @@ fn main() -> Result<()> {
         Commands::UpdateBuild { kernel_dir } => update_build(kernel_dir),
         Commands::CheckConfig { kernel_dir } => {
             check_config(kernel_dir)?;
-            Ok(())
-        }
-        Commands::CheckAbi(args) => run_check_abi(args),
-        Commands::CheckBuilds { kernel_dir } => {
-            check_builds(kernel_dir)?;
             Ok(())
         }
         Commands::GenerateDocs => {
@@ -462,7 +385,6 @@ fn main() -> Result<()> {
                 force,
             } => skills::add_skill(skill, claude, codex, opencode, global, dest, force),
         },
-        Commands::FillCard { kernel_dir, output } => card::fill_card(kernel_dir, output),
         Commands::CleanPyproject {
             kernel_dir,
             target_dir,

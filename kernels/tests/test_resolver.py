@@ -12,6 +12,7 @@ import kernels._internals.resolver as resolver_module
 from kernels._internals._versions import resolve_version_spec_as_ref
 from kernels._internals.hf_hub import _get_hf_api
 from kernels._internals.install import install_kernel
+from kernels._internals.load import get_kernel
 from kernels._internals.resolver import (
     HubCacheResolver,
     HubResolver,
@@ -567,3 +568,44 @@ def test_resolve_local_kernel_keeps_rejection_reasons(tmp_path):
     # The `build/` pass finds no variants and must not drop the reasons from
     # the pass over `tmp_path`.
     assert "torch-xpu: " in str(exc_info.value)
+
+
+@pytest.fixture
+def snapshot_download_calls(monkeypatch, tmp_path):
+    """Record `snapshot_download` kwargs using an empty kernels cache."""
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    calls = []
+    snapshot_download = HfApi.snapshot_download
+
+    def recording_snapshot_download(self, *args, **kwargs):
+        calls.append(kwargs)
+        return snapshot_download(self, *args, **kwargs)
+
+    monkeypatch.setattr(HfApi, "snapshot_download", recording_snapshot_download)
+    return calls
+
+
+def test_remote_kernel_install_cached_is_quiet(snapshot_download_calls, capfd):
+    get_kernel("kernels-community/relu", version=1, backend="cpu")
+    assert snapshot_download_calls[-1].get("tqdm_class") is None
+    capfd.readouterr()
+
+    get_kernel("kernels-community/relu", version=1, backend="cpu")
+    assert snapshot_download_calls[-1].get("tqdm_class") is resolver_module._SilentTqdm
+    assert "Fetching" not in capfd.readouterr().err
+
+
+def test_remote_kernel_install_cached_restores_deleted_file(snapshot_download_calls):
+    import torch
+    import torch.nn.functional as F
+
+    variant_path = install_kernel("kernels-community/relu", version=1, backend="cpu")
+    get_kernel("kernels-community/relu", version=1, backend="cpu")
+    (so_path,) = variant_path.glob("*.so")
+    so_path.unlink()
+
+    relu = get_kernel("kernels-community/relu", version=1, backend="cpu")
+    assert snapshot_download_calls[-1].get("tqdm_class") is resolver_module._SilentTqdm
+    assert so_path.exists()
+    x = torch.randn(10, 20)
+    torch.testing.assert_close(relu.relu(x), F.relu(x))

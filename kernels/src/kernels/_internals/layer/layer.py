@@ -631,6 +631,7 @@ def kernelize_layer(
     device_type: Device,
     use_fallback: KernelizeFallback,
     device_index: int | None = None,
+    failed_repos: set[RepositoryProtocol] | None = None,
 ):
     module_class = type(module)
     layer_name = module_class.kernel_layer_name  # type: ignore[attr-defined]
@@ -686,11 +687,17 @@ def kernelize_layer(
     logging.info(f"Using function/layer from repo {repo}")
     logging.debug(f"kernelize mode: {mode}, repo mode: {repo_mode}")
 
+    if failed_repos is not None and repo in failed_repos:
+        _replace_forward(module, module_class)
+        return
+
     try:
         layer = _get_layer_memoize(repo, module_class)
     except FileNotFoundError:
         if KernelizeFallback.CANNOT_LOAD not in use_fallback:
             raise
+        if failed_repos is not None:
+            failed_repos.add(repo)
         logger.info(
             "Kernel for layer `%s` on %s could not be loaded; using the original forward.",
             layer_name,

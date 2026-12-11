@@ -14,6 +14,7 @@
 
 {
   nccl,
+  nccl-ep ? null,
   triton-cuda,
   triton-rocm,
   triton-xpu,
@@ -44,6 +45,7 @@ in
 callPackage ./generic.nix {
   inherit
     nccl
+    nccl-ep
     triton-cuda
     triton-rocm
     triton-xpu

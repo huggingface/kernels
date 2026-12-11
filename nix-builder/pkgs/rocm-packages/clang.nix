@@ -1,6 +1,7 @@
 {
   stdenv,
   wrapCCWith,
+  amdrocm-runtime,
   bintools,
   glibc,
   hip-parallel-driver,
@@ -76,6 +77,8 @@
     "-resource-dir=$out/resource-root"
     "-fuse-ld=lld"
     "--rocm-device-lib-path=${llvm}/amdgcn/bitcode"
+    # Used to find libamdhip64.so when linking with --hip-link.
+    "--hip-path=${amdrocm-runtime}"
     "-rtlib=compiler-rt"
     "-unwindlib=libunwind"
     "-Wno-unused-command-line-argument"

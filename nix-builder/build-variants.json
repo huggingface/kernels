@@ -6,7 +6,8 @@
       "torch212-cpu-aarch64-darwin",
       "torch213-cpu-aarch64-darwin",
       "torch214-cpu-aarch64-darwin",
-      "torch215-cpu-aarch64-darwin"
+      "torch215-cpu-aarch64-darwin",
+      "torch216-cpu-aarch64-darwin"
     ],
     "metal": [
       "torch210-metal-aarch64-darwin",
@@ -14,7 +15,8 @@
       "torch212-metal-aarch64-darwin",
       "torch213-metal-aarch64-darwin",
       "torch214-metal-aarch64-darwin",
-      "torch215-metal-aarch64-darwin"
+      "torch215-metal-aarch64-darwin",
+      "torch216-metal-aarch64-darwin"
     ]
   },
   "aarch64-linux": {
@@ -24,7 +26,8 @@
       "torch212-cpu-aarch64-linux",
       "torch213-cpu-aarch64-linux",
       "torch214-cpu-aarch64-linux",
-      "torch215-cpu-aarch64-linux"
+      "torch215-cpu-aarch64-linux",
+      "torch216-cpu-aarch64-linux"
     ],
     "cuda": [
       "torch210-cu126-aarch64-linux",
@@ -43,7 +46,10 @@
       "torch214-cu130-aarch64-linux",
       "torch214-cu132-aarch64-linux",
       "torch215-cu132-aarch64-linux",
-      "torch215-cu134-aarch64-linux"
+      "torch215-cu134-aarch64-linux",
+      "torch216-cu132-aarch64-linux",
+      "torch216-cu134-aarch64-linux",
+      "torch216-cu135-aarch64-linux"
     ]
   },
   "x86_64-linux": {
@@ -53,7 +59,8 @@
       "torch212-cpu-x86_64-linux",
       "torch213-cpu-x86_64-linux",
       "torch214-cpu-x86_64-linux",
-      "torch215-cpu-x86_64-linux"
+      "torch215-cpu-x86_64-linux",
+      "torch216-cpu-x86_64-linux"
     ],
     "cuda": [
       "torch210-cu126-x86_64-linux",
@@ -72,7 +79,10 @@
       "torch214-cu130-x86_64-linux",
       "torch214-cu132-x86_64-linux",
       "torch215-cu132-x86_64-linux",
-      "torch215-cu134-x86_64-linux"
+      "torch215-cu134-x86_64-linux",
+      "torch216-cu132-x86_64-linux",
+      "torch216-cu134-x86_64-linux",
+      "torch216-cu135-x86_64-linux"
     ],
     "rocm": [
       "torch210-rocm70-x86_64-linux",
@@ -86,7 +96,9 @@
       "torch214-rocm714-x86_64-linux",
       "torch214-rocm72-x86_64-linux",
       "torch215-rocm100-x86_64-linux",
-      "torch215-rocm714-x86_64-linux"
+      "torch215-rocm714-x86_64-linux",
+      "torch216-rocm101-x86_64-linux",
+      "torch216-rocm102-x86_64-linux"
     ],
     "tpu": [
       "torch-tpu"
@@ -97,7 +109,8 @@
       "torch212-xpu20253-x86_64-linux",
       "torch213-xpu20260-x86_64-linux",
       "torch214-xpu20261-x86_64-linux",
-      "torch215-xpu20261-x86_64-linux"
+      "torch215-xpu20261-x86_64-linux",
+      "torch216-xpu20262-x86_64-linux"
     ]
   }
 }

@@ -91,7 +91,8 @@ Kernel flakes provide two types of development shells:
   such that tests can be run. This type of shell can be spawned using `.#test`
   or `.#testShells.<variant>`.
 
-CI tests can be run with `nix run .#ci-test` or `nix run .#ciTests.<variant>`.
+CI tests can be run with `nix run .#ci-test`, `nix run .#ciTests.<variant>`
+or `nix run .#backendCiTests.<backend>`.
 
 ## Nix development recommendations
 

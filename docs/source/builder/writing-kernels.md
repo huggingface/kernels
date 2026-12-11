@@ -683,6 +683,13 @@ use `nix run .#ciTests.<variant>`. For instance:
 $ nix run .#ciTests.torch210-cpu-x86_64-linux
 ```
 
+To run the tests for a backend, use `nix run .#backendCiTests.<backend>`. This
+tests the same variant that `backendCi.<backend>` builds. For instance:
+
+```bash
+$ nix run .#backendCiTests.cpu
+```
+
 When running the tests on a non-NixOS systems, make sure that
 [the CUDA driver library can be found](https://danieldk.eu/Software/Nix/Nix-CUDA-on-non-NixOS-systems#solutions).
 

@@ -214,6 +214,15 @@ in
     // lib.optionalAttrs (mkCiTests != null) {
       inherit ciTests;
       ci-test = ciTests.${bestVariant};
+
+      # The ci-test of the build set that backendCi.<backend> builds.
+      backendCiTests = builtins.listToAttrs (
+        builtins.map (backend: {
+          name = backend;
+          value =
+            ciTests.${(variantNamesOf (builtins.head (backendSets backend buildSetsSorted))).archAttrName};
+        }) (lib.unique (map backendOf buildSetsSorted))
+      );
     }
     // extraPackages { inherit pkgs overrideTorch; };
 }

@@ -269,6 +269,7 @@ pub struct CudaGeneral {
 
 pub struct XpuGeneral {
     pub cri_grf_size: Option<u32>,
+    pub torch_minver: Option<Version<2>>,
     pub kernel_depends: Option<Vec<KernelDependency>>,
     pub python_depends: Option<Vec<String>>,
 }
@@ -840,6 +841,32 @@ mod tests {
             };
             assert!(err.contains(expected), "{err}");
         }
+    }
+
+    #[test]
+    fn v6_xpu_torch_minver_round_trip() {
+        let config = r#"
+            [general]
+            name = "xpu-kernel"
+            version = 1
+            edition = 6
+            license = "Apache-2.0"
+            backends = ["xpu"]
+
+            [general.xpu]
+            torch-minver = "2.14"
+
+            [torch]
+            src = ["torch-ext/torch_binding.cpp"]
+        "#;
+
+        let parsed: v6::Build = toml::from_str(config).unwrap();
+        let serialized = toml::to_string(&parsed).unwrap();
+        assert!(serialized.contains("torch-minver = \"2.14\""), "{serialized}");
+        let build = Build::try_from(toml::from_str::<v6::Build>(&serialized).unwrap()).unwrap();
+
+        let torch_minver = build.general.xpu.unwrap().torch_minver.unwrap();
+        assert_eq!(torch_minver.to_string(), "2.14");
     }
 
     #[test]

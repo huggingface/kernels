@@ -99,6 +99,7 @@ pub struct TpuGeneral {
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct XpuGeneral {
     pub cri_grf_size: Option<u32>,
+    pub torch_minver: Option<Version<2>>,
     pub kernel_depends: Option<Vec<KernelDependency>>,
     pub python_depends: Option<Vec<String>>,
 }
@@ -358,6 +359,7 @@ impl From<XpuGeneral> for super::XpuGeneral {
     fn from(xpu: XpuGeneral) -> Self {
         Self {
             cri_grf_size: xpu.cri_grf_size,
+            torch_minver: xpu.torch_minver,
             kernel_depends: xpu.kernel_depends,
             python_depends: xpu.python_depends,
         }
@@ -611,6 +613,7 @@ impl From<super::XpuGeneral> for XpuGeneral {
     fn from(xpu: super::XpuGeneral) -> Self {
         Self {
             cri_grf_size: xpu.cri_grf_size,
+            torch_minver: xpu.torch_minver,
             kernel_depends: xpu.kernel_depends,
             python_depends: xpu.python_depends,
         }

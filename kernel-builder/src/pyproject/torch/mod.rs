@@ -201,6 +201,7 @@ fn render_preamble(
 ) -> Result<()> {
     let cuda_minver = general.cuda.as_ref().and_then(|c| c.minver.as_ref());
     let cuda_maxver = general.cuda.as_ref().and_then(|c| c.maxver.as_ref());
+    let xpu_torch_minver = general.xpu.as_ref().and_then(|x| x.torch_minver.as_ref());
 
     // The backend is detected at CMake configure time, so render the stable ABI
     // version (if any) for each backend and let CMake select the right one.
@@ -230,6 +231,7 @@ fn render_preamble(
                 cuda_maxver => cuda_maxver.map(|v| v.to_string()),
                 torch_minver => torch.minver.as_ref().map(|v| v.to_string()),
                 torch_maxver => torch.maxver.as_ref().map(|v| v.to_string()),
+                xpu_torch_minver => xpu_torch_minver.map(|v| v.to_string()),
                 stable_abi => stable_abi,
             },
             &mut *write,

@@ -197,6 +197,13 @@ elseif(GPU_LANG STREQUAL "SYCL")
     message(FATAL_ERROR "Intel SYCL C++ compiler (icpx) and/or C compiler (icx) not found. Please install Intel oneAPI toolkit.")
   endif()
 
+  {% if xpu_torch_minver %}
+    if (TORCH_VERSION VERSION_LESS {{ xpu_torch_minver }})
+      message(FATAL_ERROR "Torch version ${TORCH_VERSION} is too old for XPU. "
+        "Minimum required version is {{ xpu_torch_minver }}.")
+    endif()
+  {% endif %}
+
   execute_process(
     COMMAND ${ICPX_COMPILER} --version
     OUTPUT_VARIABLE ICPX_VERSION_OUTPUT

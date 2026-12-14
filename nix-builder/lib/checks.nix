@@ -23,6 +23,20 @@ let
   expectedTorchVersion = "2.13.0";
   kernelBuildSetTorchVersions = lib.unique (map (buildSet: buildSet.torch.version) kernelBuildSets);
 
+  # `general.xpu.torch-minver` must only affect XPU build sets.
+  xpuTorchMinver = "2.14";
+  xpuMinverBuildSets = build.applicableBuildSets {
+    inherit buildSets;
+    path = ../tests/kernels/relu-xpu-torch-minver;
+  };
+  xpuMinverTorchVersions =
+    backend:
+    lib.unique (
+      map (buildSet: buildSet.torch.version) (
+        lib.filter (buildSet: buildSet.buildConfig.backend == backend) xpuMinverBuildSets
+      )
+    );
+
   # `filterBundle` tests.
   reluBoundsOutputs = genKernelFlakeOutputs {
     inherit self;
@@ -197,6 +211,19 @@ assert lib.assertMsg
   (builtins.all (buildSet: buildSet.torch.version == expectedTorchVersion) kernelBuildSets)
   ''
     Torch minver/maxver filtering does not work: expected only build sets with Torch ${expectedTorchVersion}, got: ${lib.concatStringsSep ", " kernelBuildSetTorchVersions}
+  '';
+assert lib.assertMsg
+  (
+    xpuMinverTorchVersions "xpu" != [ ]
+    && builtins.all (v: lib.versionAtLeast v xpuTorchMinver) (xpuMinverTorchVersions "xpu")
+  )
+  ''
+    general.xpu.torch-minver filtering does not work: expected XPU build sets with Torch >= ${xpuTorchMinver}, got: ${lib.concatStringsSep ", " (xpuMinverTorchVersions "xpu")}
+  '';
+assert lib.assertMsg
+  (builtins.any (v: lib.versionOlder v xpuTorchMinver) (xpuMinverTorchVersions "cuda"))
+  ''
+    general.xpu.torch-minver must not affect other backends: expected CUDA build sets with Torch < ${xpuTorchMinver}, got: ${lib.concatStringsSep ", " (xpuMinverTorchVersions "cuda")}
   '';
 assert lib.assertMsg ((filterBundle (_: true)).drvPath == fullBundleDrv) ''
   filterBundle does not work: a filter that accepts everything should give the full bundle.

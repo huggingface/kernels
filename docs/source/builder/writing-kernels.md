@@ -245,6 +245,13 @@ The following sections enumerate all supported options for `build.toml`.
   that depends on `sycl_tla` and is built for CRI only (with
   `-D__SYCL_TARGET_INTEL_GPU_CRI__=1` in its `sycl-flags`), because the option
   is not supported for other GPUs.
+- `torch-minver` (optional): the minimum required Torch version for XPU builds.
+  XPU build variants for older Torch versions are not built. Other backends are
+  not affected. This option _must not_ be set under normal circumstances, since
+  it can exclude Torch build variants that are
+  [required for compliant kernels](../kernel-requirements.md). This option is
+  provided for XPU kernels that require newer Torch or oneAPI versions, or that
+  take too long to build for every XPU build variant.
 
 ### Framework sections
 

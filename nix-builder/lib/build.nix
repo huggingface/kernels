@@ -70,6 +70,13 @@ rec {
           maxCuda = kernelConfig.toml.general.cuda.maxver or "99.9";
           minTorch = kernelConfig.toml.torch.minver or "2.0";
           maxTorch = kernelConfig.toml.torch.maxver or "99.9";
+          # XPU can raise the Torch lower bound for the XPU build sets only.
+          minTorchFor =
+            backend:
+            if backend == "xpu" then
+              maxVersion minTorch (kernelConfig.toml.general.xpu.torch-minver or "2.0")
+            else
+              minTorch;
           versionBetween =
             minver: maxver: ver:
             builtins.compareVersions ver minver >= 0 && builtins.compareVersions ver maxver <= 0;
@@ -83,7 +90,9 @@ rec {
               cudaVersionSupported =
                 buildSet.buildConfig.backend != "cuda"
                 || versionBetween minCuda maxCuda buildSet.buildConfig.cudaVersion;
-              torchVersionSupported = versionBetween minTorch maxTorch buildSet.buildConfig.torchVersion;
+              torchVersionSupported =
+                versionBetween (minTorchFor buildSet.buildConfig.backend) maxTorch
+                  buildSet.buildConfig.torchVersion;
             in
             backendSupported && cudaVersionSupported && frameworkSupported && torchVersionSupported;
         in

@@ -6,6 +6,7 @@ license = "Apache-2.0"
 backends = [
     "cpu",
     "cuda",
+    "metal",
     "rocm",
     "xpu",
 ]
@@ -55,4 +56,14 @@ src = [
     "xpu/common.h",
     "xpu/scale.cpp",
     "xpu/shift.cpp",
+]
+
+[kernel.incremental_units_metal]
+language = "cpp-metal"
+depends = ["torch"]
+src = [
+    "metal/common.h",
+    "metal/ops.mm",
+    "metal/scale.metal",
+    "metal/shift.metal",
 ]

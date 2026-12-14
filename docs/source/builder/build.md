@@ -15,7 +15,7 @@ installing Nix in the following way:
 - Linux: use the [official Nix installer](https://nixos.org/download/).
 - macOS: use the
   [Determinate Nix installer](https://docs.determinate.systems/determinate-nix/).
-  In addition, Xcode 16.x is currently required to build kernels.
+  In addition, Xcode 26.x is currently required to build kernels.
 
 ### Using the Hugging Face binary cache
 
@@ -287,8 +287,8 @@ units. Using incremental builds requires a Nix client and daemon with version >=
 - `dynamic-derivations`
 - `recursive-nix`
 
-Incremental builds are currently only supported for Torch and tvm-ffi kernels
-using the CUDA, ROCm, XPU, or CPU backend.
+Incremental builds are currently supported for Torch kernels using the CUDA,
+ROCm, XPU, Metal, or CPU backend.
 
 Since incremental builds require a very recent version of Nix and the
 aforementioned experimental features, they are not used by default. Instead,

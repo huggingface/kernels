@@ -15,6 +15,9 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, ops) {
 #elif defined(XPU_KERNEL)
   ops.impl("scale", torch::kXPU, &scale);
   ops.impl("shift", torch::kXPU, &shift);
+#elif defined(METAL_KERNEL)
+  ops.impl("scale", torch::kMPS, &scale);
+  ops.impl("shift", torch::kMPS, &shift);
 #endif
 }
 

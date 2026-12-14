@@ -21,8 +21,8 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "huggingface";
     repo = "nix-ninja";
-    rev = "8dd9d74e2ab25d3b91a57589863881a7bc016bbf";
-    hash = "sha256-cEOQY6OK6Ms7vk3OHxBPtxJvb1AEKvkppYNu8cuJO6c=";
+    rev = "71c481861e8c8bac6d8ef3e908f8b606c8d172c1";
+    hash = "sha256-nGA3wRq/XWG+JDTRIvBQwBvumuXwSPMiLVl5GUElnNs=";
   };
 
   cargoHash = "sha256-L2yWUy07hoyjmQcD9IyXkA1CJ3j4QFNAeWHr97yLC9U=";
@@ -43,6 +43,6 @@ rustPlatform.buildRustPackage {
     description = "Ninja-compatible build tool that creates a Nix derivation per translation unit";
     homepage = "https://github.com/pdtpartners/nix-ninja";
     license = lib.licenses.mit;
-    platforms = lib.platforms.linux;
+    platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };
 }

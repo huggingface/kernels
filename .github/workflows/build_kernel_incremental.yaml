@@ -81,3 +81,40 @@ jobs:
       # Check that changes only rebuild the compilation units that are affected.
       - name: Test incremental rebuilds
         run: .github/scripts/check-incremental-units.sh ${{ matrix.variant }}
+
+  build-macos:
+    permissions:
+      contents: read
+    name: Build kernel incrementally (${{ matrix.variant }})
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - torch212-cpu-aarch64-darwin
+          - torch212-metal-aarch64-darwin
+    steps:
+      - name: "Select Xcode"
+        run: sudo xcrun xcode-select -s /Applications/Xcode_26.0.app
+      - name: "Install Metal Toolchain"
+        run: xcodebuild -downloadComponent metalToolchain
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+        with:
+          installer-version: 2.36.0
+          # Metal builds need the relaxed sandbox to access the Metal Toolchain.
+          extra-conf: |
+            experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix
+            sandbox = relaxed
+      - uses: cachix/cachix-action@1eb2ef646ac0255473d23a5907ad7b04ce94065c # v17
+        with:
+          name: huggingface
+          #authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+      - name: Nix info
+        run: |
+          nix --version
+          nix config show experimental-features
+      - name: Check the Nix version
+        run: nix --version | grep -F "nix (Nix) 2.36."
+      - name: Test incremental rebuilds
+        run: .github/scripts/check-incremental-units.sh ${{ matrix.variant }}

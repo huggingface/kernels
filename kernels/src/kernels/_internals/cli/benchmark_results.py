@@ -8,13 +8,12 @@ table, e.g. a Hugging Face dataset, and filtered or grouped without joins.
 Records are written as JSON Lines with the fields declared in `FIELDS`. Use
 `load_records` to load many files: `datasets.load_dataset("json", ...)` infers
 the schema from the first file, which breaks on e.g. a column that is empty there.
-For the same reason, records pushed to the Hub are written as Parquet with the
-fixed schema from `arrow_schema`.
+For the same reason, datasets on the Hub declare the schema in their card, see
+`dataset_features`.
 Benchmark- and vendor-specific data goes into the `params` and `hardware` objects.
 """
 
 import glob
-import io
 import json
 import uuid
 from datetime import datetime, timezone
@@ -231,42 +230,25 @@ def load_records(paths: "str | Path | list[str | Path]") -> Any:
     return Dataset.from_list([r for f in files for r in read_records(f)], features=features)
 
 
-def arrow_schema() -> Any:
-    """The Arrow schema of `FIELDS`, `json` fields are stored as JSON strings."""
-    pa = _import_pyarrow()
-    types = {"string": pa.string(), "int": pa.int64(), "float": pa.float64(), "bool": pa.bool_()}
-    types |= {"list[float]": pa.list_(pa.float64()), "json": pa.string()}
-    return pa.schema(
-        [pa.field(name, types[kind]) for name, kind in FIELDS.items()],
-        metadata={"kernels_benchmark_schema_version": str(SCHEMA_VERSION)},
-    )
+def dataset_features() -> list[dict[str, Any]]:
+    """`FIELDS` as `dataset_info.features` of a dataset card, `json` fields are JSON strings."""
+    types = {"string": "string", "int": "int64", "float": "float64", "bool": "bool", "json": "string"}
+    return [
+        {"name": name, "list": "float64"} if kind == "list[float]" else {"name": name, "dtype": types[kind]}
+        for name, kind in FIELDS.items()
+    ]
 
 
-def records_to_parquet(records: list[dict[str, Any]]) -> bytes:
-    """Write records as Parquet with the same schema for every run, whatever fields it left empty."""
-    pa = _import_pyarrow()
-    import pyarrow.parquet as pq  # type: ignore[import-untyped,import-not-found,unused-ignore]
-
-    rows = []
+def records_to_jsonl(records: list[dict[str, Any]]) -> bytes:
+    """Records in the current schema with every field present, `json` fields as JSON strings."""
+    lines = []
     for record in records:
         row = normalize_record(record)
         for name, kind in FIELDS.items():
             if kind == "json" and row[name] is not None:
                 row[name] = json.dumps(row[name], sort_keys=True)
-        rows.append(row)
-    buf = io.BytesIO()
-    pq.write_table(pa.Table.from_pylist(rows, schema=arrow_schema()), buf, compression="zstd")
-    return buf.getvalue()
-
-
-def _import_pyarrow() -> Any:
-    try:
-        import pyarrow  # type: ignore[import-untyped,import-not-found,unused-ignore]
-    except ImportError as e:
-        raise ImportError(
-            "Writing benchmark results as Parquet requires pyarrow: pip install 'kernels[benchmark]'"
-        ) from e
-    return pyarrow
+        lines.append(json.dumps(row) + "\n")
+    return "".join(lines).encode()
 
 
 def record_key(record: dict[str, Any]) -> str:

@@ -118,13 +118,6 @@ Benchmark a local kernel checkout (must contain `benchmarks/`):
 kernels benchmark ./my_kernel
 ```
 
-Benchmark a published kernel with local benchmark scripts, e.g. scripts that
-are not on the Hub yet:
-
-```bash
-kernels benchmark kernels-community/activation@v1 --benchmarks ./activation/benchmarks
-```
-
 ## Output
 
 - By default, a table is printed (timings in ms).
@@ -222,37 +215,30 @@ machines in one place:
 kernels benchmark kernels-community/activation@v1 --push-to-hub my-org/kernel-benchmarks
 ```
 
-Runs saved with `--output` can be pushed later with `benchmark-push`. Runs of a
-local checkout are recorded with its path, use `--record-as` to record them as
-runs of the kernel on the Hub instead:
-
-```bash
-kernels benchmark-push my-org/kernel-benchmarks results/*.jsonl --record-as kernels-community/activation@v1
-```
-
 The dataset is created as a private dataset if it does not exist, pass
 `--public` to create a public one. Pushing requires a token with write access,
-see `hf auth login`.
+see `hf auth login`. If the push fails, the records are saved to the `--output`
+file, or to `kernels-benchmark-<run id>.jsonl` when it is not set.
 
 Every run is stored as a separate file, so runs pushed at the same time from
 different machines do not conflict:
 
 ```
-data/<org>--<kernel>/<timestamp>-<device>-<run id>.parquet
+data/<org>--<kernel>/<timestamp>-<device>-<run id>.jsonl
 ```
 
 `<device>` is the GPU the run used, or the backend (e.g. `cpu`) for runs without
-a GPU. The files are written as Parquet with the same schema for every run, so runs
-from different devices (e.g. with and without device timings) load as a single
-table. In Parquet, `params` and `hardware` are stored as JSON strings. When the
-dataset has no dataset card yet, one is added that configures `data/**/*.parquet`
-as its data files, so that the dataset viewer and `datasets.load_dataset` show
-all runs:
+a GPU. Every row has all the fields of a result record, and `params` and
+`hardware` are stored as JSON strings. When the dataset has no dataset card yet,
+one is added that configures `data/**/*.jsonl` as its data files and declares
+the schema, so that runs from different devices (e.g. with and without device
+timings) load as a single table in the dataset viewer and
+`datasets.load_dataset`:
 
 ```python
-import pandas as pd
+from datasets import load_dataset
 
-df = pd.read_parquet("hf://datasets/my-org/kernel-benchmarks/data/")
+ds = load_dataset("my-org/kernel-benchmarks", split="train")
 ```
 
 ## Writing Benchmark Scripts

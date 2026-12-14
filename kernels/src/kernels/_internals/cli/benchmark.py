@@ -643,7 +643,7 @@ def discover_benchmark_classes(script_path: Path, cwd: Path) -> list[type[Benchm
 
 def discover_benchmark_scripts(
     repo_id: str,
-    benchmarks_dir: Path,
+    repo_path: Path,
 ) -> list[Path]:
     """
     Discover all benchmark scripts in the benchmarks directory.
@@ -651,6 +651,7 @@ def discover_benchmark_scripts(
     Returns:
         List of benchmark script paths
     """
+    benchmarks_dir = repo_path / "benchmarks"
     if not benchmarks_dir.exists() or not benchmarks_dir.is_dir():
         print(f"Error: No benchmarks directory found in '{repo_id}'", file=sys.stderr)
         sys.exit(1)
@@ -720,7 +721,6 @@ def run_benchmark(
     show_stats: bool = False,
     push_to_hub: str | None = None,
     public: bool = False,
-    benchmarks: str | None = None,
 ) -> BenchmarkResult:
     if MISSING_DEPS:
         print(
@@ -734,14 +734,8 @@ def run_benchmark(
     baseline_records = read_records(baseline) if baseline else None
     if push_to_hub:
         from kernels._internals.cli import benchmark_hub
-        from kernels._internals.cli.benchmark_results import _import_pyarrow
 
         benchmark_hub.check_dataset_repo(push_to_hub)
-        try:
-            _import_pyarrow()
-        except ImportError as e:
-            print(f"Error: {e}", file=sys.stderr)
-            sys.exit(1)
 
     # Suppress progress bars for cleaner output (files are often cached)
     disable_progress_bars()
@@ -784,14 +778,10 @@ def run_benchmark(
     revision = f"v{version}" if version is not None else branch
     assert revision is not None  # Guaranteed by parsing logic above
 
-    if benchmarks is not None:
-        repo_path = Path(benchmarks).resolve().parent
-        benchmarks_dir = Path(benchmarks).resolve()
-    elif is_local:
+    print(f"Downloading {repo_id}@{revision}...", file=sys.stderr)
+    if is_local:
         repo_path = repo_id_path.resolve()
-        benchmarks_dir = repo_path / "benchmarks"
     else:
-        print(f"Downloading {repo_id}@{revision}...", file=sys.stderr)
         repo_path = Path(
             str(
                 # Only the benchmark scripts are needed, the kernel itself is
@@ -804,9 +794,8 @@ def run_benchmark(
                 )
             )
         )
-        benchmarks_dir = repo_path / "benchmarks"
 
-    scripts = discover_benchmark_scripts(repo_id, benchmarks_dir)
+    scripts = discover_benchmark_scripts(repo_id, repo_path)
 
     timing_results: dict[str, TimingResults] = {}
     kernel_sha = ""
@@ -873,13 +862,11 @@ def run_benchmark(
         try:
             benchmark_hub.push_or_exit(push_to_hub, records, private=not public)
         except SystemExit:
-            if not output:
-                fallback = f"kernels-benchmark-{records[0]['run_id'][:8]}.jsonl"
-                write_records(fallback, records)
-                print(
-                    f"Results saved to: {fallback}, retry with: kernels benchmark-push {push_to_hub} {fallback}",
-                    file=sys.stderr,
-                )
+            saved = output
+            if not saved:
+                saved = f"kernels-benchmark-{records[0]['run_id'][:8]}.jsonl"
+                write_records(saved, records)
+            print(f"Results saved to: {saved}", file=sys.stderr)
             raise
 
     if baseline_records is not None:

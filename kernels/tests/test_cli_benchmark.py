@@ -542,7 +542,6 @@ def test_builtin_benchmarks_are_public():
 
 
 def test_run_benchmark_push_to_hub(fake_kernel_repo, tmp_path, monkeypatch):
-    pytest.importorskip("pyarrow")
     from kernels._internals.cli import benchmark_hub, benchmark_results
 
     pushed = []
@@ -569,7 +568,6 @@ def test_run_benchmark_push_to_hub(fake_kernel_repo, tmp_path, monkeypatch):
 
 
 def test_run_benchmark_push_failure_saves_records(fake_kernel_repo, tmp_path, monkeypatch):
-    pytest.importorskip("pyarrow")
     from huggingface_hub.errors import LocalTokenNotFoundError
 
     from kernels._internals.cli import benchmark_hub
@@ -584,27 +582,3 @@ def test_run_benchmark_push_failure_saves_records(fake_kernel_repo, tmp_path, mo
             str(fake_kernel_repo), branch=None, version=None, iterations=2, warmup=0, push_to_hub="my-org/benchmarks"
         )
     assert len(list(tmp_path.glob("kernels-benchmark-*.jsonl"))) == 1
-
-
-def test_run_benchmark_local_benchmarks_for_hub_kernel(fake_kernel_repo, tmp_path, monkeypatch):
-    import kernels
-    from kernels._internals.cli import benchmark_results
-
-    def no_download(**kwargs):
-        raise AssertionError("benchmarks should not be downloaded")
-
-    monkeypatch.setattr(benchmark, "_get_hf_api", lambda: SimpleNamespace(snapshot_download=no_download))
-    monkeypatch.setattr(kernels, "get_kernel", lambda repo_id, revision: kernels.get_local_kernel(None))
-
-    output = tmp_path / "results.jsonl"
-    benchmark.run_benchmark(
-        "kernels-community/relu",
-        branch=None,
-        version=2,
-        iterations=2,
-        warmup=0,
-        output=str(output),
-        benchmarks=str(fake_kernel_repo / "benchmarks"),
-    )
-    records = benchmark_results.read_records(output)
-    assert {(r["repo_id"], r["revision"]) for r in records} == {("kernels-community/relu", "v2")}

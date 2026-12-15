@@ -9,9 +9,9 @@
 #                check-incremental-units.sh tvm-ffi01-cpu-x86_64-linux
 #                check-incremental-units.sh torch213-xpu20260-x86_64-linux
 #
-# This requires Nix >= 2.36 with the `ca-derivations`, `dynamic-derivations`,
-# and `recursive-nix` experimental features (also for the daemon). The script
-# works on a temporary copy of the kernel, the checkout is not modified.
+# This requires Nix >= 2.36 with the `ca-derivations` and `dynamic-derivations`
+# experimental features (also for the daemon). The script works on a temporary
+# copy of the kernel, the checkout is not modified.
 
 set -euo pipefail
 

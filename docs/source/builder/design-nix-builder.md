@@ -115,10 +115,11 @@ The package sets all use a similar list of overlays:
 
 ## Incremental builds
 
-The Nix builder has experimental support for incremental builds. This uses
-several experimental Nix features: `ca-derivations`, `dynamic-derivations`, and
-`recursive-nix`. Together, these features allow us to generate derivations for
-compile units inside the Ninja build graph and then build them separately.
+The Nix builder has experimental support for incremental builds. This uses two
+experimental Nix features: `ca-derivations` and `dynamic-derivations`. Together
+with the `builder-rpc-v0` builder protocol (Nix 2.36), these features allow us
+to generate derivations for compile units inside the Ninja build graph and then
+build them separately.
 
 Incremental builds significantly change how the build is done. Non-incremental
 builds use a single derivation to build a kernel. If something changes inside

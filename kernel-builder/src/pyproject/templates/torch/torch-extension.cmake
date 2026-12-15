@@ -26,10 +26,7 @@ endif()
 if(GPU_LANG STREQUAL "SYCL")
     target_link_options(${OPS_TARGET} PRIVATE ${sycl_link_flags})
     target_link_libraries(${OPS_TARGET} PRIVATE dnnl)
-    # The static symbol table and the device symbol table (.tgtsym) that
-    # the offload bundler adds are not loaded at runtime, but take tens of
-    # MB in large kernels. ELF only: Windows has no strip, and the .pyd
-    # keeps its symbols in the .pdb.
+    # Drop symbol tables (incl. .tgtsym) not used at runtime; ELF only.
     if(NOT WIN32)
         add_custom_command(TARGET ${OPS_TARGET} POST_BUILD
             COMMAND ${CMAKE_STRIP} --strip-all --remove-section=.tgtsym $<TARGET_FILE:${OPS_TARGET}>

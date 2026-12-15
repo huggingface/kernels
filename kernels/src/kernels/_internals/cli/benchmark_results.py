@@ -8,6 +8,8 @@ table, e.g. a Hugging Face dataset, and filtered or grouped without joins.
 Records are written as JSON Lines with the fields declared in `FIELDS`. Use
 `load_records` to load many files: `datasets.load_dataset("json", ...)` infers
 the schema from the first file, which breaks on e.g. a column that is empty there.
+For the same reason, datasets on the Hub declare the schema in their card, see
+`dataset_features`.
 Benchmark- and vendor-specific data goes into the `params` and `hardware` objects.
 """
 
@@ -226,6 +228,27 @@ def load_records(paths: "str | Path | list[str | Path]") -> Any:
     types |= {"list[float]": List(Value("float64")), "json": Json()}
     features = Features({name: types[kind] for name, kind in FIELDS.items()})
     return Dataset.from_list([r for f in files for r in read_records(f)], features=features)
+
+
+def dataset_features() -> list[dict[str, Any]]:
+    """`FIELDS` as `dataset_info.features` of a dataset card, `json` fields are JSON strings."""
+    types = {"string": "string", "int": "int64", "float": "float64", "bool": "bool", "json": "string"}
+    return [
+        {"name": name, "list": "float64"} if kind == "list[float]" else {"name": name, "dtype": types[kind]}
+        for name, kind in FIELDS.items()
+    ]
+
+
+def records_to_jsonl(records: list[dict[str, Any]]) -> bytes:
+    """Records in the current schema with every field present, `json` fields as JSON strings."""
+    lines = []
+    for record in records:
+        row = normalize_record(record)
+        for name, kind in FIELDS.items():
+            if kind == "json" and row[name] is not None:
+                row[name] = json.dumps(row[name], sort_keys=True)
+        lines.append(json.dumps(row) + "\n")
+    return "".join(lines).encode()
 
 
 def record_key(record: dict[str, Any]) -> str:

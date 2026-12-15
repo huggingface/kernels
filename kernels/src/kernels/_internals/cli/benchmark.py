@@ -719,6 +719,8 @@ def run_benchmark(
     threshold: float = DEFAULT_THRESHOLD,
     fail_on_regression: bool = False,
     show_stats: bool = False,
+    push_to_hub: str | None = None,
+    public: bool = False,
 ) -> BenchmarkResult:
     if MISSING_DEPS:
         print(
@@ -730,6 +732,10 @@ def run_benchmark(
 
     # Read the baseline first, so that a bad path fails before benchmarking.
     baseline_records = read_records(baseline) if baseline else None
+    if push_to_hub:
+        from kernels._internals.cli import benchmark_hub
+
+        benchmark_hub.check_dataset_repo(push_to_hub)
 
     # Suppress progress bars for cleaner output (files are often cached)
     disable_progress_bars()
@@ -851,6 +857,17 @@ def run_benchmark(
     if print_json:
         for record in records:
             print(json.dumps(record))
+
+    if push_to_hub:
+        try:
+            benchmark_hub.push_or_exit(push_to_hub, records, private=not public)
+        except SystemExit:
+            saved = output
+            if not saved:
+                saved = f"kernels-benchmark-{records[0]['run_id'][:8]}.jsonl"
+                write_records(saved, records)
+            print(f"Results saved to: {saved}", file=sys.stderr)
+            raise
 
     if baseline_records is not None:
         compare_report(

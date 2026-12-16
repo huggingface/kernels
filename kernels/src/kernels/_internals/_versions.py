@@ -13,6 +13,10 @@ from kernels._rust import KernelVersion, Oid
 logger = logging.getLogger(__name__)
 
 
+class _OfflineCacheMissError(ValueError):
+    """Raised when a version or ref cannot be resolved from the local cache in offline mode."""
+
+
 def _cached_refs_dir(repo_id: str) -> Path:
     """The cache directory that holds the refs of a kernel repository."""
     cache_dir = _get_cache_dir() or constants.HF_HUB_CACHE
@@ -76,12 +80,13 @@ def resolve_version_spec_as_ref(repo_id: str, version_spec: int, local_files_onl
     ref = versions.get(version_spec, None)
     if ref is None:
         if local_files_only and not versions:
-            raise ValueError(
+            raise _OfflineCacheMissError(
                 f"Version {version_spec} of '{repo_id}' is not available in the local cache "
                 "and Hugging Face Hub is in offline mode. Download the kernel "
                 "while online first, or pass an explicit `revision=<commit>`."
             )
-        raise ValueError(
+        error_cls = _OfflineCacheMissError if local_files_only else ValueError
+        raise error_cls(
             f"Version {version_spec} not found, available versions: {', '.join(str(v) for v in sorted(versions.keys()))}"
         )
 
@@ -186,7 +191,7 @@ def _resolve_ref(repo_id: str, ref: str, *, local_files_only: bool) -> Oid:
     if local_files_only:
         commit = _resolve_ref_from_cache(repo_id, ref)
         if commit is None:
-            raise ValueError(
+            raise _OfflineCacheMissError(
                 f"Cannot resolve revision '{ref}' of '{repo_id}' to a commit: the ref is not in "
                 "the local cache and Hugging Face Hub is in offline mode. Download the kernel "
                 "while online first, or pass an explicit `revision=<commit>`."

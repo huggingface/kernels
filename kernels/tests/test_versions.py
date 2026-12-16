@@ -71,6 +71,25 @@ def test_a_cached_ref_must_still_be_a_commit(cached_refs):
         _resolve_ref(REPO_ID, "main", local_files_only=True)
 
 
+def test_offline_vs_online_missing_version_error_type(cached_refs, monkeypatch):
+    (cached_refs / "v1").write_text(COMMIT)
+
+    with pytest.raises(
+        versions._OfflineCacheMissError, match="Version 2 not found, available versions: 1"
+    ) as exc_info:
+        versions.resolve_version_spec_as_ref(REPO_ID, 2, local_files_only=True)
+    assert isinstance(exc_info.value, ValueError)
+
+    monkeypatch.setattr(
+        versions,
+        "_get_available_versions",
+        lambda repo_id, *, local_files_only: versions._get_available_versions_from_cache(repo_id),
+    )
+    with pytest.raises(ValueError, match="Version 2 not found, available versions: 1") as online_exc:
+        versions.resolve_version_spec_as_ref(REPO_ID, 2, local_files_only=False)
+    assert not isinstance(online_exc.value, versions._OfflineCacheMissError)
+
+
 @pytest.mark.parametrize("invalid", ["d649efb", "", "main", "z" * 40, COMMIT + "0"])
 def test_oid_rejects_anything_but_a_full_object_id(invalid):
     with pytest.raises(ValueError, match="Invalid git object id"):

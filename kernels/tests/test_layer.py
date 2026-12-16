@@ -10,7 +10,9 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
+from huggingface_hub import constants
 from huggingface_hub.errors import HfHubHTTPError
+from huggingface_hub.file_download import repo_folder_name
 from torch.nn import functional as F
 
 from kernels import (
@@ -490,6 +492,74 @@ def test_missing_kernel_build_retries_only_on_next_kernelize(monkeypatch):
         with pytest.raises(FileNotFoundError, match="Cannot find a build variant"):
             kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=False)
         assert attempts == 3
+
+
+@pytest.mark.parametrize(
+    ("cached_refs", "repo_kwargs", "error_match"),
+    [
+        ({}, {"version": 2}, "not available in the local cache"),
+        ({"v1": "a" * 40}, {"version": 2}, "Version 2 not found, available versions: 1"),
+        ({"v1": "a" * 40}, {"revision": "v2"}, "not in the local cache"),
+    ],
+)
+def test_offline_cache_miss_falls_back(tmp_path, monkeypatch, caplog, cached_refs, repo_kwargs, error_match):
+    repo_id = "kernels-test/offline-cache-miss"
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
+
+    if cached_refs:
+        refs = tmp_path / repo_folder_name(repo_id=repo_id, repo_type="kernel") / "refs"
+        refs.mkdir(parents=True)
+        for name, commit in cached_refs.items():
+            (refs / name).write_text(commit)
+
+    @use_kernel_forward_from_hub("OfflineProbe")
+    class Probe(nn.Module):
+        def forward(self, x):
+            return x + 1
+
+    repo = LayerRepository(repo_id=repo_id, layer_name="OfflineProbe", **repo_kwargs)
+    mapping = {"OfflineProbe": {"cpu": repo}}
+
+    with use_kernel_mapping(mapping, inherit_mapping=False):
+        for fallback in (KernelizeFallback.CANNOT_LOAD, KernelizeFallback.ALL):
+            caplog.clear()
+            with caplog.at_level(logging.INFO, logger="kernels._internals.layer.layer"):
+                model = kernelize(Probe(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
+            assert model(torch.tensor(41)).item() == 42
+            assert "Kernel for layer `OfflineProbe` on cpu could not be loaded" in caplog.text
+
+        for fallback in (KernelizeFallback.DEFAULT, KernelizeFallback.NONE):
+            with pytest.raises(ValueError, match=error_match):
+                kernelize(Probe(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
+
+
+@pytest.mark.parametrize(
+    ("ref_name", "repo_kwargs"),
+    [
+        ("v2", {"version": 2}),
+        ("main", {"revision": "main"}),
+    ],
+)
+def test_offline_malformed_cached_oid_does_not_fall_back(tmp_path, monkeypatch, ref_name, repo_kwargs):
+    repo_id = "kernels-test/offline-malformed-oid"
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
+
+    refs = tmp_path / repo_folder_name(repo_id=repo_id, repo_type="kernel") / "refs"
+    refs.mkdir(parents=True)
+    (refs / ref_name).write_text("not-a-commit")
+
+    @use_kernel_forward_from_hub("OfflineProbe")
+    class Probe(nn.Module):
+        def forward(self, x):
+            return x + 1
+
+    repo = LayerRepository(repo_id=repo_id, layer_name="OfflineProbe", **repo_kwargs)
+    with use_kernel_mapping({"OfflineProbe": {"cpu": repo}}, inherit_mapping=False):
+        for fallback in (KernelizeFallback.CANNOT_LOAD, KernelizeFallback.ALL):
+            with pytest.raises(ValueError, match="Invalid git object id"):
+                kernelize(Probe(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
 
 
 def test_kernel_condition_skips_kernelization(caplog):

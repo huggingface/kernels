@@ -16,6 +16,7 @@ from huggingface_hub import constants
 
 from kernels._rust import KernelDependency, KernelLocks
 
+from .._versions import _OfflineCacheMissError
 from ..hf_hub import _get_hf_api
 from ..load import (
     _get_locked_hub_resolver,
@@ -693,7 +694,7 @@ def kernelize_layer(
 
     try:
         layer = _get_layer_memoize(repo, module_class)
-    except FileNotFoundError:
+    except (FileNotFoundError, _OfflineCacheMissError):
         if KernelizeFallback.CANNOT_LOAD not in use_fallback:
             raise
         if failed_repos is not None:

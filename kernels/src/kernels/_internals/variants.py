@@ -684,8 +684,7 @@ def _backend_mismatch(backend: Backend, selected_backend: Backend, macos_version
             or backend.version.minor > selected_backend.version.minor
         ):
             return f"ROCm version ({backend.version}) is not compatible with system ROCm version ({selected_backend.version})"
-    # Same for XPU: given a system oneAPI version of x.y, only oneAPI
-    # versions x.z, where z <= y qualify.
+    # Same for XPU (oneAPI versions).
     elif isinstance(selected_backend, XPU) and isinstance(backend, XPU):
         if (
             backend.version.major != selected_backend.version.major

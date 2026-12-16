@@ -62,7 +62,7 @@ jobs:
         with:
           installer-version: 2.36.0
           extra-conf: |
-            experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix
+            experimental-features = nix-command flakes ca-derivations dynamic-derivations
             max-jobs = 4
             cores = 12
             sandbox-fallback = false

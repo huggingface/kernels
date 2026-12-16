@@ -38,6 +38,8 @@ from kernels._internals.install import (
     install_kernel,
 )
 from kernels._internals.layer.layer import (
+    _CACHED_LAYER,
+    _FAILED_LAYER_LOAD,
     _KERNEL_MAPPING,
     _validate_layer,
 )
@@ -440,6 +442,8 @@ def test_layer_fallback_works():
 
 
 def test_missing_kernel_build_falls_back(monkeypatch, caplog):
+    _CACHED_LAYER.clear()
+    _FAILED_LAYER_LOAD.clear()
     repo = LayerRepository(
         repo_id="kernels-test/no-compatible-build",
         layer_name="SiluAndMul",
@@ -467,7 +471,9 @@ def test_missing_kernel_build_falls_back(monkeypatch, caplog):
             kernelize(layer, device="cuda", mode=Mode.INFERENCE, use_fallback=False)
 
 
-def test_missing_kernel_build_retries_only_on_next_kernelize(monkeypatch):
+def test_failed_kernel_load_is_not_retried(monkeypatch):
+    _CACHED_LAYER.clear()
+    _FAILED_LAYER_LOAD.clear()
     repo = LayerRepository(repo_id="kernels-test/no-compatible-build", layer_name="SiluAndMul", version=1)
     attempts = 0
 
@@ -484,12 +490,48 @@ def test_missing_kernel_build_retries_only_on_next_kernelize(monkeypatch):
         kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
         assert attempts == 1
 
+        # A second kernelize (e.g. the next train/eval switch) must not
+        # retry the failed load against the Hub.
         kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
-        assert attempts == 2
+        assert attempts == 1
 
         with pytest.raises(FileNotFoundError, match="Cannot find a build variant"):
             kernelize(model, device="cpu", mode=Mode.INFERENCE, use_fallback=False)
-        assert attempts == 3
+        assert attempts == 1
+
+
+def test_kernel_load_value_error_falls_back(monkeypatch, caplog):
+    _CACHED_LAYER.clear()
+    _FAILED_LAYER_LOAD.clear()
+    repo = LayerRepository(repo_id="kernels-test/trust-check-fails", layer_name="SiluAndMul", version=1)
+    attempts = 0
+
+    def trust_check_fails():
+        nonlocal attempts
+        attempts += 1
+        raise ValueError("could not verify publisher trust status (simulated 429)")
+
+    monkeypatch.setattr(repo, "load", trust_check_fails)
+    layer = SiluAndMulWithKernel()
+    mapping = {"SiluAndMul": {"cpu": repo}}
+
+    # Transient Hub errors during load fall back instead of propagating
+    # when CANNOT_LOAD is opted into (e.g. KernelizeFallback.ALL).
+    with (
+        use_kernel_mapping(mapping, inherit_mapping=False),
+        caplog.at_level(logging.INFO, logger="kernels._internals.layer.layer"),
+    ):
+        kernelize(layer, device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
+    assert "could not be loaded" in caplog.text
+    assert attempts == 1
+
+    with use_kernel_mapping(mapping, inherit_mapping=False):
+        kernelize(layer, device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
+        assert attempts == 1
+
+        with pytest.raises(ValueError, match="trust status"):
+            kernelize(layer, device="cpu", mode=Mode.INFERENCE, use_fallback=False)
+        assert attempts == 1
 
 
 def test_kernel_condition_skips_kernelization(caplog):

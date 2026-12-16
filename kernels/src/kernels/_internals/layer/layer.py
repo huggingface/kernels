@@ -693,15 +693,21 @@ def kernelize_layer(
 
     try:
         layer = _get_layer_memoize(repo, module_class)
-    except FileNotFoundError:
+    except Exception as e:
+        # Any failure while resolving/loading a kernel (missing build,
+        # trust-check or network errors from the Hub, ...) is a CANNOT_LOAD
+        # fallback, so that e.g. a transient 429 cannot crash model.eval()
+        # when the caller opted into KernelizeFallback.ALL.
         if KernelizeFallback.CANNOT_LOAD not in use_fallback:
             raise
         if failed_repos is not None:
             failed_repos.add(repo)
         logger.info(
-            "Kernel for layer `%s` on %s could not be loaded; using the original forward.",
+            "Kernel for layer `%s` on %s could not be loaded; using the original forward. (%s: %s)",
             layer_name,
             device_type.type,
+            type(e).__name__,
+            e,
         )
         _replace_forward(module, module_class)
         return
@@ -820,14 +826,29 @@ def _replace_forward(
 
 _CACHED_LAYER: dict[RepositoryProtocol, Type["nn.Module"]] = {}
 
+# Failed loads are cached for the lifetime of the process as well: callers
+# such as `PreTrainedModel.train()`/`eval()` re-kernelize on every mode
+# switch, and retrying a failing load would repeat the Hub requests (trust
+# check, resolve, download) each time, risking rate limits. The cached
+# exception is re-raised without touching the Hub again.
+_FAILED_LAYER_LOAD: dict[RepositoryProtocol, Exception] = {}
+
 
 def _get_layer_memoize(repo: RepositoryProtocol, module_class: Type["nn.Module"]) -> Type["nn.Module"]:
     layer = _CACHED_LAYER.get(repo, None)
     if layer is not None:
         return layer
 
-    layer = repo.load()
-    _validate_layer(check_cls=module_class, cls=layer, repo=repo)
+    if (exc := _FAILED_LAYER_LOAD.get(repo, None)) is not None:
+        raise exc
+
+    try:
+        layer = repo.load()
+        _validate_layer(check_cls=module_class, cls=layer, repo=repo)
+    except Exception as e:
+        _FAILED_LAYER_LOAD[repo] = e
+        raise
+
     _CACHED_LAYER[repo] = layer
 
     return layer

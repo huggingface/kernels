@@ -48,10 +48,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _is_rate_limit_error(e: Exception) -> bool:
-    return isinstance(e, HfHubHTTPError) and e.response is not None and e.response.status_code == 429
-
-
 class KernelizeFallback(Flag):
     """Cases in which kernelization may keep the original layer forward.
 
@@ -703,7 +699,7 @@ def kernelize_layer(
         layer = _get_layer_memoize(repo, module_class)
     except (FileNotFoundError, HfHubHTTPError) as e:
         # For now, only skip on rate limiting errors.
-        rate_limited = _is_rate_limit_error(e)
+        rate_limited = isinstance(e, HfHubHTTPError) and e.response is not None and e.response.status_code == 429
         if isinstance(e, HfHubHTTPError) and not rate_limited:
             raise
         if KernelizeFallback.CANNOT_LOAD not in use_fallback:

@@ -75,9 +75,10 @@ def resolve_version_spec_as_ref(repo_id: str, version_spec: int, local_files_onl
 
     ref = versions.get(version_spec, None)
     if ref is None:
-        if local_files_only and not versions:
-            raise ValueError(
-                f"Version {version_spec} of '{repo_id}' is not available in the local cache "
+        if local_files_only:
+            cached = f" (cached versions: {', '.join(str(v) for v in sorted(versions))})" if versions else ""
+            raise FileNotFoundError(
+                f"Version {version_spec} of '{repo_id}' is not available in the local cache{cached} "
                 "and Hugging Face Hub is in offline mode. Download the kernel "
                 "while online first, or pass an explicit `revision=<commit>`."
             )
@@ -186,7 +187,7 @@ def _resolve_ref(repo_id: str, ref: str, *, local_files_only: bool) -> Oid:
     if local_files_only:
         commit = _resolve_ref_from_cache(repo_id, ref)
         if commit is None:
-            raise ValueError(
+            raise FileNotFoundError(
                 f"Cannot resolve revision '{ref}' of '{repo_id}' to a commit: the ref is not in "
                 "the local cache and Hugging Face Hub is in offline mode. Download the kernel "
                 "while online first, or pass an explicit `revision=<commit>`."

@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
+from huggingface_hub import constants
 from huggingface_hub.errors import HfHubHTTPError
 from torch.nn import functional as F
 
@@ -34,6 +35,7 @@ from kernels import (
     use_kernel_mapping,
     use_kernelized_func,
 )
+from kernels._internals._versions import _cached_refs_dir
 from kernels._internals.install import (
     install_kernel,
 )
@@ -465,6 +467,32 @@ def test_missing_kernel_build_falls_back(monkeypatch, caplog):
             kernelize(layer, device="cuda", mode=Mode.INFERENCE)
         with pytest.raises(FileNotFoundError, match="Cannot find a build variant"):
             kernelize(layer, device="cuda", mode=Mode.INFERENCE, use_fallback=False)
+
+
+@pytest.mark.parametrize("cached_versions", [[], [1]])
+def test_offline_uncached_version_falls_back(monkeypatch, tmp_path, cached_versions):
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
+    repo_id = "kernels-test/versions"
+    repo = LayerRepository(repo_id=repo_id, layer_name="SiluAndMul", version=2)
+
+    refs_dir = _cached_refs_dir(repo_id)
+    refs_dir.mkdir(parents=True)
+    for version in cached_versions:
+        (refs_dir / f"v{version}").write_text("a" * 40)
+
+    layer = SiluAndMulWithKernel()
+    mapping = {"SiluAndMul": {"cpu": repo}}
+    x = torch.randn(4, 16)
+    expected = F.silu(x[..., :8]) * x[..., 8:]
+
+    with use_kernel_mapping(mapping, inherit_mapping=False):
+        for fallback in [KernelizeFallback.CANNOT_LOAD, KernelizeFallback.ALL]:
+            model = kernelize(SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
+            torch.testing.assert_close(model(x), expected)
+
+        with pytest.raises(FileNotFoundError, match="offline mode"):
+            kernelize(layer, device="cpu", mode=Mode.INFERENCE, use_fallback=False)
 
 
 def test_missing_kernel_build_retries_only_on_next_kernelize(monkeypatch):

@@ -1,5 +1,6 @@
 import importlib.metadata
 import inspect
+import logging
 from importlib.metadata import Distribution
 from pathlib import Path
 from types import ModuleType
@@ -16,6 +17,8 @@ from kernels._rust import (
     KernelLocks,
     Metadata,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def lock_kernel_tree(
@@ -99,8 +102,6 @@ def extract_dependency_locks(
 
 
 def write_egg_lockfile(cmd, basename, filename):
-    import logging
-
     cwd = Path.cwd()
     pyproject_path = cwd / "pyproject.toml"
     if not pyproject_path.exists():
@@ -116,7 +117,7 @@ def write_egg_lockfile(cmd, basename, filename):
 
     lock_path = cwd / "kernels.lock"
     if not lock_path.exists():
-        logging.warning(f"Lock file {lock_path} does not exist")
+        logger.warning(f"Lock file {lock_path} does not exist")
         # Ensure that the file gets deleted in editable installs.
         data = None
     else:

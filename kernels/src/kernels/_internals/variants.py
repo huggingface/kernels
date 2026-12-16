@@ -516,7 +516,7 @@ def get_variants(api: HfApi, *, repo_id: str, revision: str) -> list[Variant]:
         try:
             variants.append(parse_variant(variant_str))
         except ValueError:
-            logging.warning(
+            logger.warning(
                 f"Repository {repo_id} (revision: {revision}) contains invalid build variant variant: {variant_str!r}"
             )
     return variants

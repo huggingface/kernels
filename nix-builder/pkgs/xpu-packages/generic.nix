@@ -3,6 +3,7 @@
   autoPatchelfHook,
   callPackage,
   fetchurl,
+  level-zero,
   stdenv,
   rpmextract,
   rsync,
@@ -31,10 +32,15 @@ stdenv.mkDerivation rec {
   ];
 
   buildInputs = [
+    level-zero
     stdenv.cc.cc.lib
     stdenv.cc.cc.libgcc
     zlib
   ];
+
+  # Many oneAPI libraries dlopen the Level Zero loader. The loader finds the
+  # GPU driver in /run/opengl-driver/lib.
+  appendRunpaths = [ "${lib.getLib level-zero}/lib" ];
 
   # Extract RPM packages using rpmextract
   unpackPhase = ''
@@ -64,16 +70,12 @@ stdenv.mkDerivation rec {
   autoPatchelfIgnoreMissingDeps = [
     # oneAPI specific libraries that should come from driver/runtime
     "libOpenCL.so.1"
-    "libze_loader.so.1"
     "libtbbmalloc.so.2"
     "libtbb.so.12"
 
     # Intel SYCL runtime libraries
     "libsycl.so.8"
     "libsycl.so.9"
-
-    "libhwloc.so.15" # Hardware Locality library
-    "libhwloc.so.5" # Hardware Locality library
 
     # System libraries that might not be available
     "libpython3.6m.so.1.0"

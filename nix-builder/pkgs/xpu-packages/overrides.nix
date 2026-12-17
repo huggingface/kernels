@@ -32,12 +32,23 @@ applyOverrides {
     };
 
   intel-oneapi-compiler-dpcpp-cpp-runtime =
-    { intel-oneapi-compiler-shared-runtime, intel-oneapi-umf }:
-    prevAttrs: {
+    {
+      lib,
+      intel-oneapi-compiler-shared-runtime,
+      intel-oneapi-openmp,
+      intel-oneapi-umf,
+    }:
+    prevAttrs:
+    {
       buildInputs = prevAttrs.buildInputs ++ [
         intel-oneapi-compiler-shared-runtime
         intel-oneapi-umf
       ];
+    }
+    // lib.optionalAttrs (lib.versionAtLeast prevAttrs.version "2026.2") {
+      # The Unified Runtime adapters that libsycl dlopens moved to the
+      # OpenMP package in oneAPI 2026.2.
+      appendRunpaths = prevAttrs.appendRunpaths ++ [ "${lib.getLib intel-oneapi-openmp}/lib" ];
     };
 
   intel-oneapi-compiler-shared-common =
@@ -58,6 +69,7 @@ applyOverrides {
 
   intel-oneapi-libfabric =
     {
+      intel-oneapi-tcm,
       numactl,
       rdma-core,
       stdenv,
@@ -66,6 +78,7 @@ applyOverrides {
     }:
     prevAttrs: {
       buildInputs = prevAttrs.buildInputs ++ [
+        intel-oneapi-tcm
         numactl
         rdma-core
         stdenv.cc.cc.lib
@@ -160,6 +173,7 @@ applyOverrides {
 
   intel-oneapi-openmp =
     {
+      lib,
       elfutils,
       intel-oneapi-compiler-dpcpp-cpp-runtime,
       intel-oneapi-compiler-shared-runtime,
@@ -167,13 +181,16 @@ applyOverrides {
       libffi,
     }:
     prevAttrs: {
-      buildInputs = prevAttrs.buildInputs ++ [
-        elfutils
-        intel-oneapi-compiler-dpcpp-cpp-runtime
-        intel-oneapi-compiler-shared-runtime
-        intel-oneapi-umf
-        libffi
-      ];
+      buildInputs =
+        prevAttrs.buildInputs
+        ++ [
+          elfutils
+          intel-oneapi-compiler-shared-runtime
+          intel-oneapi-umf
+          libffi
+        ]
+        # Since oneAPI 2026.2 the DPC++ runtime depends on OpenMP instead.
+        ++ lib.optional (lib.versionOlder prevAttrs.version "2026.2") intel-oneapi-compiler-dpcpp-cpp-runtime;
     };
 
   intel-oneapi-compiler-shared-runtime =
@@ -187,6 +204,18 @@ applyOverrides {
       autoPatchelfIgnoreMissingDeps = prevAttrs.autoPatchelfIgnoreMissingDeps ++ [
         "libonnxruntime.1.12.22.721.so"
       ];
+    };
+
+  intel-oneapi-tbb =
+    { intel-oneapi-tcm }:
+    prevAttrs: {
+      buildInputs = prevAttrs.buildInputs ++ [ intel-oneapi-tcm ];
+    };
+
+  intel-oneapi-umf =
+    { intel-oneapi-tcm }:
+    prevAttrs: {
+      buildInputs = prevAttrs.buildInputs ++ [ intel-oneapi-tcm ];
     };
 
   intel-pti =

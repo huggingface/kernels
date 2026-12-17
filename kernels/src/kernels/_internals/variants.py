@@ -684,6 +684,13 @@ def _backend_mismatch(backend: Backend, selected_backend: Backend, macos_version
             or backend.version.minor > selected_backend.version.minor
         ):
             return f"ROCm version ({backend.version}) is not compatible with system ROCm version ({selected_backend.version})"
+    # Same for XPU (oneAPI versions).
+    elif isinstance(selected_backend, XPU) and isinstance(backend, XPU):
+        if (
+            backend.version.major != selected_backend.version.major
+            or backend.version.minor > selected_backend.version.minor
+        ):
+            return f"XPU version ({backend.version}) is not compatible with system XPU version ({selected_backend.version})"
     elif backend != selected_backend:
         return f"backend ({backend.variant_str}) does not match selected backend ({selected_backend.variant_str})"
     elif isinstance(backend, Metal) and (macos_version is None or macos_version < _METAL_MIN_MACOS_VERSION):

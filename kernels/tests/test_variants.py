@@ -572,11 +572,10 @@ def test_resolve_new_format_cuda():
 
 
 def test_resolve_new_format_other_backend():
-    # Backends other than CUDA/ROCm are compared by equality, regardless of
-    # the notation used in the variant.
+    # XPU versions are compared regardless of the notation used in the variant.
     variants = [
         parse_variant("torch-2.10-xpu-2025.3-cpython-3.9-abi3-x86_64-linux"),
-        parse_variant("torch210-xpu20252-x86_64-linux"),
+        parse_variant("torch210-xpu20254-x86_64-linux"),
     ]
     result, trace = _resolve_variant_for_system(
         variants=variants,
@@ -589,7 +588,7 @@ def test_resolve_new_format_other_backend():
     )
     assert [v.variant_str for v in result] == ["torch-2.10-xpu-2025.3-cpython-3.9-abi3-x86_64-linux"]
     rejected = {vs.variant.variant_str for vs in trace if isinstance(vs, VariantRejected)}
-    assert rejected == {"torch210-xpu20252-x86_64-linux"}
+    assert rejected == {"torch210-xpu20254-x86_64-linux"}
 
 
 def test_resolve_noarch_cann():
@@ -1327,6 +1326,42 @@ def test_resolve_rocm_no_different_major():
 def test_resolve_rocm_no_newer_minor():
     result, _ = _resolve_rocm("10.0")
     assert [v.variant_str for v in result] == ["torch215-cxx11-rocm100-x86_64-linux"]
+
+
+XPU_VARIANTS = [
+    parse_variant(f"torch216-{xpu}-x86_64-linux") for xpu in ["xpu20253", "xpu20260", "xpu20262", "xpu20264"]
+]
+
+
+def _resolve_xpu(xpu_version: str):
+    return _resolve_variant_for_system(
+        variants=XPU_VARIANTS,
+        selected_backend=XPU(Version(xpu_version)),
+        cpu="x86_64",
+        os="linux",
+        torch_version=Version("2.16"),
+        torch_cxx11_abi=True,
+        tvm_ffi_version=None,
+    )
+
+
+def test_resolve_xpu_best_older_minor():
+    # Newest minor that is not newer than the system, same major only.
+    result, _ = _resolve_xpu("2026.3")
+    assert [v.variant_str for v in result] == [
+        "torch216-xpu20262-x86_64-linux",
+        "torch216-xpu20260-x86_64-linux",
+    ]
+
+
+def test_resolve_xpu_no_different_major():
+    result, _ = _resolve_xpu("2025.3")
+    assert [v.variant_str for v in result] == ["torch216-xpu20253-x86_64-linux"]
+
+
+def test_resolve_xpu_no_newer_minor():
+    result, _ = _resolve_xpu("2026.0")
+    assert [v.variant_str for v in result] == ["torch216-xpu20260-x86_64-linux"]
 
 
 def test_resolve_cpu_linux(linux_abi):

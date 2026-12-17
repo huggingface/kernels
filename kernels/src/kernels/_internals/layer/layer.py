@@ -684,8 +684,8 @@ def kernelize_layer(
 
     repo, repo_mode = repo_with_mode
 
-    logging.info(f"Using function/layer from repo {repo}")
-    logging.debug(f"kernelize mode: {mode}, repo mode: {repo_mode}")
+    logger.info("Using function/layer from repo %s", repo)
+    logger.debug("kernelize mode: %s, repo mode: %s", mode, repo_mode)
 
     if failed_repos is not None and repo in failed_repos:
         _replace_forward(module, module_class)
@@ -786,9 +786,9 @@ def _conditionally_replace_forward(
     if needs_fallback_for_compile or needs_fallback_for_backward:
         if KernelizeFallback.NO_COMPATIBLE_MODE in use_fallback:
             if needs_fallback_for_compile:
-                logging.info("Layer does not support torch.compile, using fallback")
+                logger.info("Layer does not support torch.compile, using fallback")
             if needs_fallback_for_backward:
-                logging.info("Layer does not support backward, using fallback")
+                logger.info("Layer does not support backward, using fallback")
             _replace_forward(module, module_class)
         elif needs_fallback_for_backward:
             raise ValueError(f"Function/layer from repo {repo} does not support backward, needed for mode `{mode}`")

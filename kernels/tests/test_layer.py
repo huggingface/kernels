@@ -1520,6 +1520,16 @@ def test_get_kernelized_layers(stub_kernel):
     )
 
 
+def test_kernelize_does_not_configure_root_logging(stub_kernel, monkeypatch):
+    mapping = {"StubLayer": {"cpu": _stub_repo("StubLayer")}}
+    root_logger = logging.getLogger()
+
+    with monkeypatch.context() as patch, use_kernel_mapping(mapping, inherit_mapping=False):
+        patch.setattr(root_logger, "handlers", [])
+        kernelize(StubLayer(), mode=Mode.INFERENCE, device="cpu")
+        assert not root_logger.handlers
+
+
 def test_get_kernelized_layers_fallback(stub_kernel):
     model = nn.Sequential(StubLayer())
 

@@ -52,7 +52,7 @@ def test_offline_resolution_uses_cached_refs(cached_refs):
 
 
 def test_offline_resolution_reports_an_uncached_ref(cached_refs):
-    with pytest.raises(ValueError, match="not in the local cache"):
+    with pytest.raises(FileNotFoundError, match="not in the local cache"):
         _resolve_ref(REPO_ID, "some-branch", local_files_only=True)
 
 
@@ -60,7 +60,7 @@ def test_offline_resolution_stays_inside_the_refs_directory(cached_refs, tmp_pat
     """A ref is used as a path segment, so it must not be able to escape."""
     (tmp_path / "elsewhere").write_text(COMMIT)
 
-    with pytest.raises(ValueError, match="not in the local cache"):
+    with pytest.raises(FileNotFoundError, match="not in the local cache"):
         _resolve_ref(REPO_ID, "../../../elsewhere", local_files_only=True)
 
 

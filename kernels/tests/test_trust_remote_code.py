@@ -89,6 +89,24 @@ def test_trust_check_server_error(api, status_code):
     assert "trust_remote_code" not in message
 
 
+@pytest.mark.parametrize("token", [None, "hf_test_token"])
+def test_trust_check_rate_limited(api, monkeypatch, token):
+    monkeypatch.setattr("kernels._internals.hf_hub.get_token", lambda: token)
+    response = httpx.Response(429, request=httpx.Request("GET", "https://huggingface.co"))
+    original = HfHubHTTPError("Too Many Requests", response=response)
+    api.get_organization_overview.side_effect = original
+
+    with pytest.raises(HfHubHTTPError, match="rate limit") as exc_info:
+        _check_trust_remote_code("kernels-community/relu", local_files_only=False, trust_remote_code=False)
+
+    assert exc_info.value is original
+    message = str(exc_info.value)
+    assert "kernels-community/relu" in message
+    assert "trust_remote_code" not in message
+    # Only suggest authenticating when the user is not already.
+    assert ("Authenticating raises the rate limit" in message) == (token is None)
+
+
 def test_trust_check_failure_chains_original_error(api):
     original = OSError("Cannot check publisher")
     api.get_organization_overview.side_effect = original

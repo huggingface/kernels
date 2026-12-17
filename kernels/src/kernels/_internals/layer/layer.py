@@ -12,7 +12,8 @@ from pathlib import Path
 from types import MethodType, ModuleType
 from typing import TYPE_CHECKING, Callable, Protocol, Type
 
-from huggingface_hub import constants
+from huggingface_hub import constants, get_token
+from huggingface_hub.errors import HfHubHTTPError
 
 from kernels._rust import KernelDependency, KernelLocks
 
@@ -55,9 +56,12 @@ class KernelizeFallback(Flag):
     - `NO_DEVICE`: The layer has no mapping for the requested device type.
     - `NO_COMPATIBLE_PROPERTIES`: No mapping matches the device properties.
     - `NO_COMPATIBLE_MODE`: No repository or loaded kernel supports the requested mode.
-    - `CANNOT_LOAD`: Kernel loading fails.
+    - `CANNOT_LOAD`: Kernel loading fails, because the kernel cannot be found
+      (e.g. no compatible build, or not in the cache when offline) or because
+      the rate limit is exceeded.
     - `DEFAULT`: Fall back for missing mappings, properties, or mode; raise on a loading error.
-    - `ALL`: Fall back in every case above, including missing files during loading.
+    - `ALL`: Fall back in every case above, including missing files and rate
+      limiting during loading.
     """
 
     NONE = 0
@@ -693,16 +697,31 @@ def kernelize_layer(
 
     try:
         layer = _get_layer_memoize(repo, module_class)
-    except FileNotFoundError:
+    except (FileNotFoundError, HfHubHTTPError) as e:
+        # For now, only skip on rate limiting errors.
+        rate_limited = isinstance(e, HfHubHTTPError) and e.response is not None and e.response.status_code == 429
+        if isinstance(e, HfHubHTTPError) and not rate_limited:
+            raise
         if KernelizeFallback.CANNOT_LOAD not in use_fallback:
             raise
         if failed_repos is not None:
             failed_repos.add(repo)
-        logger.info(
-            "Kernel for layer `%s` on %s could not be loaded; using the original forward.",
-            layer_name,
-            device_type.type,
-        )
+        if rate_limited:
+            logger.warning(
+                "Hugging Face Hub rate limit exceeded while loading the kernel for layer `%s` on %s; "
+                "using the original forward. Try again later.%s",
+                layer_name,
+                device_type.type,
+                " Authenticating raises the rate limit: run `hf auth login` or set the `HF_TOKEN` environment variable."
+                if get_token() is None
+                else "",
+            )
+        else:
+            logger.info(
+                "Kernel for layer `%s` on %s could not be loaded; using the original forward.",
+                layer_name,
+                device_type.type,
+            )
         _replace_forward(module, module_class)
         return
 

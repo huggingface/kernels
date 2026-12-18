@@ -23,6 +23,13 @@ __all__ = [
     "KernelVersion",
     "Oid",
     "Metadata",
+    "ParameterKind",
+    "Parameter",
+    "Signature",
+    "LayerAttributes",
+    "Function",
+    "Layer",
+    "Symbols",
     "NixKernelLock",
     "NixKernelLocks",
     "Digest",
@@ -847,3 +854,169 @@ class Metadata:
     @property
     def provenance(self) -> Optional[Provenance]: ...
     def __repr__(self) -> str: ...
+
+class ParameterKind(Enum):
+    """Kind of a parameter, named as in Python's `inspect.Parameter.kind`."""
+
+    POSITIONAL_ONLY = "POSITIONAL_ONLY"
+    POSITIONAL_OR_KEYWORD = "POSITIONAL_OR_KEYWORD"
+    VAR_POSITIONAL = "VAR_POSITIONAL"
+    KEYWORD_ONLY = "KEYWORD_ONLY"
+    VAR_KEYWORD = "VAR_KEYWORD"
+
+    def __repr__(self) -> str: ...
+
+@final
+class Parameter:
+    """A parameter of a callable's signature."""
+
+    def __new__(
+        cls,
+        name: str,
+        kind: ParameterKind,
+        default: Optional[str] = None,
+        annotation: Optional[str] = None,
+    ) -> "Parameter": ...
+    @property
+    def name(self) -> str: ...
+    @property
+    def kind(self) -> ParameterKind: ...
+    @property
+    def default(self) -> Optional[str]:
+        """`repr` of the default value, `None` if there is no default."""
+        ...
+    @property
+    def annotation(self) -> Optional[str]: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object, /) -> bool: ...
+
+@final
+class Signature:
+    """A callable's signature."""
+
+    def __new__(cls, parameters: list[Parameter], return_annotation: Optional[str] = None) -> "Signature": ...
+    @property
+    def parameters(self) -> list[Parameter]: ...
+    @property
+    def return_annotation(self) -> Optional[str]: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object, /) -> bool: ...
+
+@final
+class LayerAttributes:
+    """Layer attributes declared as class-level booleans.
+
+    An attribute is `None` if the class does not define it as a `bool`.
+    """
+
+    def __new__(
+        cls, has_backward: Optional[bool] = None, can_torch_compile: Optional[bool] = None
+    ) -> "LayerAttributes": ...
+    @property
+    def has_backward(self) -> Optional[bool]: ...
+    @property
+    def can_torch_compile(self) -> Optional[bool]: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object, /) -> bool: ...
+
+@final
+class Function:
+    """A public function of a kernel."""
+
+    def __new__(
+        cls,
+        name: str,
+        qualname: str,
+        module: str,
+        doc: Optional[str] = None,
+        signature: Optional[Signature] = None,
+    ) -> "Function": ...
+    @property
+    def name(self) -> str:
+        """Name that the function is exported under."""
+        ...
+    @property
+    def qualname(self) -> str: ...
+    @property
+    def module(self) -> str:
+        """Module that defines the function."""
+        ...
+    @property
+    def doc(self) -> Optional[str]: ...
+    @property
+    def signature(self) -> Optional[Signature]: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object, /) -> bool: ...
+
+@final
+class Layer:
+    """A public layer class of a kernel."""
+
+    def __new__(
+        cls,
+        name: str,
+        qualname: str,
+        module: str,
+        attributes: LayerAttributes,
+        doc: Optional[str] = None,
+        signature: Optional[Signature] = None,
+    ) -> "Layer": ...
+    @property
+    def name(self) -> str:
+        """Name that the layer is exported under."""
+        ...
+    @property
+    def qualname(self) -> str: ...
+    @property
+    def module(self) -> str:
+        """Module that defines the class."""
+        ...
+    @property
+    def doc(self) -> Optional[str]: ...
+    @property
+    def signature(self) -> Optional[Signature]:
+        """Signature of the class (its constructor)."""
+        ...
+    @property
+    def attributes(self) -> LayerAttributes: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object, /) -> bool: ...
+
+@final
+class Symbols:
+    """Public functions and layers of a kernel (`symbols.json`)."""
+
+    def __new__(cls, module: str, functions: list[Function], layers: list[Layer]) -> "Symbols": ...
+    @staticmethod
+    def read_from_file(symbols_path: os.PathLike[str] | str) -> "Symbols":
+        """Parse `symbols.json` at the given path.
+
+        Raises:
+            OSError: If the file cannot be opened.
+            ValueError: If the file cannot be parsed.
+        """
+        ...
+
+    @staticmethod
+    def from_bytes(bytes: bytes) -> "Symbols":
+        """Parse `symbols.json` from JSON in a byte array.
+
+        Raises:
+            ValueError: On any parse error.
+        """
+        ...
+
+    def to_json(self) -> str:
+        """Serialize to indented JSON, without a trailing newline."""
+        ...
+
+    @property
+    def module(self) -> str:
+        """Name of the kernel's top-level module."""
+        ...
+    @property
+    def functions(self) -> list[Function]: ...
+    @property
+    def layers(self) -> list[Layer]: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object, /) -> bool: ...

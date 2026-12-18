@@ -16,6 +16,7 @@ mod config;
 mod git;
 mod lock;
 mod signing;
+mod symbols;
 mod version;
 
 use config::{PyBuild, PyGeneral};
@@ -24,6 +25,9 @@ use lock::{PyKernelLock, PyKernelLocks, PyKernelPaths, PyNixKernelLock, PyNixKer
 use signing::{
     PyDigestReceipt, PyDigestReceiptStore, PyKernelLocation, PySignatureReceipt,
     PySignatureReceiptStore, ReceiptError,
+};
+use symbols::{
+    PyFunction, PyLayer, PyLayerAttributes, PyParameter, PyParameterKind, PySignature, PySymbols,
 };
 use version::PyVersion;
 
@@ -854,6 +858,13 @@ fn data_py(m: &PyBound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyBuild>()?;
     m.add_class::<PyBuildLayout>()?;
     m.add_class::<PyMetadata>()?;
+    m.add_class::<PyParameterKind>()?;
+    m.add_class::<PyParameter>()?;
+    m.add_class::<PySignature>()?;
+    m.add_class::<PyLayerAttributes>()?;
+    m.add_class::<PyFunction>()?;
+    m.add_class::<PyLayer>()?;
+    m.add_class::<PySymbols>()?;
     m.add_class::<PyVersion>()?;
     m.add_class::<PyDigestAlgorithm>()?;
     m.add_class::<PyDigest>()?;

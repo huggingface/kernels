@@ -45,7 +45,6 @@ def symbols():
                 "name": "relu",
                 "qualname": "relu",
                 "module": "_example_build",
-                "kind": "function",
                 "doc": "Apply ReLU.",
                 "signature": {
                     "parameters": [
@@ -60,13 +59,16 @@ def symbols():
                 "name": "ReLU",
                 "qualname": "ReLU",
                 "module": "_example_build.layers",
-                "kind": "class",
                 "doc": None,
                 "signature": None,
                 "attributes": {"has_backward": False, "can_torch_compile": True},
             },
             {
                 "name": "Unknown",
+                "qualname": "Unknown",
+                "module": "_example_build.layers",
+                "doc": None,
+                "signature": None,
                 "attributes": {"has_backward": None, "can_torch_compile": None},
             },
         ],
@@ -424,31 +426,29 @@ def test_missing_local_directory(monkeypatch, tmp_path, capsys):
 
 
 @pytest.mark.parametrize(
-    "content, message",
+    "content",
     [
-        ("{invalid", "Invalid symbols.json"),
-        ("[]", "Unsupported symbols.json schema"),
-        ('{"schema_version": 2}', "Unsupported symbols.json schema"),
-        ('{"schema_version": 1, "functions": null, "layers": []}', "functions must be a list"),
-        ('{"schema_version": 1, "functions": [{}], "layers": []}', "functions must be a list"),
-        (
-            '{"schema_version": 1, "functions": [], "layers": [{"name": "Layer", "attributes": []}]}',
-            "layer attributes must be booleans or null",
-        ),
+        "{invalid",
+        "[]",
+        '{"schema_version": 2, "module": "m", "functions": [], "layers": []}',
+        '{"schema_version": 1, "module": "m", "functions": null, "layers": []}',
+        '{"schema_version": 1, "module": "m", "functions": [], "layers": [{"name": "Layer"}]}',
     ],
 )
-def test_invalid_symbols(monkeypatch, tmp_path, capsys, content, message):
+def test_invalid_symbols(monkeypatch, tmp_path, capsys, content):
     write_metadata(tmp_path)
     (tmp_path / "symbols.json").write_text(content)
     with pytest.raises(SystemExit, match="1"):
         run_cli(monkeypatch, str(tmp_path))
     output = capsys.readouterr()
     assert output.out == ""
-    assert message in output.err
+    assert output.err.startswith("Error: Cannot parse symbols from ")
 
 
 def test_empty_api(monkeypatch, tmp_path, capsys):
     write_metadata(tmp_path)
-    (tmp_path / "symbols.json").write_text(json.dumps({"schema_version": 1, "functions": [], "layers": []}))
+    (tmp_path / "symbols.json").write_text(
+        json.dumps({"schema_version": 1, "module": "m", "functions": [], "layers": []})
+    )
     run_cli(monkeypatch, str(tmp_path))
     assert "Functions:\n  (none)\n\nLayers:\n  (none)\n" in capsys.readouterr().out

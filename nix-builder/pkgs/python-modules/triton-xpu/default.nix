@@ -44,7 +44,7 @@ in
 
   triton-xpu_3_9_1 = generic {
     version = "3.9.1";
-    url = "https://huggingface.co/buckets/kernels-community/pytorch-rc/resolve/2.16.0/rc4/triton_xpu-3.9.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl";
+    url = "https://download.pytorch.org/whl/triton_xpu-3.9.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl";
     hash = "sha256-4LMWjP5HzIdwvdxb4zfNXEsZMXmbh04dtSTExavWOFM=";
   };
 }

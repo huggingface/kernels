@@ -432,7 +432,11 @@ def test_missing_local_directory(monkeypatch, tmp_path, capsys):
         "[]",
         '{"schema_version": 2, "module": "m", "functions": [], "layers": []}',
         '{"schema_version": 1, "module": "m", "functions": null, "layers": []}',
-        '{"schema_version": 1, "module": "m", "functions": [], "layers": [{"name": "Layer"}]}',
+        '{"schema_version": 1, "module": "m", "functions": [{"qualname": "f", "module": "m"}], "layers": []}',
+        '{"schema_version": 1, "module": "m", "functions": [], '
+        '"layers": [{"name": "Layer", "qualname": "Layer", "module": "m.layers"}]}',
+        '{"schema_version": 1, "module": "m", "functions": [], '
+        '"layers": [{"name": "Layer", "qualname": "Layer", "module": "m.layers", "attributes": []}]}',
     ],
 )
 def test_invalid_symbols(monkeypatch, tmp_path, capsys, content):

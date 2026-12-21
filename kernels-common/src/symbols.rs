@@ -1,8 +1,11 @@
 //! Public symbols of a kernel (`symbols.json`).
 
+use std::fmt;
+
 use eyre::Result;
 use monostate::MustBe;
-use serde::{Deserialize, Serialize};
+use serde::de::{MapAccess, Visitor, value::MapAccessDeserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// Provide serialization for `MustBe` monostate.
 fn serialize_schema_version<S>(_version: &MustBe!(1u64), serializer: S) -> Result<S::Ok, S::Error>
@@ -83,6 +86,7 @@ pub struct Layer {
     pub signature: Option<Signature>,
 
     /// Layer attributes.
+    #[serde(deserialize_with = "deserialize_layer_attributes")]
     pub attributes: LayerAttributes,
 }
 
@@ -96,6 +100,27 @@ pub struct LayerAttributes {
     /// Whether the layer can be used with `torch.compile`.
     #[serde(default)]
     pub can_torch_compile: Option<bool>,
+}
+
+fn deserialize_layer_attributes<'de, D>(deserializer: D) -> Result<LayerAttributes, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct LayerAttributesVisitor;
+
+    impl<'de> Visitor<'de> for LayerAttributesVisitor {
+        type Value = LayerAttributes;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("an object containing layer attributes")
+        }
+
+        fn visit_map<M: MapAccess<'de>>(self, map: M) -> Result<Self::Value, M::Error> {
+            LayerAttributes::deserialize(MapAccessDeserializer::new(map))
+        }
+    }
+
+    deserializer.deserialize_map(LayerAttributesVisitor)
 }
 
 /// A callable's signature, modeled after Python's `inspect.Signature`.

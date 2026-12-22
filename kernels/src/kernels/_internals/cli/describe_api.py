@@ -1,7 +1,6 @@
 import json
 import sys
 from pathlib import Path
-from typing import Any
 
 from huggingface_hub import HfApi, constants
 from huggingface_hub.errors import RemoteEntryNotFoundError
@@ -9,7 +8,7 @@ from huggingface_hub.errors import RemoteEntryNotFoundError
 from kernels._internals._versions import _get_available_versions, revision_or_version
 from kernels._internals.hf_hub import _get_hf_api
 from kernels._internals.resolver import HubCacheResolver, HubResolver, LocalKernel, RemoteKernel, resolve_local_kernel
-from kernels._rust import KernelDependency
+from kernels._rust import KernelDependency, Symbols
 
 
 def print_kernel_api(
@@ -39,15 +38,15 @@ def print_kernel_api(
             )
             source = {"repo_id": kernel, "revision": revision, "variant": variant}
 
-        info = {**_read_symbols(symbols_path), **source}
+        symbols = Symbols.read_from_file(symbols_path)
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)
 
     if json_output:
-        print(json.dumps(info, indent=2, ensure_ascii=False))
+        print(json.dumps({**json.loads(symbols.to_json()), **source}, indent=2, ensure_ascii=False))
     else:
-        _print_human(info)
+        _print_human(symbols, source)
 
 
 def _symbols_path(kernel: LocalKernel | RemoteKernel, *, api: HfApi, location: str) -> Path:
@@ -100,50 +99,30 @@ def _hub_symbols(
     return _symbols_path(kernel, api=api, location=location), revision, kernel.variant_str
 
 
-def _read_symbols(path: Path) -> dict[str, Any]:
-    try:
-        symbols = json.loads(path.read_text(encoding="utf-8"))
-    except ValueError as error:
-        raise ValueError(f"Invalid symbols.json at {path}: {error}") from error
-    if not isinstance(symbols, dict) or symbols.get("schema_version") != 1:
-        raise ValueError(f"Unsupported symbols.json schema at {path}; expected schema_version 1")
-
-    for group in ("functions", "layers"):
-        exports = symbols.get(group)
-        if not isinstance(exports, list) or any(
-            not isinstance(symbol, dict) or not isinstance(symbol.get("name"), str) for symbol in exports
-        ):
-            raise ValueError(f"Invalid symbols.json at {path}: {group} must be a list of named symbols")
-    for layer in symbols["layers"]:
-        attributes = layer.get("attributes")
-        if not isinstance(attributes, dict) or any(
-            value is not None and not isinstance(value, bool) for value in attributes.values()
-        ):
-            raise ValueError(f"Invalid symbols.json at {path}: layer attributes must be booleans or null")
-    return symbols
-
-
-def _print_human(info: dict[str, Any]) -> None:
-    if "repo_id" in info:
-        print(f"Repository: {info['repo_id']}")
-        print(f"Revision: {info['revision']}")
+def _print_human(symbols: Symbols, source: dict[str, str]) -> None:
+    if "repo_id" in source:
+        print(f"Repository: {source['repo_id']}")
+        print(f"Revision: {source['revision']}")
     else:
-        print(f"Path: {info['path']}")
-    print(f"Variant: {info['variant']}")
+        print(f"Path: {source['path']}")
+    print(f"Variant: {source['variant']}")
 
     print("\nFunctions:")
-    for function in info["functions"]:
-        print(f"  {function['name']}")
-    if not info["functions"]:
+    for function in symbols.functions:
+        print(f"  {function.name}")
+    if not symbols.functions:
         print("  (none)")
 
     print("\nLayers:")
-    for layer in info["layers"]:
-        attributes = layer["attributes"]
+    for layer in symbols.layers:
+        attributes = layer.attributes
         flags = "  ".join(
-            f"{name}={attributes[name] if attributes.get(name) is not None else 'unknown'}"
-            for name in ("has_backward", "can_torch_compile")
+            f"{name}={'unknown' if value is None else value}"
+            for name, value in (
+                ("has_backward", attributes.has_backward),
+                ("can_torch_compile", attributes.can_torch_compile),
+            )
         )
-        print(f"  {layer['name']}  {flags}")
-    if not info["layers"]:
+        print(f"  {layer.name}  {flags}")
+    if not symbols.layers:
         print("  (none)")

@@ -5,5 +5,6 @@ pub mod hf;
 pub mod lock;
 pub mod metadata;
 pub mod signing;
+pub mod symbols;
 pub mod util;
 pub mod version;

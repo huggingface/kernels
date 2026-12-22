@@ -1,9 +1,9 @@
 import importlib
-import json
 from types import ModuleType
 
 import generate_symbols as generator
 import pytest
+from kernels._rust import ParameterKind, Symbols
 
 
 @pytest.fixture
@@ -35,24 +35,20 @@ def kernel():
 def test_public_function_is_included(kernel):
     result = generator.generate_symbols(kernel)
 
-    assert len(result["functions"]) == 1
-    function = result["functions"][0]
-    assert function["name"] == "relu"
-    assert function["kind"] == "function"
-    assert function["doc"] == "Apply ReLU."
+    assert len(result.functions) == 1
+    function = result.functions[0]
+    assert function.name == "relu"
+    assert function.doc == "Apply ReLU."
 
 
 def test_public_layer_is_included(kernel):
     result = generator.generate_symbols(kernel)
 
-    assert len(result["layers"]) == 1
-    layer = result["layers"][0]
-    assert layer["name"] == "ReLU"
-    assert layer["kind"] == "class"
-    assert layer["attributes"] == {
-        "has_backward": True,
-        "can_torch_compile": False,
-    }
+    assert len(result.layers) == 1
+    layer = result.layers[0]
+    assert layer.name == "ReLU"
+    assert layer.attributes.has_backward is True
+    assert layer.attributes.can_torch_compile is False
 
 
 def test_symbols_not_in_all_are_excluded(kernel):
@@ -61,8 +57,8 @@ def test_symbols_not_in_all_are_excluded(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert [function["name"] for function in result["functions"]] == ["relu"]
-    assert [layer["name"] for layer in result["layers"]] == ["ReLU"]
+    assert [function.name for function in result.functions] == ["relu"]
+    assert [layer.name for layer in result.layers] == ["ReLU"]
 
 
 def test_underscore_names_are_excluded_even_when_exported(kernel):
@@ -73,8 +69,8 @@ def test_underscore_names_are_excluded_even_when_exported(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert [function["name"] for function in result["functions"]] == ["relu"]
-    assert [layer["name"] for layer in result["layers"]] == ["ReLU"]
+    assert [function.name for function in result.functions] == ["relu"]
+    assert [layer.name for layer in result.layers] == ["ReLU"]
 
 
 def test_function_from_private_testing_module_is_excluded(kernel):
@@ -83,8 +79,8 @@ def test_function_from_private_testing_module_is_excluded(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert result["functions"] == []
-    assert [layer["name"] for layer in result["layers"]] == ["ReLU"]
+    assert result.functions == []
+    assert [layer.name for layer in result.layers] == ["ReLU"]
 
 
 def test_layer_from_private_testing_module_is_excluded(kernel):
@@ -92,8 +88,8 @@ def test_layer_from_private_testing_module_is_excluded(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert result["layers"] == []
-    assert [function["name"] for function in result["functions"]] == ["relu"]
+    assert result.layers == []
+    assert [function.name for function in result.functions] == ["relu"]
 
 
 def test_functions_in_layers_are_not_layers(kernel):
@@ -102,7 +98,7 @@ def test_functions_in_layers_are_not_layers(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert [layer["name"] for layer in result["layers"]] == ["ReLU"]
+    assert [layer.name for layer in result.layers] == ["ReLU"]
 
 
 def test_layers_are_optional(kernel, monkeypatch):
@@ -117,8 +113,8 @@ def test_layers_are_optional(kernel, monkeypatch):
 
     result = generator.generate_symbols(kernel)
 
-    assert [function["name"] for function in result["functions"]] == ["relu"]
-    assert result["layers"] == []
+    assert [function.name for function in result.functions] == ["relu"]
+    assert result.layers == []
 
 
 def test_layers_need_not_appear_in_package_all(kernel):
@@ -126,7 +122,7 @@ def test_layers_need_not_appear_in_package_all(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert [layer["name"] for layer in result["layers"]] == ["ReLU"]
+    assert [layer.name for layer in result.layers] == ["ReLU"]
 
 
 def test_parameter_kinds_are_preserved():
@@ -134,21 +130,21 @@ def test_parameter_kinds_are_preserved():
         pass
 
     signature = generator.describe_signature(function)
-    parameters = signature["parameters"]
+    parameters = signature.parameters
 
-    assert [parameter["name"] for parameter in parameters] == [
+    assert [parameter.name for parameter in parameters] == [
         "x",
         "scale",
         "args",
         "out",
         "kwargs",
     ]
-    assert [parameter["kind"] for parameter in parameters] == [
-        "POSITIONAL_ONLY",
-        "POSITIONAL_OR_KEYWORD",
-        "VAR_POSITIONAL",
-        "KEYWORD_ONLY",
-        "VAR_KEYWORD",
+    assert [parameter.kind for parameter in parameters] == [
+        ParameterKind.POSITIONAL_ONLY,
+        ParameterKind.POSITIONAL_OR_KEYWORD,
+        ParameterKind.VAR_POSITIONAL,
+        ParameterKind.KEYWORD_ONLY,
+        ParameterKind.VAR_KEYWORD,
     ]
 
 
@@ -157,12 +153,12 @@ def test_missing_default_differs_from_explicit_none():
         pass
 
     signature = generator.describe_signature(function)
-    x, out = signature["parameters"]
+    x, out = signature.parameters
 
-    assert x["default"] is None
-    assert out["default"] == "None"
-    assert x["annotation"] is None
-    assert signature["return_annotation"] is None
+    assert x.default is None
+    assert out.default == "None"
+    assert x.annotation is None
+    assert signature.return_annotation is None
 
 
 def test_string_annotations_are_not_evaluated():
@@ -171,21 +167,18 @@ def test_string_annotations_are_not_evaluated():
 
     signature = generator.describe_signature(function)
 
-    assert signature["parameters"][0]["annotation"] == "'UndefinedTensor'"
-    assert signature["return_annotation"] == "'UndefinedTensor'"
+    assert signature.parameters[0].annotation == "'UndefinedTensor'"
+    assert signature.return_annotation == "'UndefinedTensor'"
 
 
 def test_layer_constructor_signature_is_included(kernel):
     signature = generator.describe_signature(kernel.layers.ReLU)
 
-    assert signature["parameters"] == [
-        {
-            "name": "size",
-            "kind": "POSITIONAL_OR_KEYWORD",
-            "default": "4",
-            "annotation": "int",
-        }
-    ]
+    (parameter,) = signature.parameters
+    assert parameter.name == "size"
+    assert parameter.kind == ParameterKind.POSITIONAL_OR_KEYWORD
+    assert parameter.default == "4"
+    assert parameter.annotation == "int"
 
 
 def test_unavailable_signature_is_null(kernel):
@@ -193,7 +186,7 @@ def test_unavailable_signature_is_null(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert result["layers"][0]["signature"] is None
+    assert result.layers[0].signature is None
 
 
 def test_inherited_layer_flags_are_included(kernel):
@@ -205,10 +198,9 @@ def test_inherited_layer_flags_are_included(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert result["layers"][0]["attributes"] == {
-        "has_backward": True,
-        "can_torch_compile": False,
-    }
+    attributes = result.layers[0].attributes
+    assert attributes.has_backward is True
+    assert attributes.can_torch_compile is False
 
 
 def test_missing_layer_flags_are_unknown(kernel):
@@ -217,18 +209,16 @@ def test_missing_layer_flags_are_unknown(kernel):
 
     result = generator.generate_symbols(kernel)
 
-    assert result["layers"][0]["attributes"] == {
-        "has_backward": None,
-        "can_torch_compile": None,
-    }
+    attributes = result.layers[0].attributes
+    assert attributes.has_backward is None
+    assert attributes.can_torch_compile is None
 
 
 def test_result_can_be_written_as_json(kernel):
     result = generator.generate_symbols(kernel)
 
-    assert result["schema_version"] == 1
-    assert result["module"] == "example"
-    assert json.loads(json.dumps(result)) == result
+    assert result.module == "example"
+    assert Symbols.from_bytes(result.to_json().encode()) == result
 
 
 def test_kernel_deps_selects_path_based_loading(kernel, monkeypatch, tmp_path):
@@ -255,4 +245,6 @@ def test_kernel_deps_selects_path_based_loading(kernel, monkeypatch, tmp_path):
     generator.main()
 
     assert calls == [(tmp_path / "variant", tmp_path / "deps.json", None)]
-    assert json.loads(output.read_text()) == generator.generate_symbols(kernel)
+    expected = generator.generate_symbols(kernel).to_json() + "\n"
+    assert output.read_text() == expected
+    assert Symbols.read_from_file(output) == generator.generate_symbols(kernel)

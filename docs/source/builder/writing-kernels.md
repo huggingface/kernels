@@ -96,9 +96,9 @@ This creates a kernel named `mykernel` in the directory `mykernel`. The kernel
 is configured to upload to the `myorg/mykernel` Hub repository when an upload
 command is used.
 
-By default, the `init` subcommand creates a PyTorch kernel with the Metal backend
-on macOS and CUDA on other platforms. You can specify another backend with the
-`--backends` option:
+By default, the `init` subcommand creates a PyTorch kernel with the Metal
+backend on macOS and CUDA on other platforms. You can specify another backend
+with the `--backends` option:
 
 ```bash
 $ kernel-builder init --name myorg/mykernel --backends xpu

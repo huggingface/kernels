@@ -12,6 +12,9 @@ edition = 6
 [general.hub]
 repo-id = "{{ repo_id }}"
 
+{% if is_mlx %}
+[mlx-noarch]
+{% else %}
 [torch]
 src = [
   "torch-ext/torch_binding.cpp",
@@ -65,4 +68,5 @@ src = ["{{ kernel_name_normalized }}_xpu/{{ kernel_name_normalized }}.cpp"]
 language = "cpp-cpu"
 depends = ["torch"]
 src = ["{{ kernel_name_normalized }}_cpu/{{ kernel_name_normalized }}_cpu.cpp"]
+{% endif %}
 {% endif %}

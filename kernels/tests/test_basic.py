@@ -8,7 +8,8 @@ from huggingface_hub import constants
 from huggingface_hub.errors import HfHubHTTPError
 
 from kernels import get_kernel, get_local_kernel, has_kernel, install_kernel
-from kernels._internals._versions import resolve_version_spec_as_ref
+from kernels._internals._versions import _cached_refs_dir, resolve_kernel_version, resolve_version_spec_as_ref
+from kernels._rust import KernelVersion
 
 
 @pytest.fixture
@@ -322,8 +323,39 @@ def test_install_kernel_offline_uncached_revision():
 
 def test_version_resolution_offline_missing():
     """resolve_version_spec_as_ref should raise a clear error when offline and no cache."""
-    with pytest.raises(ValueError, match=r"offline mode"):
+    with pytest.raises(FileNotFoundError, match=r"offline mode"):
         resolve_version_spec_as_ref("kernels-test/this-repo-should-not-exist", 1, local_files_only=True)
+
+
+def _write_cached_ref(repo_id: str, ref: str, commit: str) -> None:
+    refs_dir = _cached_refs_dir(repo_id)
+    refs_dir.mkdir(parents=True, exist_ok=True)
+    (refs_dir / ref).write_text(commit)
+
+
+def test_version_resolution_offline_other_version_cached(monkeypatch, tmp_path):
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    _write_cached_ref("kernels-test/versions", "v1", "a" * 40)
+
+    with pytest.raises(FileNotFoundError, match=r"cached versions: 1\).*offline mode"):
+        resolve_version_spec_as_ref("kernels-test/versions", 2, local_files_only=True)
+
+
+def test_revision_resolution_offline_missing(monkeypatch, tmp_path):
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+
+    with pytest.raises(FileNotFoundError, match=r"not in the local cache"):
+        resolve_kernel_version("kernels-test/versions", KernelVersion.Revision("main"), local_files_only=True)
+
+
+def test_version_resolution_offline_malformed_commit(monkeypatch, tmp_path):
+    """A malformed ref in the cache is corruption, not a cache miss."""
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    _write_cached_ref("kernels-test/versions", "v1", "not-a-commit")
+
+    with pytest.raises(ValueError) as exc_info:
+        resolve_kernel_version("kernels-test/versions", KernelVersion.Version(1), local_files_only=True)
+    assert not isinstance(exc_info.value, FileNotFoundError)
 
 
 def silu_and_mul_torch(x: torch.Tensor):

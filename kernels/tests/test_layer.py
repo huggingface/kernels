@@ -6,10 +6,13 @@ from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
+import httpx
 import pytest
 import torch
 import torch.nn as nn
+from huggingface_hub import HfApi, constants
 from huggingface_hub.errors import HfHubHTTPError
 from torch.nn import functional as F
 
@@ -34,6 +37,7 @@ from kernels import (
     use_kernel_mapping,
     use_kernelized_func,
 )
+from kernels._internals._versions import _cached_refs_dir
 from kernels._internals.install import (
     install_kernel,
 )
@@ -465,6 +469,108 @@ def test_missing_kernel_build_falls_back(monkeypatch, caplog):
             kernelize(layer, device="cuda", mode=Mode.INFERENCE)
         with pytest.raises(FileNotFoundError, match="Cannot find a build variant"):
             kernelize(layer, device="cuda", mode=Mode.INFERENCE, use_fallback=False)
+
+
+def _hub_error(status_code: int) -> HfHubHTTPError:
+    response = httpx.Response(status_code, request=httpx.Request("GET", "https://huggingface.co"))
+    return HfHubHTTPError("Hub error", response=response)
+
+
+@pytest.mark.parametrize("token", [None, "hf_test_token"])
+def test_hub_rate_limit_falls_back(monkeypatch, caplog, token):
+    monkeypatch.setattr("kernels._internals.layer.layer.get_token", lambda: token)
+    repo = LayerRepository(repo_id="kernels-test/rate-limited", layer_name="SiluAndMul", version=1)
+    error = _hub_error(429)
+
+    def rate_limited():
+        raise error
+
+    monkeypatch.setattr(repo, "load", rate_limited)
+    mapping = {"SiluAndMul": {"cpu": repo}}
+    x = torch.randn(4, 16)
+    expected = F.silu(x[..., :8]) * x[..., 8:]
+
+    with use_kernel_mapping(mapping, inherit_mapping=False):
+        for fallback in [KernelizeFallback.CANNOT_LOAD, KernelizeFallback.ALL]:
+            caplog.clear()
+            with caplog.at_level(logging.WARNING, logger="kernels._internals.layer.layer"):
+                model = kernelize(SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
+            torch.testing.assert_close(model(x), expected)
+            assert "rate limit exceeded while loading the kernel for layer `SiluAndMul`" in caplog.text
+            assert ("Authenticating raises the rate limit" in caplog.text) == (token is None)
+
+        # Without `CANNOT_LOAD`, the original error is raised.
+        for fallback in [KernelizeFallback.DEFAULT, False]:
+            with pytest.raises(HfHubHTTPError) as exc_info:
+                kernelize(SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
+            assert exc_info.value is error
+
+
+@pytest.mark.parametrize("status_code", [401, 403, 500])
+def test_other_hub_errors_do_not_fall_back(monkeypatch, status_code):
+    repo = LayerRepository(repo_id="kernels-test/hub-error", layer_name="SiluAndMul", version=1)
+    error = _hub_error(status_code)
+
+    def failing_load():
+        raise error
+
+    monkeypatch.setattr(repo, "load", failing_load)
+
+    with use_kernel_mapping({"SiluAndMul": {"cpu": repo}}, inherit_mapping=False):
+        with pytest.raises(HfHubHTTPError) as exc_info:
+            kernelize(SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL)
+    assert exc_info.value is error
+
+
+def test_hub_rate_limit_outside_trust_check_falls_back(monkeypatch, tmp_path):
+    """A 429 from any Hub request during loading falls back, not only the trust check."""
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", False)
+
+    api = Mock(spec=HfApi)
+    api.get_organization_overview.return_value = SimpleNamespace(trustedKernelPublisher=True)
+    api.list_repo_refs.side_effect = _hub_error(429)
+    monkeypatch.setattr("kernels._internals.hf_hub._get_hf_api", lambda: api)
+
+    repo = LayerRepository(repo_id="kernels-test/versions", layer_name="SiluAndMul", version=1)
+    x = torch.randn(4, 16)
+    expected = F.silu(x[..., :8]) * x[..., 8:]
+
+    with use_kernel_mapping({"SiluAndMul": {"cpu": repo}}, inherit_mapping=False):
+        model = kernelize(
+            SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=KernelizeFallback.ALL
+        )
+        torch.testing.assert_close(model(x), expected)
+        api.list_repo_refs.assert_called()
+
+        with pytest.raises(HfHubHTTPError):
+            kernelize(SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=False)
+
+
+@pytest.mark.parametrize("cached_versions", [[], [1]])
+def test_offline_uncached_version_falls_back(monkeypatch, tmp_path, cached_versions):
+    monkeypatch.setenv("KERNELS_CACHE", str(tmp_path))
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
+    repo_id = "kernels-test/versions"
+    repo = LayerRepository(repo_id=repo_id, layer_name="SiluAndMul", version=2)
+
+    refs_dir = _cached_refs_dir(repo_id)
+    refs_dir.mkdir(parents=True)
+    for version in cached_versions:
+        (refs_dir / f"v{version}").write_text("a" * 40)
+
+    layer = SiluAndMulWithKernel()
+    mapping = {"SiluAndMul": {"cpu": repo}}
+    x = torch.randn(4, 16)
+    expected = F.silu(x[..., :8]) * x[..., 8:]
+
+    with use_kernel_mapping(mapping, inherit_mapping=False):
+        for fallback in [KernelizeFallback.CANNOT_LOAD, KernelizeFallback.ALL]:
+            model = kernelize(SiluAndMulWithKernel(), device="cpu", mode=Mode.INFERENCE, use_fallback=fallback)
+            torch.testing.assert_close(model(x), expected)
+
+        with pytest.raises(FileNotFoundError, match="offline mode"):
+            kernelize(layer, device="cpu", mode=Mode.INFERENCE, use_fallback=False)
 
 
 def test_missing_kernel_build_retries_only_on_next_kernelize(monkeypatch):
@@ -1518,6 +1624,16 @@ def test_get_kernelized_layers(stub_kernel):
     assert get_kernelized_layers(model) == KernelizedLayers(
         layers={"1": KernelizedLayer(model[1], repo), "2.0": KernelizedLayer(model[2][0], repo)}
     )
+
+
+def test_kernelize_does_not_configure_root_logging(stub_kernel, monkeypatch):
+    mapping = {"StubLayer": {"cpu": _stub_repo("StubLayer")}}
+    root_logger = logging.getLogger()
+
+    with monkeypatch.context() as patch, use_kernel_mapping(mapping, inherit_mapping=False):
+        patch.setattr(root_logger, "handlers", [])
+        kernelize(StubLayer(), mode=Mode.INFERENCE, device="cpu")
+        assert not root_logger.handlers
 
 
 def test_get_kernelized_layers_fallback(stub_kernel):

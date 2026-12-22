@@ -171,6 +171,8 @@ These files have the same format as a local `kernels benchmark --output` file.
 - By default, a table is printed (timings in ms).
 - `--output <file>.jsonl` writes one record per workload as JSON Lines.
 - `--json` prints the same records to stdout.
+- `--push-to-hub <dataset>` pushes the records to a Hub dataset, see
+  [Pushing results to the Hub](#pushing-results-to-the-hub).
 
 ### Result records
 
@@ -251,6 +253,41 @@ power draw differ.
 
 Use `--fail-on-regression` to exit with a non-zero status when any workload got
 slower, which is useful in CI.
+
+## Pushing results to the Hub
+
+Push the results of a run to a Hub dataset, e.g. to collect runs from several
+machines in one place:
+
+```bash
+kernels benchmark kernels-community/activation@v1 --push-to-hub my-org/kernel-benchmarks
+```
+
+The dataset is created as a private dataset if it does not exist, pass
+`--public` to create a public one. Pushing requires a token with write access,
+see `hf auth login`. If the push fails, the records are saved to the `--output`
+file, or to `kernels-benchmark-<run id>.jsonl` when it is not set.
+
+Every run is stored as a separate file, so runs pushed at the same time from
+different machines do not conflict:
+
+```
+data/<org>--<kernel>/<timestamp>-<device>-<run id>.jsonl
+```
+
+`<device>` is the GPU the run used, or the backend (e.g. `cpu`) for runs without
+a GPU. Every row has all the fields of a result record, and `params` and
+`hardware` are stored as JSON strings. When the dataset has no dataset card yet,
+one is added that configures `data/**/*.jsonl` as its data files and declares
+the schema, so that runs from different devices (e.g. with and without device
+timings) load as a single table in the dataset viewer and
+`datasets.load_dataset`:
+
+```python
+from datasets import load_dataset
+
+ds = load_dataset("my-org/kernel-benchmarks", split="train")
+```
 
 ## Writing Benchmark Scripts
 

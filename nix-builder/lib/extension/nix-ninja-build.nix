@@ -17,8 +17,8 @@
 # translation unit, so a change to a source file only rebuilds the object file
 # for that source file and the link step.
 #
-# Using this requires Nix 2.36 or later with the `ca-derivations`,
-# `dynamic-derivations` and `recursive-nix` experimental features.
+# Using this requires Nix 2.36 or later with the `ca-derivations` and
+# `dynamic-derivations` experimental features.
 #
 # The original `mkCMakePackage` is part of nix-ninja, which is distributed under
 # the MIT License:
@@ -124,7 +124,7 @@ let
       dontUseNinjaInstall = true;
       dontUseNinjaCheck = true;
 
-      preConfigure = ''
+      preConfigure = (args.preConfigure or "") + ''
         export NIX_NINJA_DRV="true"
         export NINJA="${nix-ninja}/bin/nix-ninja"
         export NIX_CONFIG="extra-experimental-features = nix-command ca-derivations dynamic-derivations"

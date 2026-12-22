@@ -9,9 +9,9 @@
 #                check-incremental-units.sh tvm-ffi01-cpu-x86_64-linux
 #                check-incremental-units.sh torch213-xpu20260-x86_64-linux
 #
-# This requires Nix >= 2.36 with the `ca-derivations`, `dynamic-derivations`,
-# and `recursive-nix` experimental features (also for the daemon). The script
-# works on a temporary copy of the kernel, the checkout is not modified.
+# This requires Nix >= 2.36 with the `ca-derivations` and `dynamic-derivations`
+# experimental features (also for the daemon). The script works on a temporary
+# copy of the kernel, the checkout is not modified.
 
 set -euo pipefail
 
@@ -56,6 +56,9 @@ case "$variant" in
     ;;
 esac
 
+# Other sources of the units that are stamped, but not changed.
+other_src=
+
 case "$variant" in
   *-cpu-*)
     cpu=1
@@ -72,6 +75,17 @@ case "$variant" in
     shift_src=xpu/shift.cpp
     changed_source=$scale_src
     ;;
+  *-metal-*)
+    # The Metal shaders are compiled to .air files, which are linked into a
+    # metallib that is embedded in ops.mm through a generated header.
+    cpu=0
+    units=metal
+    header=metal/common.h
+    scale_src=metal/scale.metal
+    shift_src=metal/shift.metal
+    other_src=metal/ops.mm
+    changed_source=$scale_src
+    ;;
   *)
     cpu=0
     scale_src=$units/scale.cu
@@ -80,9 +94,28 @@ case "$variant" in
     ;;
 esac
 
+# The number of compilation units that is rebuilt in the first build: all
+# units and the binding.
+if [ $cpu = 1 ]; then
+  first_expected=2
+else
+  first_expected=3
+fi
+
 # The number of compilation units that is rebuilt after chaning a non-binding
 # source file: the modified unit and the binding.
 changed_source_expected=2
+
+# The number of compilation units that is rebuilt after changing the header:
+# the two units that include it and the binding.
+header_expected=3
+
+case "$variant" in
+  *-metal-*)
+    # The Metal units also include ops.mm.
+    first_expected=4
+    ;;
+esac
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -92,7 +125,8 @@ trap 'rm -rf "$work"' EXIT
 cp -r "$root/nix-builder/tests/kernels/$kernel" "$work/kernel"
 cd "$work/kernel"
 rm -f flake.lock
-sed -i "s#kernel-builder.url = \"[^\"]*\"#kernel-builder.url = \"git+file://$root?shallow=1\"#" flake.nix
+sed -i.bak "s#kernel-builder.url = \"[^\"]*\"#kernel-builder.url = \"git+file://$root?shallow=1\"#" flake.nix
+rm flake.nix.bak
 grep -q "kernel-builder.url = \"git+file://$root?shallow=1\"" flake.nix
 
 git init -q .
@@ -125,9 +159,13 @@ build() {
     failed=1
   fi
 
+  # Compilation units are C/C++-like sources and Metal shaders.
+  local units_re="nix-ninja-task: (Building|Compiling Metal shader)"
   local rebuilt count
-  rebuilt=$(grep "nix-ninja-task: Building" "$log" | sed 's/.*\.dir\///; s/\.o$//' | sort | tr '\n' ' ')
-  count=$(grep -c "nix-ninja-task: Building" "$log" || true)
+  rebuilt=$(grep -E "$units_re" "$log" |
+    sed 's/.*\.dir\///; s/\.o$//; s/.*Compiling Metal shader \([^ ]*\) to .*/\1/' |
+    sort | tr '\n' ' ')
+  count=$(grep -c -E "$units_re" "$log" || true)
   if [ "$count" = "$expected" ]; then
     echo "[$variant] $step: ok, rebuilt: ${rebuilt:-nothing}"
   else
@@ -138,8 +176,8 @@ build() {
 
 # Add a unique comment as a clean slate to avoid that we re-use builds from
 # previous CI runs.
-stamp="// run $(date +%s%N)"
-for file in cpu/ops_cpu.cpp "$header" "$scale_src" "$shift_src" "$binding"; do
+stamp="// run $(date +%s)-$$-$RANDOM"
+for file in cpu/ops_cpu.cpp "$header" "$scale_src" "$shift_src" "$other_src" "$binding"; do
   if [ -n "$file" ]; then
     echo "$stamp" >>"$file"
   fi
@@ -147,11 +185,7 @@ done
 commit -m "Unique stamp"
 
 # The binding is always rebuilt, since it depends on the revision.
-if [ $cpu = 1 ]; then
-  build first 2
-else
-  build first 3
-fi
+build first "$first_expected"
 
 # Changing the revision only rebuilds the binding.
 commit --allow-empty -m "Change revision"
@@ -166,7 +200,7 @@ build source "$changed_source_expected"
 if [ $cpu = 0 ]; then
   echo "// changed" >>"$header"
   commit -a -m "Change the header"
-  build header 3
+  build header "$header_expected"
 fi
 
 if [ $failed != 0 ]; then

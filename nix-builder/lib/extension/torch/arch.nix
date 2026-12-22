@@ -140,10 +140,6 @@ let
 
   cpuSupport = buildConfig.cpu or false;
 
-  nixNinjaSupported = stdenv.hostPlatform.isLinux && !metalSupport;
-
-  buildWithNixNinja = useNixNinja && nixNinjaSupported;
-
   # Tools (and their hooks) that are required to compile for the backend.
   # These are also the only native build inputs (besides CMake) that nix-ninja
   # needs.
@@ -200,6 +196,15 @@ stdenv.mkDerivation (
         nativeBuildInputs = backendBuildTools;
         target = libraryFile;
         dontSetupCUDAToolkitCompilers = true;
+      }
+      // lib.optionalAttrs metalSupport {
+        # Use `preConfigure` from the main derivation to find the Metal
+        # compiler.
+        inherit (prevAttrs) preConfigure;
+        __noChroot = true;
+
+        # The Metal shader compile steps require the host Metal toolchain.
+        NIX_NINJA_ALLOW_HOST_COMMANDS = "true";
       }
       // lib.optionalAttrs (cudaSupport || rocmSupport) {
         # Upper bound of the number of compiler threads.
@@ -412,7 +417,7 @@ stdenv.mkDerivation (
       inherit dependencies torch;
     };
   }
-  // lib.optionalAttrs buildWithNixNinja {
+  // lib.optionalAttrs useNixNinja {
     # Stage two of a nix-ninja build: instead of compiling, install the library
     # that nix-ninja built. CMake only copies the library (and the other files)
     # to the output with `--install`, it does not rebuild anything.

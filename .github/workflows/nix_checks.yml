@@ -27,16 +27,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The checks evaluate incremental builds, which require Nix >= 2.36 and
-      # the `ca-derivations`, `dynamic-derivations`, and `recursive-nix`
-      # experimental features. Determinate Nix does not provide this version
-      # yet, so use the upstream installer.
+      # the `ca-derivations` and `dynamic-derivations` experimental features.
+      # Determinate Nix does not provide this version yet, so use the upstream
+      # installer.
       # TODO: switch back to DeterminateSystems/nix-installer-action once
       # Determinate Nix is rebased on Nix 2.36.
       - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
         with:
           installer-version: 2.36.0
           extra-conf: |
-            experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix
+            experimental-features = nix-command flakes ca-derivations dynamic-derivations
             max-jobs = 4
             cores = 12
             sandbox-fallback = false

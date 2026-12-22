@@ -3,7 +3,7 @@ import os
 import platform
 from dataclasses import dataclass
 
-from huggingface_hub import HfApi, constants
+from huggingface_hub import HfApi, constants, get_token
 from huggingface_hub.errors import HfHubHTTPError
 
 from kernels._internals._system import glibc_version
@@ -108,7 +108,11 @@ def _check_trust_remote_code(repo_id: str, local_files_only: bool, trust_remote_
     allowlist of repository IDs. Only repositories in the list and repositories
     from trusted publishers are allowed.
 
-    HTTP 401 errors are re-raised with authentication guidance.
+    - HTTP 401 errors are re-raised with authentication guidance.
+    - HTTP 429 (rate limited) errors are reraised with the suggestion to
+      authenticate when not authenticated.
+    - 5xx (server) errors are re-raised with a note that the check can be
+      retried later.
     """
     if trust_remote_code is True:
         return
@@ -137,6 +141,15 @@ def _check_trust_remote_code(repo_id: str, local_files_only: bool, trust_remote_
                 "Your token may be invalid or expired. Run `hf auth login` to log in again. "
                 "If `HF_TOKEN` is set, update or unset it."
             )
+            raise
+        if isinstance(e, HfHubHTTPError) and e.response is not None and e.response.status_code == 429:
+            message = (
+                f"\nHugging Face Hub rate limit exceeded while checking the publisher of kernel repository '{repo_id}'. "
+                "Try again later."
+            )
+            if get_token() is None:
+                message += " Authenticating raises the rate limit: run `hf auth login` or set the `HF_TOKEN` environment variable."
+            e.append_to_message(message)
             raise
         if isinstance(e, HfHubHTTPError) and e.response is not None and e.response.status_code >= 500:
             e.append_to_message(

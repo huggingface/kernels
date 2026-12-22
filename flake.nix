@@ -115,8 +115,8 @@
             overlays ? [ ],
 
             # Build a kernel incrementally with nix-ninja. Requires Nix >= 2.36
-            # with the `ca-derivations`, `dynamic-derivations`, and `recursive-nix`
-            # experimental features.
+            # with the `ca-derivations` and `dynamic-derivations` experimental
+            # features.
             useNixNinja ? false,
           }:
           let

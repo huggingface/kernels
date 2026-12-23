@@ -181,6 +181,8 @@ elseif(GPU_LANG STREQUAL "SYCL")
   set(SYCL_AOT_BACKEND_OPTIONS " -cl-intel-enable-auto-large-GRF-mode -cl-poison-unsupported-fp64-kernels -cl-intel-greater-than-4GB-buffer-required")
   # ocloc -internal_options, spir64_gen only (e.g. a GRF size for one device).
   set(SYCL_AOT_INTERNAL_OPTIONS "")
+  # Keep the SPIR-V in the spir64_gen image, for JIT on other GPUs.
+  set(SYCL_AOT_KEEP_IR OFF)
   set(SYCL_SPIRV_EXT "")
 
   # The final link generates the device code for every AOT device (ocloc),
@@ -210,16 +212,20 @@ elseif(GPU_LANG STREQUAL "SYCL")
     # intel_gpu_* aliases imply theirs. SHELL: stops CMake from deduplicating
     # the identical -options and silently dropping all but the first target.
     # -exclude_ir: AOT images do not carry a SPIR-V copy (spir64 is the JIT
-    # image when there is one).
+    # image when there is one), unless SYCL_AOT_KEEP_IR.
     string(REPLACE "," ";" _sycl_aot_targets "${SYCL_OFFLOAD_TARGETS}")
     set(_sycl_aot_internal_options "")
     if(SYCL_AOT_INTERNAL_OPTIONS)
       set(_sycl_aot_internal_options " -internal_options ${SYCL_AOT_INTERNAL_OPTIONS}")
     endif()
+    set(_sycl_exclude_ir " -exclude_ir")
+    if(SYCL_AOT_KEEP_IR)
+      set(_sycl_exclude_ir "")
+    endif()
     foreach(_tgt IN LISTS _sycl_aot_targets)
       if(_tgt STREQUAL "spir64_gen")
         string(APPEND sycl_link_flags
-          ";SHELL:-Xsycl-target-backend=spir64_gen \"-device ${SYCL_AOT_DEVICES} -exclude_ir${_sycl_aot_internal_options} -options '${SYCL_AOT_BACKEND_OPTIONS}'\"")
+          ";SHELL:-Xsycl-target-backend=spir64_gen \"-device ${SYCL_AOT_DEVICES}${_sycl_exclude_ir}${_sycl_aot_internal_options} -options '${SYCL_AOT_BACKEND_OPTIONS}'\"")
       elseif(_tgt MATCHES "^intel_gpu_")
         string(APPEND sycl_link_flags
           ";SHELL:-Xsycl-target-backend=${_tgt} \"-exclude_ir -options '${SYCL_AOT_BACKEND_OPTIONS}'\"")

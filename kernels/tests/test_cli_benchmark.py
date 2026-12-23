@@ -539,3 +539,46 @@ def test_builtin_benchmarks_are_public():
     import kernels.benchmarks
 
     assert kernels.benchmarks.__all__ == kernels._internals.benchmarks.__all__
+
+
+def test_run_benchmark_push_to_hub(fake_kernel_repo, tmp_path, monkeypatch):
+    from kernels._internals.cli import benchmark_hub, benchmark_results
+
+    pushed = []
+    monkeypatch.setattr(
+        benchmark_hub,
+        "push_records",
+        lambda repo, records, private: pushed.append((repo, records, private)) or ([], ""),
+    )
+    output = tmp_path / "results.jsonl"
+    benchmark.run_benchmark(
+        str(fake_kernel_repo),
+        branch=None,
+        version=None,
+        iterations=2,
+        warmup=0,
+        output=str(output),
+        push_to_hub="my-org/benchmarks",
+    )
+
+    [(repo, records, private)] = pushed
+    assert repo == "my-org/benchmarks" and private is True
+    assert {r["backend"] for r in records} == {"CPU"}
+    assert benchmark_results.read_records(output) == records
+
+
+def test_run_benchmark_push_failure_saves_records(fake_kernel_repo, tmp_path, monkeypatch):
+    from huggingface_hub.errors import LocalTokenNotFoundError
+
+    from kernels._internals.cli import benchmark_hub
+
+    def fail(*args, **kwargs):
+        raise LocalTokenNotFoundError("Token is required")
+
+    monkeypatch.setattr(benchmark_hub, "push_records", fail)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit, match="could not push"):
+        benchmark.run_benchmark(
+            str(fake_kernel_repo), branch=None, version=None, iterations=2, warmup=0, push_to_hub="my-org/benchmarks"
+        )
+    assert len(list(tmp_path.glob("kernels-benchmark-*.jsonl"))) == 1

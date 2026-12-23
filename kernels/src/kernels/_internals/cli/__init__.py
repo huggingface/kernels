@@ -161,6 +161,18 @@ def main():
         default=None,
         help="Compare against a previous run saved with `--output <file>.jsonl`",
     )
+    benchmark_parser.add_argument(
+        "--push-to-hub",
+        type=str,
+        default=None,
+        metavar="DATASET_REPO",
+        help="Push the results to a Hub dataset, created as a private dataset if it does not exist",
+    )
+    benchmark_parser.add_argument(
+        "--public",
+        action="store_true",
+        help="Create the dataset as a public dataset if it does not exist",
+    )
     _add_compare_arguments(benchmark_parser)
     benchmark_parser.set_defaults(func=run_benchmark)
 
@@ -312,4 +324,6 @@ def run_benchmark(args):
         output=args.output,
         print_json=args.json,
         show_stats=args.show_stats,
+        push_to_hub=args.push_to_hub,
+        public=args.public,
     )

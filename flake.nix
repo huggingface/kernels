@@ -113,28 +113,49 @@
             # Additional nixpkgs overlays for the package sets that the kernel
             # is built with. They are applied after the standard builder overlays.
             overlays ? [ ],
+
+            # Build a kernel incrementally with nix-ninja. Requires Nix >= 2.36
+            # with the `ca-derivations` and `dynamic-derivations` experimental
+            # features.
+            useNixNinja ? false,
           }:
           let
             buildSetsPerSystem = mkBuildSetsPerSystem overlays torchVersions;
+            outputsFor =
+              useNixNinja:
+              flake-utils.lib.eachSystem systems (
+                system:
+                nixpkgs.legacyPackages.${system}.callPackage
+                  ./nix-builder/lib/flake-outputs/gen-kernel-flake-outputs.nix
+                  {
+                    inherit
+                      path
+                      rev
+                      self
+                      builderProvenance
+                      doGetKernelCheck
+                      pythonCheckInputs
+                      pythonNativeCheckInputs
+                      ;
+                    build = buildPerSystem.${system}.override { inherit useNixNinja; };
+                    buildSets = buildSetsPerSystem.${system} or [ ];
+                  }
+              );
+            regular = outputsFor useNixNinja;
+            incremental = outputsFor true;
           in
-          flake-utils.lib.eachSystem systems (
-            system:
-            nixpkgs.legacyPackages.${system}.callPackage
-              ./nix-builder/lib/flake-outputs/gen-kernel-flake-outputs.nix
-              {
-                inherit
-                  path
-                  rev
-                  self
-                  builderProvenance
-                  doGetKernelCheck
-                  pythonCheckInputs
-                  pythonNativeCheckInputs
-                  ;
-                build = buildPerSystem.${system};
-                buildSets = buildSetsPerSystem.${system} or [ ];
-              }
-          );
+          regular
+          // {
+            packages = nixpkgs.lib.mapAttrs (
+              system: packages: packages // { incremental = incremental.packages.${system}; }
+            ) regular.packages;
+            devShells = nixpkgs.lib.mapAttrs (
+              system: devShells: devShells // { incremental = incremental.devShells.${system}; }
+            ) regular.devShells;
+            lib = nixpkgs.lib.mapAttrs (
+              system: lib: lib // { incremental = incremental.lib.${system}; }
+            ) regular.lib;
+          };
 
         # Generate flake outputs for an SDK (for all supported systems).
         genSdkFlakeOutputs =

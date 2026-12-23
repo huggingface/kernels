@@ -5,6 +5,7 @@
   makeSetupHook,
   makeWrapper,
   markForXpuRootHook,
+  ocloc,
   rsync,
   writeShellScriptBin,
 
@@ -87,6 +88,8 @@ stdenv.mkDerivation {
     let
       gccMajor = lib.versions.major stdenv.cc.cc.version;
       wrapperArgs = [
+        # icpx runs ocloc for ahead-of-time compilation of device code.
+        "--prefix PATH : ${ocloc}/bin"
         "--add-flags -B${stdenv.cc.libc}/lib"
         "--add-flags -B${placeholder "out"}/lib/crt"
         "--add-flags -B${stdenv.cc.cc}/lib/gcc/${stdenv.hostPlatform.uname.processor}-redhat-linux/${gccMajor}"

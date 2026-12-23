@@ -2,6 +2,9 @@
   lib,
   pkgs,
 
+  # Build Torch extensions incrementally with nix-ninja (experimental).
+  useNixNinja ? false,
+
   # Every `buildSets` argument is a list of build sets. Each build set is
   # a attrset of the form
   #
@@ -280,6 +283,7 @@ rec {
           pythonDeps
           backendPythonDeps
           provenance
+          useNixNinja
           ;
 
         cargoLock = if hasRustKernels then src + "/Cargo.lock" else null;
@@ -316,6 +320,7 @@ rec {
           pythonDeps
           backendPythonDeps
           provenance
+          useNixNinja
           ;
 
         inherit torchStableAbiVersion;

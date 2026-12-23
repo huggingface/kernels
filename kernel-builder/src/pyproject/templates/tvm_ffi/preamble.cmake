@@ -66,6 +66,11 @@ endif()
 
 set(OPS_NAME "_{{kernel_name}}_${BACKEND}_{{ kernel_unique_id }}")
 
+# CMake target name that does not depend on the unique kernel id. This is
+# to avoid that the unique ID ends up in object file paths and compile commands,
+# making cached incremental builds hard.
+set(OPS_TARGET "_{{kernel_name}}_${BACKEND}")
+
 option(BUILD_ALL_SUPPORTED_ARCHS "Build all supported architectures" off)
 
 if(GPU_LANG STREQUAL "CUDA")
@@ -178,6 +183,16 @@ elseif(GPU_LANG STREQUAL "SYCL")
   set(SYCL_AOT_INTERNAL_OPTIONS "")
   set(SYCL_SPIRV_EXT "")
 
+  # The final link generates the device code for every AOT device (ocloc),
+  # which runs serially by default and can take hours for large kernels. Run
+  # these jobs in parallel, using as many as the build has cores.
+  if("$ENV{NIX_BUILD_CORES}" MATCHES "^[1-9][0-9]*$")
+    set(_sycl_link_jobs "$ENV{NIX_BUILD_CORES}")
+  else()
+    cmake_host_system_information(RESULT _sycl_link_jobs QUERY NUMBER_OF_LOGICAL_CORES)
+  endif()
+  set(SYCL_MAX_PARALLEL_LINK_JOBS "${_sycl_link_jobs}" CACHE STRING "Maximum number of parallel SYCL device link jobs")
+
   # Rebuild sycl_flags (compile) and sycl_link_flags (link) from the variables
   # above. A macro so it runs in the including scope and can be re-invoked.
   #
@@ -189,7 +204,7 @@ elseif(GPU_LANG STREQUAL "SYCL")
 
     # spir64_gen bakes the per-device AOT images; -device selects the GPUs.
     set(sycl_link_flags
-      "-Wl,-z,noexecstack;-fsycl;--offload-compress;-foffload-fp32-prec-div;-foffload-fp32-prec-sqrt;-fsycl-targets=${SYCL_OFFLOAD_TARGETS}")
+      "-Wl,-z,noexecstack;-fsycl;-fsycl-max-parallel-link-jobs=${SYCL_MAX_PARALLEL_LINK_JOBS};--offload-compress;-foffload-fp32-prec-div;-foffload-fp32-prec-sqrt;-fsycl-targets=${SYCL_OFFLOAD_TARGETS}")
 
     # Backend options reach one target each: spir64_gen takes -device, the
     # intel_gpu_* aliases imply theirs. SHELL: stops CMake from deduplicating

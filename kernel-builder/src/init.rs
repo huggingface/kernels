@@ -5,8 +5,8 @@ use std::{
     str::FromStr,
 };
 
-use clap::Args;
-use eyre::{Context, Result};
+use clap::{Args, ValueEnum};
+use eyre::{bail, Context, Result};
 use git2::{IndexAddOption, Repository};
 use minijinja::{context, Environment};
 
@@ -44,13 +44,32 @@ pub struct InitArgs {
     #[arg(long, value_name = "OWNER/REPO")]
     pub name: Option<RepoInfo>,
 
+    /// Framework to use for the kernel project.
+    #[arg(long, value_enum, default_value = "torch")]
+    pub framework: InitFramework,
+
+    /// Generate a Python/JIT kernel without ahead-of-time compiled extensions.
+    #[arg(long)]
+    pub noarch: bool,
+
     /// Backends to enable (`all`, `cpu`, `cuda`, `metal`, `rocm`, `xpu`).
-    #[arg(long, num_args = 1.., default_values_t = default_init_backends())]
+    #[arg(
+        long,
+        num_args = 1..,
+        default_values_t = default_init_backends(),
+        default_value_if("framework", "mlx", "metal")
+    )]
     pub backends: Vec<BackendSelection>,
 
     /// Overwrite existing scaffold files (preserves other files).
     #[arg(long)]
     pub overwrite: bool,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub enum InitFramework {
+    Torch,
+    Mlx,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -115,6 +134,7 @@ impl FromStr for RepoInfo {
 }
 
 pub fn run_init(args: InitArgs) -> Result<()> {
+    let enabled_backends = resolve_init_backends(args.framework, args.noarch, &args.backends)?;
     let cwd = std::env::current_dir().context("Cannot determine current directory")?;
 
     // Resolve repo info and target directory together, since they can inform each other.
@@ -167,8 +187,6 @@ pub fn run_init(args: InitArgs) -> Result<()> {
         }
     };
 
-    let enabled_backends = resolve_backends(&args.backends);
-
     // Set up minijinja environment
     let mut env = Environment::new();
     env.set_trim_blocks(true);
@@ -176,7 +194,14 @@ pub fn run_init(args: InitArgs) -> Result<()> {
     load_init_templates(&mut env);
 
     // Build FileSet in memory (atomic preparation)
-    let file_set = build_init_fileset(&env, &repo_info, &args.license, &enabled_backends)?;
+    let file_set = build_init_fileset(
+        &env,
+        &repo_info,
+        &args.license,
+        args.framework,
+        args.noarch,
+        &enabled_backends,
+    )?;
 
     // Atomic write - validates first, then writes all files
     file_set.write(&target_dir, args.overwrite)?;
@@ -219,6 +244,21 @@ fn resolve_backends(backends: &[BackendSelection]) -> Vec<Backend> {
     }
 
     unique
+}
+
+fn resolve_init_backends(
+    framework: InitFramework,
+    noarch: bool,
+    backends: &[BackendSelection],
+) -> Result<Vec<Backend>> {
+    if framework == InitFramework::Mlx && !noarch {
+        bail!("Compiled MLX extensions are not supported yet; use `--framework mlx --noarch`.");
+    }
+    let backends = resolve_backends(backends);
+    if framework == InitFramework::Mlx && backends != [Backend::Metal] {
+        bail!("The mlx framework only supports the metal backend; use `--backends metal`.");
+    }
+    Ok(backends)
 }
 
 /// Load all init templates into the environment
@@ -287,6 +327,18 @@ fn load_init_templates(env: &mut Environment) {
     )
     .unwrap();
 
+    // Noarch package initializers
+    env.add_template_owned(
+        "torch-noarch/__init__.py",
+        include_str!("init/templates/torch-noarch/__init__.py").to_owned(),
+    )
+    .unwrap();
+    env.add_template_owned(
+        "mlx/__init__.py",
+        include_str!("init/templates/mlx/__init__.py").to_owned(),
+    )
+    .unwrap();
+
     // Backend-specific kernel sources
     env.add_template_owned(
         "kernel_cpu/kernel_cpu.cpp",
@@ -320,6 +372,8 @@ fn build_init_fileset(
     env: &Environment,
     repo_info: &RepoInfo,
     license: &str,
+    framework: InitFramework,
+    noarch: bool,
     enabled_backends: &[Backend],
 ) -> Result<FileSet> {
     let has_cpu = enabled_backends.contains(&Backend::Cpu);
@@ -340,6 +394,8 @@ fn build_init_fileset(
         license => license,
         repo_id => &repo_info.repo_id,
         backends => &backend_strings,
+        is_mlx => framework == InitFramework::Mlx,
+        is_noarch => noarch,
         has_cpu => has_cpu,
         has_cuda => has_cuda,
         has_rocm => has_rocm,
@@ -359,17 +415,40 @@ fn build_init_fileset(
         (),
     )?;
     render_template(env, &mut file_set, "static/flake.nix", "flake.nix", ())?;
+    render_template(env, &mut file_set, "static/CARD.md", "CARD.md", ())?;
+
+    // Shared build configuration, with framework-specific sections.
+    render_template(env, &mut file_set, "build.toml", "build.toml", &ctx)?;
+
+    if framework == InitFramework::Mlx {
+        render_template(
+            env,
+            &mut file_set,
+            "mlx/__init__.py",
+            &format!("mlx-ext/{}/__init__.py", repo_info.normalized_name),
+            &ctx,
+        )?;
+        return Ok(file_set);
+    }
+
+    let torch_ext_dir = format!("torch-ext/{}", repo_info.normalized_name);
+    let torch_init_template = if noarch {
+        "torch-noarch/__init__.py"
+    } else {
+        "torch-ext/__init__.py"
+    };
     render_template(
         env,
         &mut file_set,
-        "static/tests/__init__.py",
-        "tests/__init__.py",
-        (),
+        torch_init_template,
+        &format!("{torch_ext_dir}/__init__.py"),
+        &ctx,
     )?;
-    render_template(env, &mut file_set, "static/CARD.md", "CARD.md", ())?;
+    if noarch {
+        return Ok(file_set);
+    }
 
-    // Templated files
-    render_template(env, &mut file_set, "build.toml", "build.toml", &ctx)?;
+    // Torch example and benchmark
     render_template(env, &mut file_set, "example.py", "example.py", &ctx)?;
     render_template(
         env,
@@ -379,15 +458,7 @@ fn build_init_fileset(
         &ctx,
     )?;
 
-    // torch-ext files
-    let torch_ext_dir = format!("torch-ext/{}", repo_info.normalized_name);
-    render_template(
-        env,
-        &mut file_set,
-        "torch-ext/__init__.py",
-        &format!("{torch_ext_dir}/__init__.py"),
-        &ctx,
-    )?;
+    // torch-ext bindings
     render_template(
         env,
         &mut file_set,
@@ -403,7 +474,14 @@ fn build_init_fileset(
         &ctx,
     )?;
 
-    // Test file
+    // Test files
+    render_template(
+        env,
+        &mut file_set,
+        "static/tests/__init__.py",
+        "tests/__init__.py",
+        (),
+    )?;
     let test_file = format!("tests/test_{}.py", repo_info.normalized_name);
     render_template(env, &mut file_set, "tests/test_kernel.py", &test_file, &ctx)?;
 

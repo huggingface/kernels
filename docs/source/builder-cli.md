@@ -77,6 +77,13 @@ Initialize a new kernel project from template
 
   Default value: `Apache-2.0`
 * `--name <OWNER/REPO>` — Name of the kernel repo (e.g. `drbh/my-kernel`)
+* `--framework <FRAMEWORK>` — Framework to use for the kernel project
+
+  Default value: `torch`
+
+  Possible values: `torch`, `mlx`
+
+* `--noarch` — Generate a Python/JIT kernel without ahead-of-time compiled extensions
 * `--backends <BACKENDS>` — Backends to enable (`all`, `cpu`, `cuda`, `metal`, `rocm`, `xpu`)
 
 * `--overwrite` — Overwrite existing scaffold files (preserves other files)

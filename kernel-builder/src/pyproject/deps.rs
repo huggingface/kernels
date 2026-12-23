@@ -100,47 +100,19 @@ pub fn render_deps(env: &Environment, build: &Build, write: &mut impl Write) -> 
                     .wrap_err("Cannot render CUTLASS dependency template")?;
             }
             Dependency::SyclTla => {
-                // An Xe35-only TU puts MXFP code that ocloc rejects elsewhere into the
-                // generic image, so that image can only lower to cri and pvc/bmg need
-                // alias targets. Otherwise one image serves all three, halving the
-                // device compilations per TU.
-                //
-                // The SYCL runtime takes the last AOT image that matches a
-                // device, and a spir64_gen image matches every Intel GPU, so
-                // spir64_gen must come before the aliases. spir64 is the JIT
-                // image for other GPUs.
-                let cri_isolated_image = build.kernels.values().any(|kernel| {
-                    kernel.sycl_flags().is_some_and(|flags| {
-                        flags
-                            .iter()
-                            .any(|flag| flag.contains("__SYCL_TARGET_INTEL_GPU_CRI__"))
-                    })
-                });
-                let (sycl_aot_devices, sycl_offload_targets) = if cri_isolated_image {
-                    ("cri", "spir64_gen,intel_gpu_pvc,intel_gpu_bmg_g21,spir64")
-                } else {
-                    ("pvc,bmg-g21,cri", "spir64_gen,spir64")
-                };
                 // The GRF size is an ocloc option for the whole image, which
-                // crashes ocloc for pvc and bmg-g21, so it needs the cri-only
-                // image.
+                // only holds cri code (other GPUs JIT from its SPIR-V).
                 let sycl_aot_internal_options = match cri_grf_size {
                     None => None,
                     Some(size) if !matches!(size, 128 | 256 | 512) => {
                         bail!("`general.xpu.cri-grf-size` must be 128, 256, or 512, got {size}")
                     }
-                    Some(_) if !cri_isolated_image => bail!(
-                        "`general.xpu.cri-grf-size` needs a kernel built for CRI only \
-                         (`-D__SYCL_TARGET_INTEL_GPU_CRI__=1` in its `sycl-flags`)"
-                    ),
                     Some(size) => Some(format!("-cl-intel-{size}-GRF-per-thread")),
                 };
                 env.get_template("xpu/dep-sycl-tla.cmake")
                     .wrap_err("Cannot get SYCL TLA dependency template")?
                     .render_captured_to(
                         context! {
-                            sycl_aot_devices,
-                            sycl_offload_targets,
                             sycl_aot_internal_options,
                         },
                         &mut *write,
@@ -163,12 +135,7 @@ pub fn render_deps(env: &Environment, build: &Build, write: &mut impl Write) -> 
 mod tests {
     use super::*;
 
-    fn render(general_xpu: &str, cri_kernel: bool) -> Result<String> {
-        let cri_flags = if cri_kernel {
-            r#"sycl-flags = ["-fsycl-targets=spir64_gen", "-D__SYCL_TARGET_INTEL_GPU_CRI__=1"]"#
-        } else {
-            ""
-        };
+    fn render(general_xpu: &str) -> Result<String> {
         let tmp = tempfile::tempdir().unwrap();
         std::fs::write(
             tmp.path().join("build.toml"),
@@ -190,7 +157,6 @@ mod tests {
                 language = "cpp-xpu"
                 depends = ["torch", "sycl_tla"]
                 src = ["demo/demo.cpp"]
-                {cri_flags}
                 "#
             ),
         )
@@ -205,12 +171,16 @@ mod tests {
     }
 
     #[test]
-    fn cri_grf_size_sets_ocloc_internal_options() {
-        let rendered = render("[general.xpu]\ncri-grf-size = 512", true).unwrap();
+    fn only_cri_is_aot_and_keeps_ir() {
+        let rendered = render("").unwrap();
         assert!(rendered.contains(r#"set(SYCL_AOT_DEVICES "cri")"#));
-        assert!(rendered.contains(
-            r#"set(SYCL_OFFLOAD_TARGETS "spir64_gen,intel_gpu_pvc,intel_gpu_bmg_g21,spir64")"#
-        ));
+        assert!(rendered.contains(r#"set(SYCL_OFFLOAD_TARGETS "spir64_gen")"#));
+        assert!(rendered.contains("set(SYCL_AOT_KEEP_IR ON)"));
+    }
+
+    #[test]
+    fn cri_grf_size_sets_ocloc_internal_options() {
+        let rendered = render("[general.xpu]\ncri-grf-size = 512").unwrap();
         assert!(
             rendered.contains(r#"set(SYCL_AOT_INTERNAL_OPTIONS "-cl-intel-512-GRF-per-thread")"#)
         );
@@ -218,21 +188,13 @@ mod tests {
 
     #[test]
     fn no_cri_grf_size_keeps_ocloc_defaults() {
-        let rendered = render("", true).unwrap();
+        let rendered = render("").unwrap();
         assert!(!rendered.contains("SYCL_AOT_INTERNAL_OPTIONS"));
     }
 
     #[test]
-    fn cri_grf_size_needs_cri_only_image() {
-        let err = render("[general.xpu]\ncri-grf-size = 512", false).unwrap_err();
-        assert!(err
-            .to_string()
-            .contains("needs a kernel built for CRI only"));
-    }
-
-    #[test]
     fn cri_grf_size_rejects_unknown_size() {
-        let err = render("[general.xpu]\ncri-grf-size = 384", true).unwrap_err();
+        let err = render("[general.xpu]\ncri-grf-size = 384").unwrap_err();
         assert!(err.to_string().contains("must be 128, 256, or 512"));
     }
 }

@@ -242,9 +242,9 @@ The following sections enumerate all supported options for `build.toml`.
   does not support. It is an option for the whole AOT image, so it also applies
   to kernels that come from other `kernel.<name>` sections. Use `grf_size<256>`
   on kernels that should not get the larger GRF. This option requires a kernel
-  that depends on `sycl_tla` and is built for CRI only (with
-  `-D__SYCL_TARGET_INTEL_GPU_CRI__=1` in its `sycl-flags`), because the option
-  is not supported for other GPUs.
+  that depends on `sycl_tla`. Kernels that depend on `sycl_tla` are only
+  AOT-compiled for CRI; other Intel GPUs JIT-compile them, so the option does
+  not apply there.
 
 ### Framework sections
 

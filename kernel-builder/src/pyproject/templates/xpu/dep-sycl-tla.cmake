@@ -71,13 +71,18 @@ if(SYCL_TLA_REVISION MATCHES "^v3\\.9")
   add_compile_definitions(OLD_API=1)
 endif()
 
-# Fat binary: AOT images for SYCL_AOT_DEVICES plus a spir64 JIT fallback.
+# Only cri is AOT, as it needs AOT for performance. The cri image keeps its
+# SPIR-V and every other Intel GPU JITs from it: the runtime picks a spir64_gen
+# image on any Intel GPU, and fails instead of falling back to a spir64 image
+# if the binary does not match and there is no SPIR-V to rebuild from.
 # cri needs sycl-tla v0.9.2 and ocloc >= 26.22, first shipped in DPC++ 2026.0.
-# Gate on a minimum: an unlisted version silently falls back to slow JIT-only.
+# Gate on a minimum: an unlisted version silently falls back to JIT-only, which
+# is slow on cri.
 set(DPCPP_AOT_MIN_VERSION "2026.0")
 if(DPCPP_VERSION VERSION_GREATER_EQUAL DPCPP_AOT_MIN_VERSION)
-  set(SYCL_AOT_DEVICES "{{ sycl_aot_devices }}")
-  set(SYCL_OFFLOAD_TARGETS "{{ sycl_offload_targets }}")
+  set(SYCL_AOT_DEVICES "cri")
+  set(SYCL_OFFLOAD_TARGETS "spir64_gen")
+  set(SYCL_AOT_KEEP_IR ON)
 {% if sycl_aot_internal_options %}
   # general.xpu.cri-grf-size: GRF size of the cri kernels that do not set one.
   set(SYCL_AOT_INTERNAL_OPTIONS "{{ sycl_aot_internal_options }}")

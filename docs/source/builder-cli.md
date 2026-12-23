@@ -83,6 +83,7 @@ Initialize a new kernel project from template
 
   Possible values: `torch`, `mlx`
 
+* `--noarch` — Generate a Python/JIT kernel without ahead-of-time compiled extensions
 * `--backends <BACKENDS>` — Backends to enable (`all`, `cpu`, `cuda`, `metal`, `rocm`, `xpu`)
 
 * `--overwrite` — Overwrite existing scaffold files (preserves other files)

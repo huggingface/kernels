@@ -115,17 +115,32 @@ Initialized `myorg/mykernel` at /home/daniel/git/kernels/examples/kernels/mykern
 Finally, if you want to create a kernel for all supported backends, you can use
 `--backends all`.
 
-To create an MLX kernel, use `--framework mlx`:
+To create a Python or JIT-compiled PyTorch kernel without an ahead-of-time
+compiled extension, use `--noarch`:
 
 ```bash
-kernel-builder init --framework mlx --name myorg/mykernel
+kernel-builder init --noarch --name myorg/mykernel
+```
+
+This creates a `[torch-noarch]` project with a Python package at
+`torch-ext/mykernel/`.
+
+To create an MLX kernel, use `--framework mlx --noarch`:
+
+```bash
+kernel-builder init --framework mlx --noarch --name myorg/mykernel
 ```
 
 This creates an `[mlx-noarch]` project with a Python package at
 `mlx-ext/mykernel/`. MLX defaults to Metal, its only supported backend.
+Compiled MLX extensions are not supported yet, so MLX requires `--noarch`.
+
+Both noarch scaffolds contain a Python implementation that adds one to each
+element. They omit native bindings, compiled backend sources, examples, tests,
+and benchmarks.
 
 The default framework is `torch`, so existing commands do not need a
-`--framework` argument.
+`--framework` argument. Without `--noarch`, PyTorch keeps its compiled scaffold.
 
 ## Kernel project layout
 

@@ -14,6 +14,8 @@ repo-id = "{{ repo_id }}"
 
 {% if is_mlx %}
 [mlx-noarch]
+{% elif is_noarch %}
+[torch-noarch]
 {% else %}
 [torch]
 src = [

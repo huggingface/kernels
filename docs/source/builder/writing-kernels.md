@@ -132,8 +132,8 @@ kernel-builder init --framework mlx --noarch --name myorg/mykernel
 ```
 
 This creates an `[mlx-noarch]` project with a Python package at
-`mlx-ext/mykernel/`. MLX defaults to Metal, its only supported backend.
-Compiled MLX extensions are not supported yet, so MLX requires `--noarch`.
+`mlx-ext/mykernel/`. MLX defaults to Metal, its only supported backend. Compiled
+MLX extensions are not supported yet, so MLX requires `--noarch`.
 
 Both noarch scaffolds contain a Python implementation that adds one to each
 element. They omit native bindings, compiled backend sources, examples, tests,

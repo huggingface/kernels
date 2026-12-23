@@ -181,7 +181,7 @@ elseif(GPU_LANG STREQUAL "SYCL")
   set(SYCL_AOT_BACKEND_OPTIONS " -cl-intel-enable-auto-large-GRF-mode -cl-poison-unsupported-fp64-kernels -cl-intel-greater-than-4GB-buffer-required")
   # ocloc -internal_options, spir64_gen only (e.g. a GRF size for one device).
   set(SYCL_AOT_INTERNAL_OPTIONS "")
-  # Keep the SPIR-V in the spir64_gen image, for GPUs that JIT from it.
+  # Keep the SPIR-V in the spir64_gen image, for JIT on other GPUs.
   set(SYCL_AOT_KEEP_IR OFF)
   set(SYCL_SPIRV_EXT "")
 

@@ -71,13 +71,10 @@ if(SYCL_TLA_REVISION MATCHES "^v3\\.9")
   add_compile_definitions(OLD_API=1)
 endif()
 
-# Only cri is AOT, as it needs AOT for performance. The cri image keeps its
-# SPIR-V and every other Intel GPU JITs from it: the runtime picks a spir64_gen
-# image on any Intel GPU, and fails instead of falling back to a spir64 image
-# if the binary does not match and there is no SPIR-V to rebuild from.
+# Only cri is AOT, for performance. Other GPUs JIT from the SPIR-V kept in the
+# cri image.
 # cri needs sycl-tla v0.9.2 and ocloc >= 26.22, first shipped in DPC++ 2026.0.
-# Gate on a minimum: an unlisted version silently falls back to JIT-only, which
-# is slow on cri.
+# Gate on a minimum: an unlisted version silently falls back to slow JIT-only.
 set(DPCPP_AOT_MIN_VERSION "2026.0")
 if(DPCPP_VERSION VERSION_GREATER_EQUAL DPCPP_AOT_MIN_VERSION)
   set(SYCL_AOT_DEVICES "cri")

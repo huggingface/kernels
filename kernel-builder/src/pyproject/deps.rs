@@ -100,8 +100,7 @@ pub fn render_deps(env: &Environment, build: &Build, write: &mut impl Write) -> 
                     .wrap_err("Cannot render CUTLASS dependency template")?;
             }
             Dependency::SyclTla => {
-                // The GRF size is an ocloc option for the whole image, which
-                // only holds cri code (other GPUs JIT from its SPIR-V).
+                // ocloc option for the AOT image, which is cri only.
                 let sycl_aot_internal_options = match cri_grf_size {
                     None => None,
                     Some(size) if !matches!(size, 128 | 256 | 512) => {

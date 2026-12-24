@@ -312,19 +312,18 @@ The `torch-noarch` section is used for JIT-compiled kernels or kernels that do
 not require any ahead-of-time compilation (e.g. a kernel that packages plain
 PyTorch layers).
 
-Normally, it is expected that this type of kernel runs on all CUDA capabilities
-or ROCm architectures. However, for kernels that support only a limited range of
-archs, the `cuda-capabilites` and `rocm-archs` options can be used to specify
-the supported archs. These are then exported to `metadata.json` for consumption
-by e.g. the Hugging Face Hub.
+If your kernel supports only certain GPUs, use `cuda_capabilities` or
+`rocm_archs` to declare the supported architectures. These keys use underscores
+in `[torch-noarch]`. The builder writes the list to `metadata.json` so that
+`kernels` can check device compatibility when loading the kernel.
 
 - `pyext` (optional): the list of extensions for Python files. Default:
   `["py", "pyi"]`. Additional extensions can be listed to ship data files with
   the kernel, such as `json` for
   [Triton autotune configurations](triton-autotune.md).
-- `cuda-capabilities` (optional): a list of CUDA compute capabilities the kernel
+- `cuda_capabilities` (optional): a list of CUDA compute capabilities the kernel
   supports (e.g. `["9.0", "10.0"]`).
-- `rocm-archs` (optional): a list of ROCm architectures the kernel supports
+- `rocm_archs` (optional): a list of ROCm architectures the kernel supports
   (e.g. `["gfx942"]`).
 
 ### `mlx-noarch`

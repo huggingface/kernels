@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Incremental builds require Nix >= 2.36, also for the daemon. Determinate
       # Nix does not provide this version yet, so use the upstream installer.
-      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+      - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
         with:
           installer-version: 2.36.0
           extra-conf: |
@@ -99,7 +99,7 @@ jobs:
       - name: "Install Metal Toolchain"
         run: xcodebuild -downloadComponent metalToolchain
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+      - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
         with:
           installer-version: 2.36.0
           # Metal builds need the relaxed sandbox to access the Metal Toolchain.

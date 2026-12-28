@@ -32,7 +32,7 @@ jobs:
       # installer.
       # TODO: switch back to DeterminateSystems/nix-installer-action once
       # Determinate Nix is rebased on Nix 2.36.
-      - uses: NixOS/nix-installer-action@525a109640dd0e2661aece85cabc342927c86c4e # v1.1.0
+      - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
         with:
           installer-version: 2.36.0
           extra-conf: |

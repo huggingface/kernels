@@ -220,13 +220,13 @@ rec {
       nvccThreads = listMax (
         lib.mapAttrsToList (
           _: kernel: builtins.length (kernel.cuda-capabilities or supportedCudaCapabilities)
-        ) kernelConfig.toml.kernel
+        ) kernels
       );
       # Same for the number of HIP compiler threads and ROCm architectures.
       hipccThreads = listMax (
         lib.mapAttrsToList (
           _: kernel: builtins.length (kernel.rocm-archs or supportedRocmArchs)
-        ) kernelConfig.toml.kernel
+        ) kernels
       );
       kernelDeps = pkgs.fetchKernelDeps src;
       pythonDeps = (kernelConfig.toml.general.python-depends or [ ]);
